@@ -237,6 +237,19 @@ body.home .clock b{font-size:clamp(34px,5vw,48px)}
 .mpop b{font-size:15px}
 .mpop .x{float:inline-end;border:0;background:transparent;font-size:20px;line-height:1;min-width:32px;min-height:32px;cursor:pointer;color:var(--muted)}
 body.ctrlmode .mpop{font-family:Tajawal,Montserrat,sans-serif}
+
+#ctrl .cgrid,#ctrl .cgrid.wide{grid-template-columns:minmax(0,1fr)}
+.secoff{display:none!important}
+.pnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;background:var(--bg)}
+.pnav button{flex:none;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:99px;min-height:44px;padding:0 18px;font:700 15px Montserrat,Tajawal,sans-serif;cursor:pointer}
+.pnav button[aria-pressed=true]{background:var(--bandink);color:#fff;border-color:var(--bandink)}
+.cnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 0;background:var(--cbg);scroll-snap-type:x proximity}
+.cnav button{flex:none;scroll-snap-align:start;border:1px solid var(--cline);background:var(--card);color:var(--navy);border-radius:99px;min-height:44px;padding:0 16px;font:700 15px Tajawal,sans-serif;cursor:pointer;position:relative}
+.cnav button[aria-pressed=true]{background:var(--navy);color:light-dark(#fff,#0d1320);border-color:var(--navy)}
+.cnav .bd{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:99px;background:#dc2626;color:#fff;font-size:12px;margin-inline-start:6px;padding:0 5px}
+#crecbox .bigin{width:100%;max-width:340px;font-size:34px!important;min-height:64px}
+#crec{min-height:64px;font-size:20px;padding:0 28px}
+@media(max-width:760px){.hero{display:none}.top{grid-template-columns:minmax(0,1fr)}.brand p{font-size:14px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -273,6 +286,7 @@ body.ctrlmode .mpop{font-family:Tajawal,Montserrat,sans-serif}
    <p id="clmsg" class="msg" aria-live="polite"></p>
    <p class="small" id="cldemo"></p>
   </div>
+  <nav class="cnav" id="cnav" aria-label="أقسام اللوحة"></nav>
   <div class="stats" id="cstats" aria-live="polite"></div>
   <div class="ccard">
    <div class="chd"><h2>ساعات السباقات</h2><span class="small">اضغط على اسم السباق لعرضه على الخريطة</span></div>
@@ -385,6 +399,7 @@ body.ctrlmode .mpop{font-family:Tajawal,Montserrat,sans-serif}
   <p class="note" id="homenote">Sample runners only, made up to show how the page works. These are not real results.</p>
  </section>
  <div id="pub">
+ <nav class="pnav" id="pnav" aria-label="Race page sections"></nav>
  <div class="grid" id="grid">
   <div class="card" id="mapcard">
    <div class="cardhd"><h2 id="maptitle">Course map</h2><b class="mapsw" id="mapsw" dir="ltr" aria-label="Race clock"></b><span class="small" id="mapsub"></span></div>
@@ -1040,6 +1055,34 @@ async function initDb(){
  db.collection('alerts').onSnapshot(s=>{S.alerts=s.docs.map(d=>cleanAlert(d.data(),d.id));afterData();},()=>{});
 }
 initDb();
+
+/* simpler control page: one section at a time */
+{const SECS=[['rec','تسجيل'],['alerts','التنبيهات'],['live','المتابعة'],['map','الخريطة والساعات'],['runners','المتسابقون'],['staff','الطاقم']];
+ const box=id=>document.getElementById(id);
+ const parts={rec:[box('cstats'),box('crecbox')],alerts:[box('calist').closest('.ccard')],live:[box('ctbl').closest('.ccard')],
+  map:[box('cwatch').closest('.ccard'),box('cmapslot').parentElement,box('cmyloc').closest('.ccard')],runners:[box('crunbox'),box('cnames')],staff:[box('cstafflist').closest('.ccard'),box('clogbox')]};
+ let SEC='rec';try{const v=localStorage.getItem('odm-sec');if(parts[v])SEC=v;}catch(e){}
+ box('cnav').innerHTML=SECS.map(([k,t])=>`<button type="button" data-sec="${k}">${t}${k==='alerts'?'<span class="bd" id="navbd" hidden></span>':''}</button>`).join('');
+ function showSec(k){SEC=k;try{localStorage.setItem('odm-sec',k)}catch(e){}for(const[s,els]of Object.entries(parts))for(const el of els)el&&el.classList.toggle('secoff',s!==k);
+  for(const b of box('cnav').children)b.setAttribute('aria-pressed',b.dataset.sec===k);if(k==='map'){try{draw();}catch(e){}}}
+ box('cnav').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b){showSec(b.dataset.sec);window.scrollTo(0,box('cnav').offsetTop-4);}});
+ setInterval(()=>{try{const n=alertList().filter(a=>a.open).length,bd=box('navbd');bd.hidden=!n;bd.textContent=n;const rb=box('cnav').querySelector('[data-sec="runners"]');if(rb)rb.hidden=!can('full');}catch(e){}},1500);
+ box('calist').addEventListener('click',e=>{if(e.target.closest('[data-show]'))showSec('map');},true);
+ showSec(SEC);}
+
+/* race page: one section at a time */
+{const PS=[['map','Map'],['leaders','Leaders'],['results','Results and sharing']];
+ const box=id=>document.getElementById(id);
+ const parts={map:[box('mapcard')],leaders:[box('lb').closest('.card')],results:[box('tbl').closest('section')]};
+ let PSEC='map';
+ box('pnav').innerHTML=PS.map(([k,t])=>`<button type="button" data-ps="${k}">${t}</button>`).join('');
+ function showPS(k){PSEC=k;const on=S.view==='race';for(const[s,els]of Object.entries(parts))for(const el of els)el&&el.classList.toggle('secoff',on&&s!==k);
+  for(const b of box('pnav').children)b.setAttribute('aria-pressed',b.dataset.ps===k);if(k==='map'){try{draw();}catch(e){}}}
+ window.showPS=showPS;
+ box('pnav').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b)showPS(b.dataset.ps);});
+ box('tbl').addEventListener('click',e=>{if(e.target.closest('[data-bib]'))showPS('map');},true);
+ addEventListener('hashchange',()=>showPS(S.view==='race'?'map':PSEC));
+ showPS('map');}
 route();
 renderAll();zoomTo();
 }

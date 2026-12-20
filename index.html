@@ -1185,8 +1185,8 @@ initDb();
    FB.fs.collection('cheers').onSnapshot(s=>{CHEERS=s.docs.map(d=>{const x=d.data();return{id:d.id,bib:String(x.bib||''),from:String(x.from||''),text:String(x.text||''),t:msOf(x.t),ok:x.ok===true};});renderMod();badge();},()=>{});});}
  renderChat();renderMod();renderPub();setInterval(()=>{if(window.ODM_SEC==='messages')renderMod();badge();},5000);}
 
-/* satellite layer (Esri World Imagery, needs ODM_ESRI_KEY) and automatic phone location for staff */
-{const KEY=String(window.ODM_ESRI_KEY||'').trim();const HASKEY=KEY.length>20&&!/PASTE/i.test(KEY);
+/* satellite layer (MapTiler Satellite, needs ODM_MAPTILER_KEY) and automatic phone location for staff */
+{const KEY=String(window.ODM_MAPTILER_KEY||'').trim();const HASKEY=/^[A-Za-z0-9_-]{16,}$/.test(KEY)&&!/PASTE/i.test(KEY);
  let SAT=false;try{SAT=HASKEY&&localStorage.getItem('odm-sat')==='1';}catch(e){}
  window.SATON=()=>SAT;
  const toLL=(X,Y)=>{const u=X,v=-Y,x=u*ca+v*sa,y=-u*sa+v*ca;return[y/ky+lat0,x/kx+lon0];};
@@ -1201,8 +1201,8 @@ initDb();
   let h='<g id="sat">';
   for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){const nw=px(toXY(tLat(ty,n),tLon(tx,n))),ne=px(toXY(tLat(ty,n),tLon(tx+1,n))),sw=px(toXY(tLat(ty+1,n),tLon(tx,n)));
    const a=(ne[0]-nw[0])/256,b=(ne[1]-nw[1])/256,c=(sw[0]-nw[0])/256,d=(sw[1]-nw[1])/256;
-   h+=`<image href="https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}?token=${encodeURIComponent(KEY)}" width="257" height="257" preserveAspectRatio="none" transform="matrix(${a} ${b} ${c} ${d} ${nw[0]} ${nw[1]})"/>`;}
-  return h+`<text x="${W-8}" y="${H-6}" font-size="10" text-anchor="end" fill="#fff" paint-order="stroke" stroke="rgba(0,0,0,.6)" stroke-width="3">Esri, Maxar, Earthstar Geographics, and the GIS User Community</text></g>`;};
+   h+=`<image href="https://api.maptiler.com/tiles/satellite-v2/${z}/${tx}/${ty}.jpg?key=${encodeURIComponent(KEY)}" width="257" height="257" preserveAspectRatio="none" transform="matrix(${a} ${b} ${c} ${d} ${nw[0]} ${nw[1]})"/>`;}
+  return h+`<text x="${W-8}" y="${H-6}" font-size="10" text-anchor="end" fill="#fff" paint-order="stroke" stroke="rgba(0,0,0,.6)" stroke-width="3">© MapTiler © OpenStreetMap contributors</text></g>`;};
  const foot=document.querySelector('#mapcard .mapfoot');
  if(foot&&HASKEY){const b=document.createElement('button');b.type='button';b.className='btn alt';b.id='satbtn';
   const lab=()=>{const ar=window.ODM_LANG==='ar';b.textContent=SAT?(ar?'خريطة عادية':'Plain map'):(ar?'صورة القمر الصناعي':'Satellite');};lab();foot.appendChild(b);

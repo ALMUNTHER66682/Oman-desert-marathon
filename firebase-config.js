@@ -15,5 +15,6 @@ window.ODM_OWNER_HASH = "86cb9d170b7a0bee3c83534d5910fd77de387af9a5d6fec6049fb2b
 
 window.ODM_FIREBASE = firebaseConfig;
 
-// 3) Optional: satellite map. Paste an ArcGIS Location Platform API key here to show the satellite button.
-window.ODM_ESRI_KEY = "";
+// 3) Optional: satellite map. Paste your MapTiler API key (cloud.maptiler.com > API keys) between the quotes
+//    to show the satellite button. Map data © MapTiler © OpenStreetMap contributors.
+window.ODM_MAPTILER_KEY = "";

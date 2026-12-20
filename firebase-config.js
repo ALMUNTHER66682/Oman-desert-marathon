@@ -18,3 +18,7 @@ window.ODM_FIREBASE = firebaseConfig;
 // 3) Optional: satellite map. Paste your MapTiler API key (cloud.maptiler.com > API keys) between the quotes
 //    to show the satellite button. Map data © MapTiler © OpenStreetMap contributors.
 window.ODM_MAPTILER_KEY = "OhOYRDVE6kWj7VGyAJOz";
+
+// 4) Optional: tracking app relay. After you set up the Cloudflare relay (see relay/SETUP-ar.md), paste its address
+//    between the quotes, for example https://odm-relay.yourname.workers.dev
+window.ODM_RELAY_URL = "";

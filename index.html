@@ -257,6 +257,9 @@ body.lang-ar .back{direction:rtl}
 #mapcard .mapfoot{display:flex;flex-wrap:wrap;gap:8px}
 [hidden]{display:none!important}
 .mapwrap{position:relative}
+.trkp{border:1px dashed var(--cline);border-radius:12px;padding:10px 12px;margin:-2px 0 10px}
+.trkp .trkl{margin:4px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.trkp code{font:600 14px/1.4 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--cline);border-radius:8px;padding:3px 8px;word-break:break-all}
 .mapzoom{position:absolute;top:10px;inset-inline-end:10px;display:grid;gap:8px;z-index:2}
 .mapzoom button{width:46px;height:46px;border-radius:12px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:700 26px/1 Montserrat,system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;padding:0}
 .mapzoom button:active{transform:scale(.94)}
@@ -401,7 +404,7 @@ body.lang-ar .back{direction:rtl}
     <p class="small">اكتب الاسم واسم المستخدم والرقم السري، واختر اللجنة والصلاحية، ثم اضغط «إضافة». أعطِ الشخص اسم المستخدم والرقم السري بنفسك. اللون يتبع اللجنة تلقائياً.</p>
     <div class="row"><input id="csq" type="search" placeholder="ابحث عن حساب ممن يملكون وصولاً" aria-label="ابحث عن حساب" autocomplete="off" style="flex:1 1 220px"></div>
     <div class="row" id="cshits"></div>
-    <div class="row"><input id="csname" placeholder="الاسم كما يظهر للطاقم" aria-label="الاسم" style="flex:1 1 200px"><input id="csuser" autocomplete="off" autocapitalize="none" placeholder="اسم المستخدم" aria-label="اسم المستخدم" dir="ltr" style="flex:1 1 140px"><input id="cspass" type="password" autocomplete="new-password" placeholder="الرقم السري" aria-label="الرقم السري" dir="ltr" style="flex:1 1 130px"><select id="cscomm" aria-label="اللجنة"><option value="judge">الحكام</option><option value="org">اللجنة التنظيمية</option><option value="med">الطاقم الطبي</option><option value="log">الدعم اللوجستي</option><option value="radio">الجمعية العمانية لهواة اللاسلكي</option></select><select id="csacc" aria-label="الصلاحية"><option value="full">كاملة</option><option value="partial" selected>جزئية: تسجيل المرور</option><option value="loc">الموقع فقط</option></select><button class="cbtn" id="csadd" type="button">إضافة</button></div>
+    <div class="row"><input id="csname" placeholder="الاسم كما يظهر للطاقم" aria-label="الاسم" style="flex:1 1 200px"><input id="csuser" autocomplete="off" autocapitalize="none" placeholder="اسم المستخدم" aria-label="اسم المستخدم" dir="ltr" style="flex:1 1 140px"><input id="cspass" type="password" autocomplete="new-password" placeholder="الرقم السري" aria-label="الرقم السري" dir="ltr" style="flex:1 1 130px"><select id="cscomm" aria-label="اللجنة"><option value="judge">الحكام</option><option value="org">اللجنة التنظيمية</option><option value="med">الطاقم الطبي</option><option value="log">الدعم اللوجستي</option><option value="radio">الجمعية العمانية لهواة اللاسلكي</option></select><select id="csacc" aria-label="الصلاحية"><option value="full">كاملة</option><option value="partial" selected>جزئية: تسجيل المرور</option><option value="loc">الموقع فقط</option><option value="relay">وسيط التتبع (حساب للخادم فقط)</option></select><button class="cbtn" id="csadd" type="button">إضافة</button></div>
     <h3>اسم المستخدم والرقم السري</h3>
     <p class="small">لكل عضو اسم مستخدم ورقم سري يدخل بهما إلى اللوحة، فأعطهما له بنفسك. تغيير الرقم السري يُخرج العضو حتى يدخل بالرقم الجديد.</p>
     <div class="row"><select id="clsel" aria-label="العضو" style="flex:1 1 160px"></select><input id="clnu" autocomplete="off" autocapitalize="none" placeholder="اسم المستخدم" aria-label="اسم المستخدم الجديد" dir="ltr" style="flex:1 1 150px"><input id="clnp" type="password" autocomplete="new-password" placeholder="الرقم السري الجديد" aria-label="الرقم السري الجديد" dir="ltr" style="flex:1 1 150px"><button class="cbtn" id="clset" type="button">حفظ الدخول</button></div>
@@ -756,8 +759,8 @@ function clean(d,id){const o=d||{};return{bib:String(o.bib??id).slice(0,8),name:
 const RH=id=>'race-'+id.replace('.','-');
 const HR=Object.fromEntries(RACES.map(r=>[RH(r.id),r.id]));
 const COMM={judge:{ar:'الحكام',one:'حكم',c:'#2563eb',l:'ح'},org:{ar:'اللجنة التنظيمية',one:'منظم',c:'#7c3aed',l:'ت'},med:{ar:'الطاقم الطبي',one:'طبي',c:'#dc2626',l:'ط'},log:{ar:'الدعم اللوجستي',one:'لوجستي',c:'#475569',l:'ل'},radio:{ar:'الجمعية العمانية لهواة اللاسلكي',one:'هواة اللاسلكي',c:'#0f766e',l:'ر'}};
-const ACC={full:'كاملة',partial:'جزئية: تسجيل المرور',loc:'الموقع فقط',none:'لا صلاحية بعد'};
-const RANK={none:0,loc:1,partial:2,full:3};
+const ACC={full:'كاملة',partial:'جزئية: تسجيل المرور',loc:'الموقع فقط',relay:'حساب وسيط التتبع (لا يدخل اللوحة)',none:'لا صلاحية بعد'};
+const RANK={none:0,relay:0,loc:1,partial:2,full:3};
 const CPAR={k10o:'كم 10.5 ذهاب',turn:'نقطة الالتفاف',k10b:'كم 31.5 عودة',fin:'خط النهاية'};
 const kmA=r=>r.km.replace('km','كم');
 const kmAr=(d,r)=>'كم '+(d/1000).toFixed(1)+(Math.abs(d-r.turn)<=40?' الالتفاف':d<r.turn?' ذهاب':' عودة');
@@ -801,7 +804,10 @@ async function hashPw(pw,salt){const te=new TextEncoder(),k=await crypto.subtle.
 const newSalt=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 for(const[id,u]of[['s1','salem'],['s2','maryam'],['s4','huda']]){const s=SSTAFF.find(x=>x.id===id);s.login={u,salt:'demo-'+id,h:''};hashPw('1234',s.login.salt).then(h=>{s.login.h=h;afterData();}).catch(()=>{});}
 const can=l=>RANK[acc()]>=RANK[l];
-function cleanStaff(o,id){o=o||{};const p=o.pos;return{id,name:String(o.name??'').slice(0,60)||'بلا اسم',committee:COMM[o.committee]?o.committee:'org',access:ACC[o.access]&&o.access!=='none'?o.access:'loc',pos:p&&typeof p.x==='number'&&typeof p.y==='number'?{x:p.x,y:p.y,t:+p.t||0}:null,login:o.login&&typeof o.login.u==='string'?{u:o.login.u.slice(0,40),salt:String(o.login.salt??'').slice(0,64),h:String(o.login.h??'').slice(0,128)}:null};}
+function stPos(p){if(!p||typeof p!=='object')return null;let x=p.x,y=p.y;
+ if((typeof x!=='number'||typeof y!=='number')&&typeof p.lat==='number'&&typeof p.lon==='number'&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180){const u=(p.lon-lon0)*kx,v=(p.lat-lat0)*ky;x=u*ca-v*sa;y=-(u*sa+v*ca);}
+ if(typeof x!=='number'||typeof y!=='number'||!isFinite(x)||!isFinite(y))return null;return{x,y,t:+p.t||0,src:p.src==='app'?'app':'',b:typeof p.b==='number'&&isFinite(p.b)?Math.max(0,Math.min(100,Math.round(p.b))):null};}
+function cleanStaff(o,id){o=o||{};const p=o.pos;return{id,name:String(o.name??'').slice(0,60)||'بلا اسم',committee:COMM[o.committee]?o.committee:'org',access:ACC[o.access]&&o.access!=='none'?o.access:'loc',pos:stPos(p),login:o.login&&typeof o.login.u==='string'?{u:o.login.u.slice(0,40),salt:String(o.login.salt??'').slice(0,64),h:String(o.login.h??'').slice(0,128)}:null};}
 function cleanAlert(o,id){o=o||{};return{id,bib:String(o.bib??'').slice(0,8),kind:o.kind==='MED'?'MED':'DNF',t:+o.t||0,d:typeof o.d==='number'?o.d:null,where:String(o.where??'').slice(0,120),note:String(o.note??'').slice(0,200),by:String(o.by??'').slice(0,80),open:o.open!==false,outcome:String(o.outcome??'').slice(0,10)};}
 
 /* writes: to the live store, or to the sample in memory */
@@ -910,7 +916,7 @@ function renderCTable(V,medSet){let rows=V.map(x=>({x,s:stOf(x,medSet.has(x.rn.b
 function renderStaff(){const L=staffList(),full=can('full'),box=$('cstafflist');const cs=$('clsel'),cv=cs.value;cs.innerHTML=L.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');if(L.some(s=>s.id===cv))cs.value=cv;
  $('clegend').innerHTML=Object.entries(COMM).map(([k,c])=>`<span><i class="dot" style="background:${c.c}">${c.l}</i>${c.ar} (${L.filter(s=>s.committee===k).length})</span>`).join('')+RACES.map(r=>`<span><i class="rdot" style="background:${r.c}"></i>${kmA(r)}</span>`).join('');
  if(!L.length){box.innerHTML='<p class="small">لم يُسجَّل أحد من الطاقم بعد.</p>';return;}
- box.innerHTML=L.map(s=>{const c=COMM[s.committee],me=s.id===myStaff()?.id;return`<div class="srow" data-sid="${esc(s.id)}"><i class="dot" style="background:${c.c}">${c.l}</i><div class="sn"><b>${esc(s.name)}${me?' (أنت)':''}</b><small>${s.pos?posText(s.pos)+(S.db&&s.pos.t?' · '+tm(s.pos.t).slice(0,5):''):'لم يحدد موقعه'}${full?' · '+(s.login&&s.login.h?'المستخدم: '+esc(s.login.u):'بلا اسم مستخدم بعد'):''}</small></div>${full?`<select data-f="committee" aria-label="اللجنة">${Object.entries(COMM).map(([k,v])=>`<option value="${k}" ${k===s.committee?'selected':''}>${v.ar}</option>`).join('')}</select><select data-f="access" aria-label="الصلاحية">${['full','partial','loc'].map(k=>`<option value="${k}" ${k===s.access?'selected':''}>${ACC[k]}</option>`).join('')}</select><button class="mini bad" type="button" data-del="${esc(s.id)}">${armed('del'+s.id)?'تأكيد؟':'حذف'}</button>`:`<span class="small">${c.ar} · ${ACC[s.access]}</span>`}</div>`;}).join('');}
+ box.innerHTML=L.map(s=>{const c=COMM[s.committee],me=s.id===myStaff()?.id;return`<div class="srow" data-sid="${esc(s.id)}"><i class="dot" style="background:${c.c}">${c.l}</i><div class="sn"><b>${esc(s.name)}${me?' (أنت)':''}</b><small>${s.access==='relay'?'يمرّر مواقع تطبيق التتبع إلى الخريطة':s.pos?posText(s.pos)+(S.db&&s.pos.t?' · '+tm(s.pos.t).slice(0,5):'')+(s.pos.src==='app'?' · من التطبيق'+(s.pos.b!=null?' · البطارية '+s.pos.b+'%':''):''):'لم يحدد موقعه'}${full?' · '+(s.login&&s.login.h?'المستخدم: '+esc(s.login.u):'بلا اسم مستخدم بعد'):''}</small></div>${full?`<select data-f="committee" aria-label="اللجنة">${Object.entries(COMM).map(([k,v])=>`<option value="${k}" ${k===s.committee?'selected':''}>${v.ar}</option>`).join('')}</select><select data-f="access" aria-label="الصلاحية">${['full','partial','loc','relay'].map(k=>`<option value="${k}" ${k===s.access?'selected':''}>${ACC[k]}</option>`).join('')}</select><button class="mini bad" type="button" data-del="${esc(s.id)}">${armed('del'+s.id)?'تأكيد؟':'حذف'}</button>`:`<span class="small">${c.ar} · ${ACC[s.access]}</span>`}</div>`;}).join('');}
 function renderCtrl(force){if(S.view!=='ctrl')return;const t=now();if(!force&&Date.now()-lastFull<10000){const V=views(t);renderStats(V,alertList().filter(a=>a.open&&a.kind==='MED').length);renderWatch(false);return;}
  lastFull=Date.now();const V=views(t),A=alertList(),meds=new Set(A.filter(a=>a.open&&a.kind==='MED').map(a=>a.bib));
  renderStats(V,meds.size);renderWatch(true);renderAlerts();renderCTable(V,meds);if(force){renderMe();renderStaff();renderLog();}}
@@ -1294,7 +1300,7 @@ initDb();
   'الطاقم والصلاحيات':'Staff and access','إضافة شخص':'Add a person','الاسم كما يظهر للطاقم':'Name as staff see it','اسم المستخدم':'Username','الرقم السري':'Password','اللجنة':'Committee','الصلاحية':'Access','إضافة':'Add','حذف':'Remove',
   'اكتب الاسم واسم المستخدم والرقم السري، واختر اللجنة والصلاحية، ثم اضغط «إضافة». أعطِ الشخص اسم المستخدم والرقم السري بنفسك. اللون يتبع اللجنة تلقائياً.':'Type the name, username and password, choose the committee and access, then press "Add". Give the person their username and password yourself. The colour follows the committee.',
   'الحكام':'Judges','اللجنة التنظيمية':'Organising committee','الطاقم الطبي':'Medical team','الدعم اللوجستي':'Logistics','الجمعية العمانية لهواة اللاسلكي':'Oman Radio Amateur Society',
-  'كاملة':'Full','جزئية: تسجيل المرور':'Partial: recording','الموقع فقط':'Location only','لا صلاحية بعد':'No access yet','كاملة:':'Full:','جزئية:':'Partial:','الموقع فقط:':'Location only:',
+  'كاملة':'Full','جزئية: تسجيل المرور':'Partial: recording','الموقع فقط':'Location only','من التطبيق':'from the app','تتبع بالتطبيق':'Track with app','إخفاء التتبع':'Hide tracking','يمرّر مواقع تطبيق التتبع إلى الخريطة':'Passes tracking app locations to the map','حساب وسيط التتبع (لا يدخل اللوحة)':'Tracking relay account (cannot open the panel)','وسيط التتبع (حساب للخادم فقط)':'Tracking relay (server account only)','رابط الخادم':'Server URL','معرّف الجهاز':'Device identifier','إرسال الإعداد بالواتساب':'Send setup by WhatsApp','نسخ الإعداد':'Copy setup','نُسخ':'Copied','انسخ من رسالة الواتساب':'Copy it from the WhatsApp message','رمز جديد':'New code','تأكيد؟ الرمز القديم يتوقف':'Confirm? The old code stops working','إيقاف التتبع':'Stop tracking','تأكيد الإيقاف؟':'Confirm stop?','جارٍ التحميل…':'Loading…','يعمل التتبع بالتطبيق بعد ربط الموقع بـ Firebase.':'Tracking with the app works once the site is connected to Firebase.','أضف رابط وسيط التتبع في ملف firebase-config.js أولاً، في سطر ODM_RELAY_URL.':'First add the tracking relay address in firebase-config.js, on the ODM_RELAY_URL line.','أرسل له الإعداد بالواتساب، أو اكتب الرابط والرمز في التطبيق.':'Send the setup by WhatsApp, or type the address and code into the app.','لا صلاحية بعد':'No access yet','كاملة:':'Full:','جزئية:':'Partial:','الموقع فقط:':'Location only:',
   'كل شيء، ومنه إشارات الانطلاق وقائمة المتسابقين والطاقم.':'everything, including start guns, the runner list and staff.','تسجيل المرور والوصول والانسحاب والحالات الطارئة.':'recording passes, finishes, withdrawals and emergencies.','تحديد موقعه ومشاهدة اللوحة.':'setting their location and viewing the panel.',
   'عرّف بنفسك ليظهر موقعك للطاقم':'Introduce yourself so staff can see your location','اسمك':'Your name','لجنتك':'Your committee','حفظ':'Save','لم يحدد موقعه':'No location yet',' (أنت)':' (you)','(أنت)':'(you)',
   'رسائل الطاقم':'Staff messages','تصل لكل من في اللوحة فوراً':'Reaches everyone in the panel at once','اكتب رسالة':'Write a message','إرسال':'Send','إلى الجميع':'To everyone','نص الرسالة':'Message text','لا توجد رسائل بعد.':'No messages yet.','تعمل الرسائل بعد الدخول بحسابك.':'Messages work once you sign in.',
@@ -1309,7 +1315,7 @@ initDb();
   'يمكنك مشاهدة لوحة التحكم فقط. لتسجيل الأوقات ادخل بحسابك من الأعلى.':'You can only view the panel. Sign in above to record times.','مشاركة موقعي تلقائياً':'Share my location automatically','إيقاف المشاركة التلقائية':'Stop automatic sharing','توقفت المشاركة التلقائية.':'Automatic sharing stopped.','جارٍ تحديد الموقع…':'Finding your location…','سجّل اسمك في قسم الطاقم أولاً.':'Add yourself in Staff first.',
   'شارك موقعك تلقائياً من GPS الهاتف وأبقِ الصفحة مفتوحة على الشاشة، أو حدّثه بلمسة على الخريطة. يرى الطاقم موقعك بلون لجنتك، ولا يراه الجمهور.':'Share your location automatically from the phone\'s GPS and keep this page open on screen, or tap the map to update it. Staff see you in your committee colour; the public doesn\'t.',
   'الهاتف لم يسمح بقراءة الموقع. اسمح للمتصفح بالموقع من إعدادات الهاتف ثم حاول مرة أخرى.':'The phone did not allow location. Allow location for the browser in the phone settings, then try again.','تعذّر تحديد الموقع الآن. تأكد أن الموقع (GPS) مفعّل.':'Could not get your location now. Check that location (GPS) is on.','لم يُرسل الموقع. تأكد من الاتصال.':'Location not sent. Check the connection.','حكم ':'Judge '};
- const A2Er=[[/^(\d+(?:\.\d+)?) كم$/,'$1 km'],[/^كم ([\d.]+) (ذهاب|عودة|الالتفاف)$/,m=>'km '+m[1]+' '+({'ذهاب':'out','عودة':'back','الالتفاف':'turnaround'}[m[2]])],
+ const A2Er=[[/^البطارية (\d+)%$/,'battery $1%'],[/^تتبع (.+) بتطبيق Traccar Client\.$/,'Tracking $1 with the Traccar Client app.'],[/^توقف تتبع (.+) بالتطبيق\.$/,'Stopped app tracking for $1.'],[/^(\d+(?:\.\d+)?) كم$/,'$1 km'],[/^كم ([\d.]+) (ذهاب|عودة|الالتفاف)$/,m=>'km '+m[1]+' '+({'ذهاب':'out','عودة':'back','الالتفاف':'turnaround'}[m[2]])],
   [/^عدد المتسابقين: (\d+)$/,'Runners: $1'],[/^انسحاب: (\d+)$/,'Withdrawn: $1'],[/^طوارئ مفتوحة: (\d+)$/,'Open emergencies: $1'],[/^(\d+)% من المسجلين$/,'$1% of entrants'],[/^مفتوحة: (\d+)$/,'Open: $1'],
   [/^بانتظار الموافقة: (\d+)$/,'Waiting for approval: $1'],[/^ينطلق (\S+)( \(مخطط\))?$/,m=>'Starts '+m[1]+(m[2]?' (planned)':'')],[/^الانطلاق (\S+)$/,'Start $1'],[/^انطلق (\S+)$/,'Started $1'],
   [/^على المسار: (\d+)$/,'On course: $1'],[/^وصلوا: (\d+)$/,'Finished: $1'],[/^الصلاحية: (.+)$/,m=>'Access: '+(A2E[m[1]]||m[1])],[/^المركز (\d+)$/,'Position $1'],
@@ -1375,6 +1381,56 @@ initDb();
  svg.addEventListener('wheel',e=>{if(!cur||!(e.ctrlKey||e.metaKey))return;e.preventDefault();cancelAnimationFrame(anim);const[wx,wy]=world(e.clientX,e.clientY);cur=scaleAt(cur,Math.exp(-e.deltaY*.01),wx,wy);draw();touch();},{passive:false});
  const oz=zoomTo;zoomTo=function(){oz();setTimeout(touch,700);};
  window.mapZoomLabels=lab;touch();
+}
+/* tracking app (Traccar Client) setup for each staff member: code per phone, sent by WhatsApp */
+{const RELAY=String(window.ODM_RELAY_URL||'').trim().replace(/\s+/g,'');
+ const okRelay=/^https:\/\/[^\s"'<>]+$/.test(RELAY);
+ const box=$('cstafflist');
+ const FS=()=>{try{return window.ODM_GH&&window.firebase&&firebase.apps&&firebase.apps.length?firebase.firestore():null;}catch(e){return null;}};
+ const mkCode=()=>{const A='abcdefghjkmnpqrstuvwxyz23456789',a=new Uint8Array(20);crypto.getRandomValues(a);return Array.from(a,b=>A[b%A.length]).join('');};
+ const CODE=new Map(),ERR=new Map(),BUSY=new Set();
+ const tmsg=(id,t)=>{ERR.set(id,t);};
+ const setup=code=>`إعداد تتبع موقعك في ماراثون صحراء عمان:
+1) ثبّت تطبيق Traccar Client من App Store أو Google Play.
+2) في التطبيق اكتب:
+Server URL: ${RELAY}
+Device identifier: ${code}
+Location accuracy: High
+Distance: 25
+Interval: 30
+Offline buffering: تشغيل
+3) اسمح للتطبيق بالموقع «دائماً» مع «الموقع الدقيق»، وأوقف وضع توفير الطاقة يوم السباق.
+4) شغّل Service Status حتى يظهر Service started.
+هذا الرمز خاص بك، لا ترسله لغيرك.`;
+ const panel=(s,code)=>`<div class="trkp" data-for="${esc(s.id)}"><p class="small"><span>تتبع ${esc(s.name)} بتطبيق Traccar Client.</span> <span>أرسل له الإعداد بالواتساب، أو اكتب الرابط والرمز في التطبيق.</span></p>
+  <p class="trkl"><span>رابط الخادم</span> <code dir="ltr">${esc(RELAY)}</code></p><p class="trkl"><span>معرّف الجهاز</span> <code dir="ltr">${esc(code)}</code></p>
+  <div class="row"><a class="sbtn wa" target="_blank" rel="noopener" href="${esc(waURL(setup(code)))}">إرسال الإعداد بالواتساب</a><button class="mini" type="button" data-trkcopy="${esc(code)}">نسخ الإعداد</button><button class="mini" type="button" data-trknew="${esc(s.id)}">${armed('trkn'+s.id)?'تأكيد؟ الرمز القديم يتوقف':'رمز جديد'}</button><button class="mini bad" type="button" data-trkoff="${esc(s.id)}">${armed('trko'+s.id)?'تأكيد الإيقاف؟':'إيقاف التتبع'}</button></div></div>`;
+ const codesOf=async id=>(await FS().collection('trk').where('uid','==',id).get()).docs;
+ const show=async(s,fresh)=>{if(BUSY.has(s.id))return;BUSY.add(s.id);try{
+  const old=await codesOf(s.id);let code=!fresh&&old[0]?old[0].id:null;
+  if(!code){for(const d of old)await d.ref.delete();code=mkCode();await FS().doc('trk/'+code).set({uid:s.id,name:s.name,t:firebase.firestore.FieldValue.serverTimestamp()});}
+  CODE.set(s.id,code);ERR.delete(s.id);}finally{BUSY.delete(s.id);}};
+ const open=new Set();
+ const orig=renderStaff;
+ renderStaff=function(){orig();if(!can('full'))return;
+  box.querySelectorAll('.srow[data-sid]').forEach(r=>{const s=staffList().find(x=>x.id===r.dataset.sid);if(!s||s.access==='relay'||r.querySelector('[data-trk]'))return;
+   const b=document.createElement('button');b.type='button';b.className='mini';b.dataset.trk=s.id;b.textContent=open.has(s.id)?'إخفاء التتبع':'تتبع بالتطبيق';
+   const del=r.querySelector('[data-del]');if(del)r.insertBefore(b,del);else r.appendChild(b);
+   if(open.has(s.id)){const p=document.createElement('div');p.className='trkp';p.dataset.for=s.id;r.after(p);
+    const note=t=>{p.innerHTML=`<p class="small">${esc(t)}</p>`;};
+    if(!okRelay)return note('أضف رابط وسيط التتبع في ملف firebase-config.js أولاً، في سطر ODM_RELAY_URL.');
+    if(!S.db||!FS())return note('يعمل التتبع بالتطبيق بعد ربط الموقع بـ Firebase.');
+    if(CODE.has(s.id)){p.outerHTML=panel(s,CODE.get(s.id));return;}
+    if(ERR.has(s.id))return note(ERR.get(s.id));
+    note('جارٍ التحميل…');if(!BUSY.has(s.id))guard(()=>show(s,false),t=>tmsg(s.id,t));}});};
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.trk){const id=b.dataset.trk;if(open.has(id))open.delete(id);else{open.add(id);ERR.delete(id);}renderStaff();return;}
+  if(b.dataset.trkcopy){const t=setup(b.dataset.trkcopy);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='نُسخ';},()=>{b.textContent='انسخ من رسالة الواتساب';});return;}
+  const nid=b.dataset.trknew,oid=b.dataset.trkoff;if(!nid&&!oid)return;if(!need('full',smsg))return;
+  const id=nid||oid,s=staffList().find(x=>x.id===id);if(!s||!S.db||!FS())return;
+  if(!arm((nid?'trkn':'trko')+id)){renderStaff();return;}
+  if(nid){CODE.delete(id);guard(()=>show(s,true),t=>tmsg(id,t));}
+  else guard(async()=>{for(const d of await codesOf(id))await d.ref.delete();open.delete(id);CODE.delete(id);smsg(`توقف تتبع ${s.name} بالتطبيق.`);},t=>tmsg(id,t));});
 }
 route();if(window.showPS)showPS('map');
 renderAll();zoomTo();

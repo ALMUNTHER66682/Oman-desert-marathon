@@ -6,9 +6,10 @@ service cloud.firestore {
     function staffDoc() { return /databases/$(database)/documents/staff/$(request.auth.uid); }
     function isStaff() { return signedIn() && exists(staffDoc()); }
     function access() { return get(staffDoc()).data.access; }
+    function relay() { return isStaff() && access() == 'relay'; }
     function full() { return isOwner() || (isStaff() && access() == 'full'); }
     function judge() { return full() || (isStaff() && access() == 'partial'); }
-    function team() { return isOwner() || isStaff(); }
+    function team() { return isOwner() || (isStaff() && access() != 'relay'); }
 
     // Public results: anyone can read, judges record times, full access edits the list
     match /runners/{bib} {
@@ -26,7 +27,15 @@ service cloud.firestore {
       allow read: if team();
       allow create: if full();
       allow update: if full() || (signedIn() && request.auth.uid == uid
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pos']))
+                    || (relay() && resource.data.access != 'relay'
                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pos']));
+      allow delete: if full();
+    }
+    // Tracking app codes: one per phone. Only full access creates or removes them; the relay account looks them up.
+    match /trk/{code} {
+      allow read: if full() || relay();
+      allow create: if full() && request.resource.data.uid is string;
       allow delete: if full();
     }
     // Emergencies and withdrawals: team only

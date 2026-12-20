@@ -27,6 +27,9 @@
 4. بعد دقيقة أو اثنتين يظهر الرابط بالشكل https://اسمك.github.io/اسم-المستودع/
 5. في Firebase: Authentication ثم Settings ثم Authorized domains، أضف `اسمك.github.io`.
 
+## تتبع المنظمين والجوال مقفول
+تطبيق Traccar Client على جوال كل منظم يرسل موقعه عبر وسيط مجاني على Cloudflare. الخطوات في `relay/SETUP-ar.md`، وكود الوسيط في `relay/worker.js`.
+
 ## يوم السباق
 - الجمهور: الرابط نفسه.
 - الطاقم: الرابط مع `#control` في آخره، ثم الدخول بالبريد وكلمة المرور.

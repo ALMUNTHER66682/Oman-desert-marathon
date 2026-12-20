@@ -382,7 +382,7 @@ body.ctrlmode .mpop{font-family:Tajawal,Montserrat,sans-serif}
    <div class="chd"><h2>الطاقم والصلاحيات</h2></div>
    <div id="creg" class="reg" hidden>
     <h3>عرّف بنفسك ليظهر موقعك للطاقم</h3>
-    <div class="row"><input id="cregname" placeholder="اسمك" aria-label="اسمك" style="flex:1 1 200px"><select id="cregcomm" aria-label="لجنتك"><option value="judge">الحكام</option><option value="org">اللجنة التنظيمية</option><option value="med">الطاقم الطبي</option><option value="log">الدعم اللوجستي</option></select><button class="cbtn" id="cregsave" type="button">حفظ</button></div>
+    <div class="row"><input id="cregname" placeholder="اسمك" aria-label="اسمك" style="flex:1 1 200px"><select id="cregcomm" aria-label="لجنتك"><option value="judge">الحكام</option><option value="org">اللجنة التنظيمية</option><option value="med">الطاقم الطبي</option><option value="log">الدعم اللوجستي</option><option value="radio">الجمعية العمانية لهواة اللاسلكي</option></select><button class="cbtn" id="cregsave" type="button">حفظ</button></div>
     <p id="cregmsg" class="msg" aria-live="polite"></p>
    </div>
    <div id="cstafflist" class="slist"></div>
@@ -391,7 +391,7 @@ body.ctrlmode .mpop{font-family:Tajawal,Montserrat,sans-serif}
     <p class="small">اكتب الاسم واسم المستخدم والرقم السري، واختر اللجنة والصلاحية، ثم اضغط «إضافة». أعطِ الشخص اسم المستخدم والرقم السري بنفسك. اللون يتبع اللجنة تلقائياً.</p>
     <div class="row"><input id="csq" type="search" placeholder="ابحث عن حساب ممن يملكون وصولاً" aria-label="ابحث عن حساب" autocomplete="off" style="flex:1 1 220px"></div>
     <div class="row" id="cshits"></div>
-    <div class="row"><input id="csname" placeholder="الاسم كما يظهر للطاقم" aria-label="الاسم" style="flex:1 1 200px"><input id="csuser" autocomplete="off" autocapitalize="none" placeholder="اسم المستخدم" aria-label="اسم المستخدم" dir="ltr" style="flex:1 1 140px"><input id="cspass" type="password" autocomplete="new-password" placeholder="الرقم السري" aria-label="الرقم السري" dir="ltr" style="flex:1 1 130px"><select id="cscomm" aria-label="اللجنة"><option value="judge">الحكام</option><option value="org">اللجنة التنظيمية</option><option value="med">الطاقم الطبي</option><option value="log">الدعم اللوجستي</option></select><select id="csacc" aria-label="الصلاحية"><option value="full">كاملة</option><option value="partial" selected>جزئية: تسجيل المرور</option><option value="loc">الموقع فقط</option></select><button class="cbtn" id="csadd" type="button">إضافة</button></div>
+    <div class="row"><input id="csname" placeholder="الاسم كما يظهر للطاقم" aria-label="الاسم" style="flex:1 1 200px"><input id="csuser" autocomplete="off" autocapitalize="none" placeholder="اسم المستخدم" aria-label="اسم المستخدم" dir="ltr" style="flex:1 1 140px"><input id="cspass" type="password" autocomplete="new-password" placeholder="الرقم السري" aria-label="الرقم السري" dir="ltr" style="flex:1 1 130px"><select id="cscomm" aria-label="اللجنة"><option value="judge">الحكام</option><option value="org">اللجنة التنظيمية</option><option value="med">الطاقم الطبي</option><option value="log">الدعم اللوجستي</option><option value="radio">الجمعية العمانية لهواة اللاسلكي</option></select><select id="csacc" aria-label="الصلاحية"><option value="full">كاملة</option><option value="partial" selected>جزئية: تسجيل المرور</option><option value="loc">الموقع فقط</option></select><button class="cbtn" id="csadd" type="button">إضافة</button></div>
     <h3>اسم المستخدم والرقم السري</h3>
     <p class="small">لكل عضو اسم مستخدم ورقم سري يدخل بهما إلى اللوحة، فأعطهما له بنفسك. تغيير الرقم السري يُخرج العضو حتى يدخل بالرقم الجديد.</p>
     <div class="row"><select id="clsel" aria-label="العضو" style="flex:1 1 160px"></select><input id="clnu" autocomplete="off" autocapitalize="none" placeholder="اسم المستخدم" aria-label="اسم المستخدم الجديد" dir="ltr" style="flex:1 1 150px"><input id="clnp" type="password" autocomplete="new-password" placeholder="الرقم السري الجديد" aria-label="الرقم السري الجديد" dir="ltr" style="flex:1 1 150px"><button class="cbtn" id="clset" type="button">حفظ الدخول</button></div>
@@ -744,7 +744,7 @@ function clean(d,id){const o=d||{};return{bib:String(o.bib??id).slice(0,8),name:
 /* ---------- race control page (Arabic, #control) ---------- */
 const RH=id=>'race-'+id.replace('.','-');
 const HR=Object.fromEntries(RACES.map(r=>[RH(r.id),r.id]));
-const COMM={judge:{ar:'الحكام',one:'حكم',c:'#2563eb',l:'ح'},org:{ar:'اللجنة التنظيمية',one:'منظم',c:'#7c3aed',l:'ت'},med:{ar:'الطاقم الطبي',one:'طبي',c:'#dc2626',l:'ط'},log:{ar:'الدعم اللوجستي',one:'لوجستي',c:'#475569',l:'ل'}};
+const COMM={judge:{ar:'الحكام',one:'حكم',c:'#2563eb',l:'ح'},org:{ar:'اللجنة التنظيمية',one:'منظم',c:'#7c3aed',l:'ت'},med:{ar:'الطاقم الطبي',one:'طبي',c:'#dc2626',l:'ط'},log:{ar:'الدعم اللوجستي',one:'لوجستي',c:'#475569',l:'ل'},radio:{ar:'الجمعية العمانية لهواة اللاسلكي',one:'هواة اللاسلكي',c:'#0f766e',l:'ر'}};
 const ACC={full:'كاملة',partial:'جزئية: تسجيل المرور',loc:'الموقع فقط',none:'لا صلاحية بعد'};
 const RANK={none:0,loc:1,partial:2,full:3};
 const CPAR={k10o:'كم 10.5 ذهاب',turn:'نقطة الالتفاف',k10b:'كم 31.5 عودة',fin:'خط النهاية'};

@@ -14,3 +14,6 @@ const firebaseConfig = {
 window.ODM_OWNER_HASH = "86cb9d170b7a0bee3c83534d5910fd77de387af9a5d6fec6049fb2b2fb3f9aab";
 
 window.ODM_FIREBASE = firebaseConfig;
+
+// 3) Optional: satellite map. Paste an ArcGIS Location Platform API key here to show the satellite button.
+window.ODM_ESRI_KEY = "";

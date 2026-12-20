@@ -250,6 +250,11 @@ body.ctrlmode .mpop{font-family:Tajawal,Montserrat,sans-serif}
 .cheerp li{background:light-dark(#fbf4e8,#2b1d14);border-radius:10px;padding:8px 12px}
 .cheerp li small{display:block;color:var(--muted)}
 #cheerform textarea{min-height:80px}
+.langbtn{align-self:flex-start;border:2px solid var(--bandink);background:#fff;color:var(--bandink);border-radius:99px;min-height:40px;padding:0 16px;font:700 15px Tajawal,Montserrat,sans-serif;cursor:pointer}
+body.lang-ar{font-family:Tajawal,Montserrat,system-ui,sans-serif}
+body.lang-ar .tab .ar,body.lang-ar .hero .ar{display:none}
+body.lang-ar .back{direction:rtl}
+#mapcard .mapfoot{display:flex;flex-wrap:wrap;gap:8px}
 [hidden]{display:none!important}
 .secoff{display:none!important}
 .pnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;background:var(--bg)}
@@ -334,7 +339,7 @@ body.ctrlmode .mpop{font-family:Tajawal,Montserrat,sans-serif}
     <div class="chd"><h2>موقعي</h2></div>
     <p class="small" id="cmypos"></p>
     <div class="row"><button class="cbtn" id="cmyloc" type="button">حدّد موقعي على الخريطة</button><button class="cbtn alt" id="cmyclear" type="button">إخفاء موقعي</button></div>
-    <p class="small">لا تستطيع الصفحة قراءة موقع الهاتف تلقائياً، فحدّث موقعك بلمسة كلما انتقلت. يرى الطاقم موقعك بلون لجنتك، ولا يراه الجمهور.</p>
+    <p class="small">شارك موقعك تلقائياً من GPS الهاتف وأبقِ الصفحة مفتوحة على الشاشة، أو حدّثه بلمسة على الخريطة. يرى الطاقم موقعك بلون لجنتك، ولا يراه الجمهور.</p>
    </div>
   </div>
   <div class="ccard">
@@ -650,6 +655,7 @@ function draw(){if(!cur)return;fit();const r=RB[S.race];let h='';
  h+=`<defs><pattern id="dn" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><rect width="26" height="26" fill="var(--sand)"/><path d="M0 18 Q13 10 26 18" fill="none" stroke="var(--dune)" stroke-width="5"/></pattern></defs>`;
  h+=`<rect width="${W}" height="${H}" fill="var(--sand)"/>`;
  for(const[a,b,lab,cl]of ZONES){const xa=at(a).x*sc+ox,xb=(b>=LEN?W+20:at(b).x*sc+ox);if(xb<0||xa>W)continue;const fill=cl==='dune'?'url(#dn)':`var(--${cl})`;h+=`<rect x="${Math.max(-2,xa)}" y="0" width="${Math.max(0,Math.min(W+2,xb)-Math.max(-2,xa))}" height="${H}" fill="${fill}" opacity="${cl==='grav'?.55:.6}"/>`;const lx=Math.max(8,xa+8);if(xb-lx>70)h+=`<text x="${lx}" y="22" font-size="13" font-weight="600" fill="var(--ink)" opacity=".75">${lab}</text>`;}
+ h+=window.satTiles?satTiles():'';
  const line=P.map(p=>px({x:p[0],y:p[1]}).map(v=>v.toFixed(1)).join(',')).join(' ');
  h+=`<polyline points="${line}" fill="none" stroke="var(--casing)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/>`;
  h+=`<polyline points="${line}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`;
@@ -692,7 +698,7 @@ function nearest(x,y){let best={d:0,off:1e12};for(let i=1;i<P.length;i++){const 
 svg.addEventListener('click',e=>{if(S.pick){const f=S.pick;S.pick=null;svg.classList.remove('picking');f(svgPt(e));return;}const g=e.target.closest('[data-bib],[data-sid]');if(!g){hidePop();return;}if(g.dataset.sid){showPop(popStaff(g.dataset.sid),e);return;}select(g.dataset.bib);showPop(popRunner(g.dataset.bib),e);});
 function hidePop(){const p=$('mpop');if(p){p.hidden=true;p.innerHTML='';}}
 addEventListener('keydown',e=>{if(e.key==='Escape')hidePop();});
-function showPop(html,e){const p=$('mpop');if(!html){hidePop();return;}const ar=S.view==='ctrl';p.dir=ar?'rtl':'ltr';p.lang=ar?'ar':'en';p.innerHTML=`<button class="x" type="button" aria-label="${ar?'إغلاق':'Close'}">×</button>`+html;p.hidden=false;p.querySelector('.x').onclick=hidePop;
+function showPop(html,e){const p=$('mpop');if(!html){hidePop();return;}const ar=window.ODM_LANG==='ar';p.dir=ar?'rtl':'ltr';p.lang=ar?'ar':'en';p.innerHTML=`<button class="x" type="button" aria-label="${ar?'إغلاق':'Close'}">×</button>`+html;p.hidden=false;p.querySelector('.x').onclick=hidePop;
  const b=$('mapcard').getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;let x=e.clientX-b.left+12,y=e.clientY-b.top+12;if(x+w>b.width-8)x=Math.max(8,e.clientX-b.left-w-12);if(y+h>b.height-8)y=Math.max(8,e.clientY-b.top-h-12);p.style.left=x+'px';p.style.top=y+'px';}
 function popRunner(bib){const rn=S.runners.find(q=>q.bib===bib);if(!rn)return'';const r=RB[rn.race],x=ranked(r.id,now()).find(y=>y.rn.bib===bib);if(!x)return'';
  if(S.view==='ctrl'){const sl=stOf(x,alertList().some(a=>a.open&&a.kind==='MED'&&a.bib===bib))[1];return`<b>${esc(bib)} ${esc(rn.name)}</b><br>${esc(r.ar)} ${kmA(r)} · ${rn.gender==='F'?'سيدات':'رجال'}${rn.country?' · '+esc(rn.country):''}<br>الحالة: ${sl}${x.pos?' · المركز '+x.pos:''}<br>${x.last?'آخر تسجيل: '+esc(ptAr(x.last,r))+' عند '+tm(x.last.t).slice(0,5)+' (الزمن '+ltr(hms(x.last.t-x.g))+')':'لم يُسجَّل في أي نقطة بعد'}${x.d!=null&&!x.fin&&!x.status?'<br>الموقع التقديري الآن: '+esc(kmAr(x.d,r)):''}`;}
@@ -923,7 +929,7 @@ function route(){const hs=location.hash.slice(1),rid=HR[hs],v=hs==='control'?'ct
  const mc=$('mapcard');if(v==='ctrl')$('cmapslot').prepend(mc);else if(v==='home')$('hmapslot').prepend(mc);else $('grid').prepend(mc);
  const dm=$('demo');if(v==='ctrl')$('tabs').after(dm);else mc.querySelector('.mapfoot').before(dm);
  $('whole').hidden=v==='home';$('mleg').hidden=v!=='home';$('mleg').innerHTML=RACES.map(r=>`<span><i class="rdot" style="background:${r.c}"></i>${r.km}</span>`).join('');
- const h=$('h1');h.textContent=v==='ctrl'?'لوحة تحكم السباق':'Live results';h.lang=v==='ctrl'?'ar':'en';h.dir=v==='ctrl'?'rtl':'ltr';
+ const h=$('h1');h.textContent=v==='ctrl'?'لوحة تحكم السباق':'Live results';h.lang=window.ODM_LANG||'en';h.dir=window.ODM_LANG==='ar'?'rtl':'ltr';
  $('ctllink').textContent=v==='ctrl'?'العودة إلى صفحة النتائج':'لوحة التحكم للحكام والمنظمين';$('ctllink').href=v==='ctrl'?'#results':'#control';$('ctllink').hidden=v!=='ctrl'&&!(S.db&&(S.me.owner||S.me.edit===true));
  if(v==='race'&&prevRace!==S.race){const sr=S.sel&&findRunner(S.sel);if(!sr||sr.race!==S.race)S.sel=null;S.whole=false;}
  if(v!=='ctrl')scrollTo(0,0);
@@ -1178,6 +1184,150 @@ initDb();
    FB.fs.collection('chat').onSnapshot(s=>{CHAT=s.docs.map(d=>{const x=d.data();return{id:d.id,sid:String(x.sid||''),who:String(x.who||''),to:COMM[x.to]?x.to:'all',text:String(x.text||'').slice(0,500),t:msOf(x.t)||Date.now()};}).sort((a,b)=>a.t-b.t);renderChat();},()=>{});
    FB.fs.collection('cheers').onSnapshot(s=>{CHEERS=s.docs.map(d=>{const x=d.data();return{id:d.id,bib:String(x.bib||''),from:String(x.from||''),text:String(x.text||''),t:msOf(x.t),ok:x.ok===true};});renderMod();badge();},()=>{});});}
  renderChat();renderMod();renderPub();setInterval(()=>{if(window.ODM_SEC==='messages')renderMod();badge();},5000);}
+
+/* satellite layer (Esri World Imagery, needs ODM_ESRI_KEY) and automatic phone location for staff */
+{const KEY=String(window.ODM_ESRI_KEY||'').trim();const HASKEY=KEY.length>20&&!/PASTE/i.test(KEY);
+ let SAT=false;try{SAT=HASKEY&&localStorage.getItem('odm-sat')==='1';}catch(e){}
+ window.SATON=()=>SAT;
+ const toLL=(X,Y)=>{const u=X,v=-Y,x=u*ca+v*sa,y=-u*sa+v*ca;return[y/ky+lat0,x/kx+lon0];};
+ const toXY=(lat,lon)=>{const x=(lon-lon0)*kx,y=(lat-lat0)*ky;return{x:x*ca-y*sa,y:-(x*sa+y*ca)};};
+ const tLon=(tx,n)=>tx/n*360-180,tLat=(ty,n)=>Math.atan(Math.sinh(Math.PI*(1-2*ty/n)))*180/Math.PI;
+ window.satTiles=()=>{if(!SAT)return'';const mpp=1/sc,z=Math.max(10,Math.min(17,Math.round(Math.log2(156543*Math.cos(lat0*Math.PI/180)/mpp)))),n=2**z;
+  const cs=[[0,0],[W,0],[0,H],[W,H]].map(([sx,sy])=>toLL((sx-ox)/sc,(sy-oy)/sc));
+  const la=cs.map(c=>c[0]),lo=cs.map(c=>c[1]);
+  const x0=Math.floor((Math.min(...lo)+180)/360*n),x1=Math.floor((Math.max(...lo)+180)/360*n);
+  const yOf=lat=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);};
+  const y0=yOf(Math.max(...la)),y1=yOf(Math.min(...la));if((x1-x0+1)*(y1-y0+1)>80)return'';
+  let h='<g id="sat">';
+  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){const nw=px(toXY(tLat(ty,n),tLon(tx,n))),ne=px(toXY(tLat(ty,n),tLon(tx+1,n))),sw=px(toXY(tLat(ty+1,n),tLon(tx,n)));
+   const a=(ne[0]-nw[0])/256,b=(ne[1]-nw[1])/256,c=(sw[0]-nw[0])/256,d=(sw[1]-nw[1])/256;
+   h+=`<image href="https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}?token=${encodeURIComponent(KEY)}" width="257" height="257" preserveAspectRatio="none" transform="matrix(${a} ${b} ${c} ${d} ${nw[0]} ${nw[1]})"/>`;}
+  return h+`<text x="${W-8}" y="${H-6}" font-size="10" text-anchor="end" fill="#fff" paint-order="stroke" stroke="rgba(0,0,0,.6)" stroke-width="3">Esri, Maxar, Earthstar Geographics, and the GIS User Community</text></g>`;};
+ const foot=document.querySelector('#mapcard .mapfoot');
+ if(foot&&HASKEY){const b=document.createElement('button');b.type='button';b.className='btn alt';b.id='satbtn';
+  const lab=()=>{const ar=window.ODM_LANG==='ar';b.textContent=SAT?(ar?'خريطة عادية':'Plain map'):(ar?'صورة القمر الصناعي':'Satellite');};lab();foot.appendChild(b);
+  b.addEventListener('click',()=>{SAT=!SAT;try{localStorage.setItem('odm-sat',SAT?'1':'0')}catch(e){}lab();draw();});}
+
+ /* automatic location from the phone's GPS */
+ const box=document.getElementById('cmyloc')&&document.getElementById('cmyloc').closest('.ccard');
+ if(box&&navigator.geolocation){const row=document.createElement('div');row.className='row';
+  row.innerHTML='<button class="cbtn" id="cgps" type="button">مشاركة موقعي تلقائياً</button><span class="small" id="cgpsmsg" aria-live="polite"></span>';
+  box.querySelector('.row').before(row);
+  let wid=null,last=null,lastT=0;const out=t=>{document.getElementById('cgpsmsg').textContent=t;};
+  const stop=()=>{if(wid!=null)navigator.geolocation.clearWatch(wid);wid=null;document.getElementById('cgps').textContent='مشاركة موقعي تلقائياً';try{localStorage.removeItem('odm-gps')}catch(e){}};
+  async function send(p){const m=myStaff();if(!m){out('سجّل اسمك في قسم الطاقم أولاً.');return;}
+   const pos={x:Math.round(p.x),y:Math.round(p.y),t:Date.now()};
+   if(!S.db){m.pos=pos;afterData();return;}
+   try{await S.db.doc('staff/'+m.id).update({pos});out('أُرسل موقعك '+clockFmt.format(pos.t).slice(0,5));}catch(e){out('لم يُرسل الموقع. تأكد من الاتصال.');}}
+  function start(){if(!myStaff()){out('سجّل اسمك في قسم الطاقم أولاً.');return;}out('جارٍ تحديد الموقع…');
+   wid=navigator.geolocation.watchPosition(g=>{const p=toXY(g.coords.latitude,g.coords.longitude),now=Date.now();
+     const moved=!last||Math.hypot(p.x-last.x,p.y-last.y)>25;if(now-lastT<8000&&!moved)return;if(now-lastT<4000)return;last=p;lastT=now;send(p);},
+    e=>{out(e.code===1?'الهاتف لم يسمح بقراءة الموقع. اسمح للمتصفح بالموقع من إعدادات الهاتف ثم حاول مرة أخرى.':'تعذّر تحديد الموقع الآن. تأكد أن الموقع (GPS) مفعّل.');if(e.code===1)stop();},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+   document.getElementById('cgps').textContent='إيقاف المشاركة التلقائية';try{localStorage.setItem('odm-gps','1')}catch(e){}}
+  document.getElementById('cgps').addEventListener('click',()=>{if(wid!=null){stop();out('توقفت المشاركة التلقائية.');}else start();});
+  try{if(localStorage.getItem('odm-gps')==='1')setTimeout(()=>{if(wid==null&&myStaff())start();},4000);}catch(e){}}}
+
+/* Arabic / English switch: translates page text in place and sets the direction */
+{const LS=(()=>{try{return localStorage.getItem('odm-lang');}catch(e){return null;}})();
+ const LANG=LS==='ar'||LS==='en'?LS:(/^ar/i.test(navigator.language||'')?'ar':'en');window.ODM_LANG=LANG;
+ const RN={'Oman Family Run':'سباق عُمان العائلي','Al Wasil Run':'سباق الواصل','Al Mintrib Cross Country':'سباق المنترب لاختراق الضاحية','Bidiyah Half Marathon':'نصف ماراثون بدية','Al Sharqiyah Marathon':'ماراثون الشرقية'};
+ /* English text of the public pages, in Arabic */
+ const E2A=Object.assign({},RN,{
+  'Live results':'النتائج المباشرة','Saturday 9 January 2027 · Al Wasil, Bidiyah':'السبت 9 يناير 2027 · الواصل، بدية','Sample data':'بيانات تجريبية','Live':'مباشر',
+  'Sample replay, Muscat time':'إعادة تجريبية، بتوقيت مسقط','Muscat time':'بتوقيت مسقط','← All races':'→ كل السباقات','Choose a race':'اختر سباقاً','Race clock':'ساعة السباق',
+  'All races on the course':'كل السباقات على المسار','Map':'الخريطة','Leaders':'المتصدرون','Results and sharing':'النتائج والإرسال','Race page sections':'أقسام صفحة السباق',
+  'Show whole course':'عرض المسار كاملاً','Zoom to this race':'التكبير على هذا السباق','Find a runner by BIB or name':'ابحث برقم الصدر أو الاسم','Find':'بحث',
+  'Finished':'وصل','Did not finish':'لم يكمل','On course':'على المسار','before the first timing point':'قبل أول نقطة تسجيل','Not started':'لم يبدأ','Running':'قيد السباق',
+  'Turnaround':'نقطة الالتفاف','Finish':'خط النهاية','Start':'الانطلاق','Overall':'الترتيب العام','Close':'إغلاق','Men':'رجال','Women':'سيدات','Everyone':'الجميع',
+  'Pos':'المركز','BIB':'رقم الصدر','Name':'الاسم','Category':'الفئة','Status':'الحالة','Send these results':'أرسل هذه النتائج','Send this result':'أرسل هذه النتيجة',
+  'WhatsApp':'واتساب','Email app':'البريد','Copy text':'نسخ النص','Show the message':'عرض الرسالة','Message text':'نص الرسالة','Times are from each race\'s start.':'الأوقات محسوبة من انطلاق كل سباق.',
+  'Sample runners only, made up to show how the page works. These are not real results.':'متسابقون تجريبيون فقط لعرض طريقة عمل الصفحة، وليست نتائج حقيقية.',
+  'Cheers for runners':'رسائل تشجيع للمتسابقين','Send a short message to a runner. It shows here after the organisers approve it.':'أرسل رسالة قصيرة لمتسابق. تظهر هنا بعد موافقة المنظمين.',
+  'Runner BIB':'رقم صدر المتسابق','Your name':'اسمك','Your message':'رسالتك','Your message, up to 200 characters':'رسالتك، حتى 200 حرف','Send cheer':'أرسل التشجيع',
+  'No cheers for this race yet.':'لا توجد رسائل تشجيع لهذا السباق بعد.','No cheers for this runner yet.':'لا توجد رسائل تشجيع لهذا المتسابق بعد.',
+  'Check the BIB number.':'تأكد من رقم الصدر.','Type your name.':'اكتب اسمك.','Type your message.':'اكتب رسالتك.','Cheers open once the real runner list is loaded.':'يُفتح التشجيع بعد تحميل قائمة المتسابقين الحقيقية.',
+  'Thank you. Your message shows here once the organisers approve it.':'شكراً. تظهر رسالتك هنا بعد موافقة المنظمين.','That did not send. Please try again.':'لم تُرسل. حاول مرة أخرى.',
+  'Copied.':'نُسخ النص.','Copying is not allowed here. The text is selected below, so copy it by hand.':'النسخ غير متاح هنا. النص محدد أدناه، فانسخه يدوياً.','If nothing opens, use Gmail or Copy text.':'إن لم يفتح شيء، استخدم Gmail أو نسخ النص.',
+  'No runner found for that BIB or name.':'لا يوجد متسابق بهذا الرقم أو الاسم.','Pause':'إيقاف','Play':'تشغيل','Sample replay of race morning':'إعادة تجريبية لصباح السباق','Replay time':'وقت الإعادة',
+  'Al Wasil':'الواصل','Palm groves':'بساتين النخيل','Gravel plain':'السهل الحصوي','Sand dunes':'الكثبان الرملية','Start and finish':'الانطلاق والنهاية','race clock':'ساعة السباق',
+  'Course map with runner positions':'خريطة المسار ومواقع المتسابقين','Filter results':'تصفية النتائج','Language of the message':'لغة الرسالة',
+  'Oman Desert Marathon · Saturday 9 January 2027 · Al Wasil, Bidiyah. All five races start and finish in Al Wasil and turn back at half their distance. All times are Muscat time.':'ماراثون الصحراء العُماني · السبت 9 يناير 2027 · الواصل، بدية. تنطلق السباقات الخمسة وتنتهي في الواصل، وتعود من منتصف مسافتها. كل الأوقات بتوقيت مسقط.'});
+ const E2Ar=[[/^(\d+(?:\.\d+)?) km$/,'$1 كم'],[/^(\d+(?:\.\d+)?) km turn$/,'التفاف $1 كم'],[/^(\d+) finished$/,'وصل $1'],[/^(\d+) running$/,'على المسار $1'],[/^(\d+) in$/,'وصل $1'],
+  [/^Starts (\d\d:\d\d)$/,'ينطلق $1'],[/^starts (\d\d:\d\d)$/,'ينطلق $1'],[/^Started (\d\d:\d\d)$/,'انطلق $1'],[/^(\d+) on course$/,'على المسار $1'],[/^(\d+) not yet past the first timing point$/,'$1 قبل أول نقطة تسجيل'],
+  [/^(\d+) runners$/,'عدد المتسابقين: $1'],[/^1st · (\S+)$/,'الأول · $1'],[/^km ([\d.]+) out$/,'كم $1 ذهاب'],[/^km ([\d.]+) back$/,'كم $1 عودة'],[/^Seen at km ([\d.]+)$/,'سُجّل عند كم $1'],
+  [/^about ([\d.]+) km$/,'حوالي $1 كم'],[/^Now about ([\d.]+) of ([\d.]+) km\.$/,'الآن حوالي $1 من $2 كم.'],[/^Now about km ([\d.]+)$/,'الآن حوالي كم $1'],[/^Turn ([\d.]+) km$/,'الالتفاف $1 كم'],
+  [/^Position (\d+)$/,'المركز $1'],[/^(Men|Women) (\d+)$/,m=>(m[1]==='Men'?'رجال ':'سيدات ')+m[2]],[/^Speed (\d+)×$/,'السرعة $1×'],
+  [/^Open the ([\d.]+) km race page$/,'افتح صفحة سباق $1 كم'],[/^To (.+)$/,'إلى $1'],[/^from (.+)$/,'من $1'],
+  [/^The race starts at (\d\d:\d\d) Muscat time\.$/,'ينطلق السباق الساعة $1 بتوقيت مسقط.'],[/^Runners are on the course\. Positions appear once they pass the first timing point at ([\d.]+) km\.$/,'المتسابقون على المسار. تظهر المراكز بعد مرورهم بأول نقطة تسجيل عند $1 كم.']];
+ /* Arabic text of the control page, in English */
+ const A2E={'لوحة تحكم السباق':'Race control','لوحة التحكم للحكام والمنظمين':'Race control for officials','العودة إلى صفحة النتائج':'Back to results','أقسام اللوحة':'Panel sections',
+  'تسجيل':'Record','التنبيهات':'Alerts','المتابعة':'Live table','الخريطة والساعات':'Map and clocks','الرسائل':'Messages','المتسابقون':'Runners','الطاقم':'Staff',
+  'المسجلون':'Entrants','في السباقات الخمسة':'In all five races','على المسار الآن':'On course now','حسب آخر تسجيل وسرعة كل متسابق':'From each runner\'s last record and pace','وصلوا خط النهاية':'Finished','انسحاب وطوارئ':'Withdrawals and emergencies',
+  'ساعات السباقات':'Race clocks','اضغط على اسم السباق لعرضه على الخريطة':'Tap a race name to show it on the map','إطلاق الآن':'Start now','إلغاء الإطلاق':'Clear start','تأكيد الإطلاق؟':'Confirm start?','تأكيد الإلغاء؟':'Confirm clear?',
+  'سباق عُمان العائلي':'Oman Family Run','سباق الواصل':'Al Wasil Run','سباق المنترب لاختراق الضاحية':'Al Mintrib Cross Country','نصف ماراثون بدية':'Bidiyah Half Marathon','ماراثون الشرقية':'Al Sharqiyah Marathon',
+  'تسجيل مرور المتسابقين':'Record runners passing','نقطتي على المسار':'My point on the course','المسافة من خط الانطلاق بالكيلومتر':'Distance from the start line in km','حدّدها على الخريطة':'Set it on the map','النقطة الحالية:':'Current point:',
+  'رقم الصدر':'BIB','مثال 1001':'e.g. 1001','تسجيل مرور':'Record pass','تراجع':'Undo','ملاحظة للحالة الطارئة أو الانسحاب (اختياري)':'Note for an emergency or withdrawal (optional)','ملاحظة':'Note','حالة طارئة':'Emergency','انسحاب':'Withdrawal',
+  'تأكيد الحالة الطارئة؟':'Confirm emergency?','تأكيد الانسحاب؟':'Confirm withdrawal?','تأكيد؟':'Confirm?',
+  'يُؤخذ الوقت لحظة الضغط. التسجيل في أي نقطة على المسار يحدّث موقع المتسابق وسرعته التقديرية من النقطة السابقة.':'The time is taken when you press. Recording at any point updates the runner\'s position and estimated pace from the previous point.',
+  'خط الانطلاق والنهاية (كل السباقات)':'Start and finish line (all races)','1.25 كم: التفاف سباق 2.5 كم':'1.25 km: 2.5 km turnaround','2.51 كم: التفاف سباق 5 كم':'2.51 km: 5 km turnaround','5.06 كم: التفاف سباق 10 كم':'5.06 km: 10 km turnaround','10.56 كم: التفاف نصف الماراثون ومنتصف الماراثون':'10.56 km: half marathon turnaround and marathon mid point','21.04 كم: التفاف الماراثون':'21.04 km: marathon turnaround','نقطة أخرى على المسار (أحددها)':'Another point on the course (I set it)',
+  'تنبيهات الطوارئ والانسحاب':'Emergencies and withdrawals','لا توجد حالات طارئة أو انسحابات حتى الآن.':'No emergencies or withdrawals so far.','أظهره على الخريطة':'Show on map','عاد إلى السباق':'Back in the race','انسحب':'Withdrew','تمت المتابعة':'Handled','أعده إلى السباق':'Put back in the race',
+  'موقعي':'My location','حدّد موقعي على الخريطة':'Set my location on the map','إخفاء موقعي':'Hide my location','لم تحدد موقعك بعد.':'You have not set your location yet.','إلغاء':'Cancel','المس مكانك الآن على الخريطة.':'Tap where you are on the map.','المس مكانك على المسار في الخريطة.':'Tap your point on the course map.',
+  'لا تستطيع الصفحة قراءة موقع الهاتف تلقائياً، فحدّث موقعك بلمسة كلما انتقلت. يرى الطاقم موقعك بلون لجنتك، ولا يراه الجمهور.':'The page can\'t read your phone\'s location, so tap to update it when you move. Staff see you in your committee colour; the public doesn\'t.',
+  'المتابعة اللحظية للمتسابقين':'Live runner tracking','ابحث برقم الصدر أو الاسم':'Search by BIB or name','كل السباقات':'All races','الجميع':'Everyone','رجال':'Men','سيدات':'Women','الجنس':'Gender','السباق':'Race','الحالة':'Status',
+  'الكل':'All','قيد السباق':'Running','وصل':'Finished','منسحب':'Withdrawn','طارئ':'Emergency','لم يبدأ':'Not started',
+  'المتسابق':'Runner','الفئة':'Race','آخر نقطة':'Last point','الوقت المسجل':'Recorded time','متوسط السرعة':'Average speed','إجراءات سريعة':'Quick actions','مرور':'Pass','وصول':'Finish','كم/س':'km/h',
+  'اعرض كل المتسابقين':'Show all runners','«مرور» يسجّل المتسابق عند نقطتك المختارة أعلاه. «وصول» و«انسحاب» و«طارئ» تحتاج ضغطة تأكيد ثانية.':'"Pass" records the runner at your chosen point. "Finish", "Withdrawal" and "Emergency" need a second press to confirm.',
+  'نقطة الالتفاف':'Turnaround','خط النهاية':'Finish','كم 10.5 ذهاب':'km 10.5 out','كم 31.5 عودة':'km 31.5 back',
+  'إدارة المتسابقين':'Manage runners','الاسم الكامل':'Full name','الدولة مثل OMN':'Country, e.g. OMN','الدولة':'Country','حفظ المتسابق':'Save runner','حذف المتسابق':'Remove runner','اضغط مرة ثانية للحذف':'Press again to remove',
+  'تحميل قائمة من ملف':'Load a list from a file','اختر ملفاً':'Choose a file','تحميل المتسابقين':'Load runners',
+  'ملف Excel أو CSV بالأعمدة بهذا الترتيب: رقم الصدر، الاسم، السباق (2.5 أو 5 أو 10 أو 21 أو 42)، الجنس (M أو F، أو ذكر وأنثى)، الدولة. يمكنك أيضاً لصق الأسطر مباشرة.':'An Excel or CSV file with columns in this order: BIB, name, race (2.5, 5, 10, 21 or 42), gender (M or F), country. You can also paste the lines here.',
+  'إرسال قوائم الأسماء للمنظمين':'Send name lists to organisers','اختر السباق، واكتب رقم واتساب المنظم إن أردت إرسالها إليه مباشرة، ثم اضغط واتساب. القوائم الطويلة تُقسَّم إلى أجزاء.':'Choose the race, add the organiser\'s WhatsApp number if you want, then press WhatsApp. Long lists are split into parts.',
+  'رقم الواتساب (اختياري) مثل 96891234567':'WhatsApp number (optional), e.g. 96891234567','رقم واتساب المنظم':'Organiser\'s WhatsApp number','عرض النص':'Show the text','نص القائمة':'List text','واتساب':'WhatsApp','البريد':'Email','نسخ النص':'Copy text',
+  'بدون رقم، يطلب منك الواتساب اختيار المحادثة.':'Without a number, WhatsApp asks you to pick the chat.',
+  'الطاقم والصلاحيات':'Staff and access','إضافة شخص':'Add a person','الاسم كما يظهر للطاقم':'Name as staff see it','اسم المستخدم':'Username','الرقم السري':'Password','اللجنة':'Committee','الصلاحية':'Access','إضافة':'Add','حذف':'Remove',
+  'اكتب الاسم واسم المستخدم والرقم السري، واختر اللجنة والصلاحية، ثم اضغط «إضافة». أعطِ الشخص اسم المستخدم والرقم السري بنفسك. اللون يتبع اللجنة تلقائياً.':'Type the name, username and password, choose the committee and access, then press "Add". Give the person their username and password yourself. The colour follows the committee.',
+  'الحكام':'Judges','اللجنة التنظيمية':'Organising committee','الطاقم الطبي':'Medical team','الدعم اللوجستي':'Logistics','الجمعية العمانية لهواة اللاسلكي':'Oman Radio Amateur Society',
+  'كاملة':'Full','جزئية: تسجيل المرور':'Partial: recording','الموقع فقط':'Location only','لا صلاحية بعد':'No access yet','كاملة:':'Full:','جزئية:':'Partial:','الموقع فقط:':'Location only:',
+  'كل شيء، ومنه إشارات الانطلاق وقائمة المتسابقين والطاقم.':'everything, including start guns, the runner list and staff.','تسجيل المرور والوصول والانسحاب والحالات الطارئة.':'recording passes, finishes, withdrawals and emergencies.','تحديد موقعه ومشاهدة اللوحة.':'setting their location and viewing the panel.',
+  'عرّف بنفسك ليظهر موقعك للطاقم':'Introduce yourself so staff can see your location','اسمك':'Your name','لجنتك':'Your committee','حفظ':'Save','لم يحدد موقعه':'No location yet',' (أنت)':' (you)','(أنت)':'(you)',
+  'رسائل الطاقم':'Staff messages','تصل لكل من في اللوحة فوراً':'Reaches everyone in the panel at once','اكتب رسالة':'Write a message','إرسال':'Send','إلى الجميع':'To everyone','نص الرسالة':'Message text','لا توجد رسائل بعد.':'No messages yet.','تعمل الرسائل بعد الدخول بحسابك.':'Messages work once you sign in.',
+  'رسائل التشجيع من الأهل':'Cheers from families','لا تظهر أي رسالة للجمهور حتى توافق عليها.':'No message shows to the public until you approve it.','بانتظار الموافقة':'Waiting for approval','ظاهرة للجمهور':'Shown to the public','موافقة ونشر':'Approve and show','إخفاء':'Hide',
+  'لا توجد رسائل بانتظار الموافقة.':'No messages waiting.','لا توجد رسائل ظاهرة.':'No messages shown.','تصفية':'Filter',
+  'سجل التغييرات':'Change log','كل الأشخاص':'Everyone','ابحث في السجل برقم الصدر أو كلمة':'Search the log by BIB or word','الوقت':'Time','من':'By','التغيير':'Change',
+  'الدخول إلى لوحة التحكم':'Sign in to race control','ادخل باسم المستخدم والرقم السري اللذين أعطاك إياهما المنظم. مالك الصفحة يدخل ببريده. تظهر لك اللوحة بحسب صلاحيتك.':'Sign in with the username and password the organiser gave you. The page owner signs in with their email. You see the panel according to your access.',
+  'دخول':'Sign in','خروج':'Sign out','اكتب اسم المستخدم والرقم السري.':'Type your username and password.','اسم المستخدم أو الرقم السري غير صحيح.':'Wrong username or password.','جارٍ الدخول…':'Signing in…',
+  'مالك الصفحة':'Page owner','حكم':'Judge','منظم':'Organiser','طبي':'Medical','لوجستي':'Logistics','هواة اللاسلكي':'Radio amateurs',
+  'جارٍ الاتصال بقاعدة النتائج…':'Connecting to the results store…','متصل. كل ما تسجله هنا يظهر فوراً لكل من يفتح الصفحة.':'Connected. Everything you record shows at once for everyone on the page.',
+  'متصل. لم تُحمَّل قائمة المتسابقين بعد، فتظهر البيانات التجريبية. حمّل القائمة من قسم إدارة المتسابقين لتبدأ النتائج الحية.':'Connected. No runner list loaded yet, so sample data shows. Load the list in Runners to start live results.',
+  'يمكنك مشاهدة لوحة التحكم فقط. لتسجيل الأوقات ادخل بحسابك من الأعلى.':'You can only view the panel. Sign in above to record times.','مشاركة موقعي تلقائياً':'Share my location automatically','إيقاف المشاركة التلقائية':'Stop automatic sharing','توقفت المشاركة التلقائية.':'Automatic sharing stopped.','جارٍ تحديد الموقع…':'Finding your location…','سجّل اسمك في قسم الطاقم أولاً.':'Add yourself in Staff first.',
+  'شارك موقعك تلقائياً من GPS الهاتف وأبقِ الصفحة مفتوحة على الشاشة، أو حدّثه بلمسة على الخريطة. يرى الطاقم موقعك بلون لجنتك، ولا يراه الجمهور.':'Share your location automatically from the phone\'s GPS and keep this page open on screen, or tap the map to update it. Staff see you in your committee colour; the public doesn\'t.',
+  'الهاتف لم يسمح بقراءة الموقع. اسمح للمتصفح بالموقع من إعدادات الهاتف ثم حاول مرة أخرى.':'The phone did not allow location. Allow location for the browser in the phone settings, then try again.','تعذّر تحديد الموقع الآن. تأكد أن الموقع (GPS) مفعّل.':'Could not get your location now. Check that location (GPS) is on.','لم يُرسل الموقع. تأكد من الاتصال.':'Location not sent. Check the connection.','حكم ':'Judge '};
+ const A2Er=[[/^(\d+(?:\.\d+)?) كم$/,'$1 km'],[/^كم ([\d.]+) (ذهاب|عودة|الالتفاف)$/,m=>'km '+m[1]+' '+({'ذهاب':'out','عودة':'back','الالتفاف':'turnaround'}[m[2]])],
+  [/^عدد المتسابقين: (\d+)$/,'Runners: $1'],[/^انسحاب: (\d+)$/,'Withdrawn: $1'],[/^طوارئ مفتوحة: (\d+)$/,'Open emergencies: $1'],[/^(\d+)% من المسجلين$/,'$1% of entrants'],[/^مفتوحة: (\d+)$/,'Open: $1'],
+  [/^بانتظار الموافقة: (\d+)$/,'Waiting for approval: $1'],[/^ينطلق (\S+)( \(مخطط\))?$/,m=>'Starts '+m[1]+(m[2]?' (planned)':'')],[/^الانطلاق (\S+)$/,'Start $1'],[/^انطلق (\S+)$/,'Started $1'],
+  [/^على المسار: (\d+)$/,'On course: $1'],[/^وصلوا: (\d+)$/,'Finished: $1'],[/^الصلاحية: (.+)$/,m=>'Access: '+(A2E[m[1]]||m[1])],[/^المركز (\d+)$/,'Position $1'],
+  [/^قرب ([\d.]+) كم من خط الانطلاق(?: \(على بعد (\d+) م من المسار\))?$/,m=>'Near km '+m[1]+(m[2]?' ('+m[2]+' m off the course)':'')],[/^موقعك على الخريطة: (.+)$/,m=>'Your location: '+(trOne(m[1],A2E,A2Er)||m[1])],
+  [/^حُدِّث (\S+)$/,'Updated $1'],[/^أُرسل موقعك (\S+)$/,'Location sent $1'],[/^إلى (.+)$/,m=>'To '+(A2E[m[1]]||m[1])],[/^من (.+)$/,m=>'From '+(A2E[m[1]]||m[1])],[/^أبلغ: (.+)$/,'Reported by: $1'],[/^آخر تسجيل: (.+)$/,m=>'Last record: '+(trOne(m[1],A2E,A2Er)||m[1])],
+  [/^نقطة على بعد ([\d.]+) كم من خط الانطلاق$/,'Point $1 km from the start'],[/^نقطتك الآن: (.+)$/,m=>'Your point is now: '+(trOne(m[1].replace(/\.$/,''),A2E,A2Er)||m[1])]];
+ function trOne(t,D,R){if(Object.prototype.hasOwnProperty.call(D,t))return D[t];for(const[re,to]of R){const m=t.match(re);if(m)return typeof to==='function'?to(m):t.replace(re,to);}return null;}
+ function tr(t,D,R){const a=trOne(t,D,R);if(a!=null)return a;if(t.includes(' · ')){let ch=false;const p=t.split(' · ').map(s=>{const x=trOne(s.trim(),D,R);if(x!=null){ch=true;return x;}return s;});if(ch)return p.join(' · ');}return null;}
+ const SKIP='script,style,textarea,.nm,.cm span,.cheerp span,.chl p,#stext,#cntext,#clog,#dlog';
+ function doText(n,D,R){const raw=n.nodeValue;const t=raw.trim();if(!t||t.length>400)return;const p=n.parentElement;if(!p||p.closest(SKIP))return;const r=tr(t,D,R);if(r!=null&&r!==t)n.nodeValue=raw.replace(t,r);}
+ function doAttrs(el,D,R){for(const a of['placeholder','aria-label']){const v=el.getAttribute&&el.getAttribute(a);if(v){const r=tr(v.trim(),D,R);if(r!=null&&r!==v)el.setAttribute(a,r);}}}
+ function walk(root,D,R){if(root.nodeType===3){doText(root,D,R);return;}if(root.nodeType!==1||root.closest&&root.closest('script,style'))return;doAttrs(root,D,R);
+  const it=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while(n=it.nextNode()){if(n.nodeType===3)doText(n,D,R);else doAttrs(n,D,R);}}
+ const isAr=LANG==='ar',D=isAr?E2A:A2E,R=isAr?E2Ar:A2Er;
+ document.documentElement.lang=LANG;document.documentElement.dir=isAr?'rtl':'ltr';document.body.classList.add('lang-'+LANG);
+ const ctrl=document.getElementById('ctrl');if(ctrl){ctrl.dir=isAr?'rtl':'ltr';ctrl.lang=LANG;}
+ const cl=document.getElementById('ctllink');if(cl){cl.dir=isAr?'rtl':'ltr';cl.lang=LANG;}
+ walk(document.body,D,R);
+ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')doText(m.target,D,R);else for(const n of m.addedNodes)walk(n,D,R);}}).observe(document.body,{subtree:true,childList:true,characterData:true});
+ /* the switch */
+ const b=document.createElement('button');b.type='button';b.id='langbtn';b.className='langbtn';b.textContent=isAr?'English':'العربية';b.lang=isAr?'en':'ar';b.setAttribute('aria-label',isAr?'Switch to English':'التبديل إلى العربية');
+ const clock=document.querySelector('.brand .clock');if(clock)clock.after(b);
+ b.addEventListener('click',()=>{const nl=isAr?'en':'ar';try{localStorage.setItem('odm-lang',nl);localStorage.setItem('odm-slang',nl);}catch(e){}location.reload();});
+ /* share messages follow the page language unless chosen */
+ try{if(!localStorage.getItem('odm-slang')&&typeof SL!=='undefined'){SL=LANG;}}catch(e){}}
 
 route();if(window.showPS)showPS('map');
 renderAll();zoomTo();

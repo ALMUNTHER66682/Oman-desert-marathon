@@ -516,10 +516,10 @@ window.ODM_GH=true;
  document.addEventListener('DOMContentLoaded',function(){
   var f=el('cloginf');if(f){f.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();
    var m=el('clmsg'),u=el('clu').value.trim(),p=el('clp').value;if(!ok){m.textContent='لم يُربط Firebase بعد. أكمل خطوات الإعداد في ملف firebase-config.js.';return;}
-   if(!u||!p){m.textContent='اكتب البريد الإلكتروني وكلمة المرور.';return;}m.textContent='جارٍ الدخول…';
-   auth.signInWithEmailAndPassword(u.indexOf('@')<0?u.toLowerCase()+'@'+String(cfg.authDomain||'staff.local').toLowerCase():u,p).then(function(){location.reload();},function(err){var c=err&&err.code||'';m.textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(c)?'البريد الإلكتروني أو كلمة المرور غير صحيحة.':/too-many-requests/.test(c)?'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.':'تعذّر الدخول. تأكد من الاتصال وحاول مرة أخرى.';});},true);}
+   if(!u||!p){m.textContent='اكتب اسم المستخدم والرقم السري.';return;}m.textContent='جارٍ الدخول…';
+   auth.signInWithEmailAndPassword(u.indexOf('@')<0?u.toLowerCase()+'@'+String(cfg.authDomain||'staff.local').toLowerCase():u,p).then(function(){location.reload();},function(err){var c=err&&err.code||'';m.textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(c)?'اسم المستخدم أو الرقم السري غير صحيح.':/too-many-requests/.test(c)?'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.':'تعذّر الدخول. تأكد من الاتصال وحاول مرة أخرى.';});},true);}
   var o=el('cout');if(o)o.addEventListener('click',function(e){if(!signedIn())return;e.stopImmediatePropagation();auth.signOut().then(function(){location.reload();});},true);
-  if(el('clu')){el('clu').placeholder='اسم المستخدم';el('clu').setAttribute('aria-label','البريد الإلكتروني');el('clu').autocomplete='email';}
+  if(el('clu')){el('clu').placeholder='اسم المستخدم';el('clu').setAttribute('aria-label','اسم المستخدم');el('clu').autocomplete='email';}
   if(el('clp')){el('clp').placeholder='كلمة المرور';el('clp').setAttribute('aria-label','كلمة المرور');}
   var lp=document.querySelector('#clogin p.small');if(lp)lp.textContent='ادخل باسم المستخدم والرقم السري اللذين أعطاك إياهما المنظم. مالك الصفحة يدخل ببريده. تظهر لك اللوحة بحسب صلاحيتك.';
   var sel=el('clsel');if(sel){var row=sel.closest('.row');if(row){var p1=row.previousElementSibling,h1=p1&&p1.previousElementSibling;row.hidden=true;if(p1&&p1.tagName==='P')p1.hidden=true;if(h1&&h1.tagName==='H3')h1.hidden=true;}}
@@ -1117,7 +1117,7 @@ initDb();
  window.showPS=showPS;
  box('pnav').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b)showPS(b.dataset.ps);});
  box('tbl').addEventListener('click',e=>{if(e.target.closest('[data-bib]'))showPS('map');},true);
- addEventListener('hashchange',()=>showPS(S.view==='race'?'map':PSEC));
+ addEventListener('hashchange',()=>showPS(S.view==='race'?(S.sel?'leaders':'map'):PSEC));
  showPS('map');}
 /* team messages, family cheers and staff accounts (GitHub version, uses Firebase directly) */
 {const FB=window.firebase&&window.ODM_GH&&(()=>{try{return firebase.apps&&firebase.apps.length?{fs:firebase.firestore(),auth:firebase.auth()}:null;}catch(e){return null;}})();

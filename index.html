@@ -659,9 +659,9 @@ function draw(){if(!cur)return;fit();const r=RB[S.race];let h='';
  const span=(cur[1]-cur[0]),stepKm=span>12000?5:span>5000?2:span>2200?1:0.5;
  for(let k=stepKm;k*1000<LEN;k+=stepKm){const[x,y]=px(at(k*1000));if(x<-10||x>W+10)continue;h+=`<circle cx="${x}" cy="${y}" r="3" fill="var(--casing)"/><text x="${x}" y="${y+18}" font-size="12" text-anchor="middle" fill="var(--ink)" opacity=".8">${k} km</text>`;}
  // turn markers
- for(const q of RACES){const[x,y]=px(at(q.turn));if(x<-20||x>W+20)continue;const on=q.id===r.id;h+=`<g opacity="${on?1:.55}"><circle cx="${x}" cy="${y}" r="${on?9:6}" fill="${q.c}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y-14}" font-size="${on?14:12}" font-weight="700" text-anchor="middle" fill="var(--ink)" paint-order="stroke" stroke="var(--sand)" stroke-width="4">${q.km} turn</text></g>`;}
+ let lastLab=-1e9;const rx=px(at(r.turn))[0];for(const q of RACES.slice().sort((a,b)=>(b.id===r.id)-(a.id===r.id))){const[x,y]=px(at(q.turn));if(x<-20||x>W+20)continue;const on=q.id===r.id&&S.view!=='home';const showLab=on||(Math.abs(x-lastLab)>70&&(S.view==='home'||Math.abs(x-rx)>70));if(showLab)lastLab=x;h+=`<g opacity="${on?1:.55}"><circle cx="${x}" cy="${y}" r="${on?9:6}" fill="${q.c}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y-14}" font-size="${on?14:12}" font-weight="700" text-anchor="middle" fill="var(--ink)" paint-order="stroke" stroke="var(--sand)" stroke-width="4">${showLab?q.km+' turn':''}</text></g>`;}
  // start / finish
- const[sx,sy]=px(at(0));h+=`<g transform="translate(${sx},${sy})"><rect x="-8" y="-8" width="16" height="16" fill="#fff" stroke="var(--ink)" stroke-width="2"/><rect x="-8" y="-8" width="8" height="8" fill="var(--ink)"/><rect x="0" y="0" width="8" height="8" fill="var(--ink)"/><text x="0" y="30" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink)" paint-order="stroke" stroke="var(--sand)" stroke-width="4">Start and finish</text></g>`;
+ const[sx,sy]=px(at(0));h+=`<g transform="translate(${sx},${sy})"><rect x="-8" y="-8" width="16" height="16" fill="#fff" stroke="var(--ink)" stroke-width="2"/><rect x="-8" y="-8" width="8" height="8" fill="var(--ink)"/><rect x="0" y="0" width="8" height="8" fill="var(--ink)"/><text x="${sx<70?-8:0}" y="30" font-size="13" font-weight="700" text-anchor="${sx<70?'start':'middle'}" fill="var(--ink)" paint-order="stroke" stroke="var(--sand)" stroke-width="4">Start and finish</text></g>`;
  // north arrow: north in course coords
  const nv=[Math.cos(-ang)*0-Math.sin(-ang)*1,-(Math.sin(-ang)*0+Math.cos(-ang)*1)];const nl=Math.hypot(nv[0],nv[1]);const nx=nv[0]/nl,ny=nv[1]/nl;const cx=W-34,cy=H-40;
  h+=`<g><circle cx="${cx}" cy="${cy}" r="20" fill="var(--card)" opacity=".9"/><line x1="${cx-nx*12}" y1="${cy-ny*12}" x2="${cx+nx*12}" y2="${cy+ny*12}" stroke="var(--ink)" stroke-width="2"/><circle cx="${cx+nx*12}" cy="${cy+ny*12}" r="3" fill="var(--accent)"/><text x="${cx+nx*30}" y="${cy+ny*30+4}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)">N</text></g>`;
@@ -1179,7 +1179,7 @@ initDb();
    FB.fs.collection('cheers').onSnapshot(s=>{CHEERS=s.docs.map(d=>{const x=d.data();return{id:d.id,bib:String(x.bib||''),from:String(x.from||''),text:String(x.text||''),t:msOf(x.t),ok:x.ok===true};});renderMod();badge();},()=>{});});}
  renderChat();renderMod();renderPub();setInterval(()=>{if(window.ODM_SEC==='messages')renderMod();badge();},5000);}
 
-route();
+route();if(window.showPS)showPS('map');
 renderAll();zoomTo();
 }
 </script>

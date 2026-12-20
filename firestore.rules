@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // اكتب بريدك هنا بدل PASTE_YOUR_EMAIL (نفس البريد في firebase-config.js)
+    function isOwner() { return request.auth != null && request.auth.token.email == "PASTE_YOUR_EMAIL"; }
+    function signedIn() { return request.auth != null; }
+    function staffDoc() { return /databases/$(database)/documents/staff/$(request.auth.uid); }
+    function isStaff() { return signedIn() && exists(staffDoc()); }
+    function access() { return get(staffDoc()).data.access; }
+    function full() { return isOwner() || (isStaff() && access() == 'full'); }
+    function judge() { return full() || (isStaff() && access() == 'partial'); }
+    function team() { return isOwner() || isStaff(); }
+
+    // Public results: anyone can read, judges record times, full access edits the list
+    match /runners/{bib} {
+      allow read: if true;
+      allow create, delete: if full();
+      allow update: if judge();
+    }
+    // Start guns
+    match /races/{race} {
+      allow read: if true;
+      allow write: if full();
+    }
+    // Staff list: only the team sees it. A new account may add itself with location-only access,
+    // and may change only its own position on the map.
+    match /staff/{uid} {
+      allow read: if team();
+      allow create: if full() || (signedIn() && request.auth.uid == uid && request.resource.data.access == 'loc');
+      allow update: if full() || (signedIn() && request.auth.uid == uid
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pos']));
+      allow delete: if full();
+    }
+    // Emergencies and withdrawals: team only
+    match /alerts/{id} {
+      allow read: if team();
+      allow create, update: if judge();
+      allow delete: if full();
+    }
+    // Change log: full access reads it, any signed-in team member adds to it
+    match /log/{id} {
+      allow read: if full();
+      allow create: if signedIn();
+    }
+  }
+}

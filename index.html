@@ -1432,6 +1432,18 @@ Offline buffering: تشغيل
   if(nid){CODE.delete(id);guard(()=>show(s,true),t=>tmsg(id,t));}
   else guard(async()=>{for(const d of await codesOf(id))await d.ref.delete();open.delete(id);CODE.delete(id);smsg(`توقف تتبع ${s.name} بالتطبيق.`);},t=>tmsg(id,t));});
 }
+/* control page: fit the map to the course and every staff position, even far from the course */
+{const baseT=target;
+ const staffPts=()=>staffList().filter(s=>s.pos&&s.access!=='relay').map(s=>s.pos);
+ target=function(){const t=baseT();if(S.view!=='ctrl')return t;const P=staffPts();if(!P.length)return t;
+  let[x0,x1,y0,y1]=t;for(const p of P){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
+  if(x0===t[0]&&x1===t[1]&&y0===t[2]&&y1===t[3])return t;const pad=Math.max(x1-x0,y1-y0)*.06+150;return[Math.min(t[0],x0-pad),Math.max(t[1],x1+pad),Math.min(t[2],y0-pad),Math.max(t[3],y1+pad)];};
+ let last=null;
+ const baseA=afterData;
+ afterData=function(){baseA();if(S.view!=='ctrl'||!cur)return;const t=target();
+  const grew=!last||t[0]<last[0]-1||t[1]>last[1]+1||t[2]<last[2]-1||t[3]>last[3]+1;last=t;
+  if(!grew)return;const out=staffPts().some(p=>p.x<cur[0]||p.x>cur[1]||p.y<cur[2]||p.y>cur[3]);if(out)zoomTo();};
+}
 route();if(window.showPS)showPS('map');
 renderAll();zoomTo();
 }

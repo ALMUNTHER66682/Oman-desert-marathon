@@ -1192,7 +1192,7 @@ initDb();
 
 /* satellite layer (MapTiler Satellite, needs ODM_MAPTILER_KEY) and automatic phone location for staff */
 {const KEY=String(window.ODM_MAPTILER_KEY||'').trim();const HASKEY=/^[A-Za-z0-9_-]{16,}$/.test(KEY)&&!/PASTE/i.test(KEY);
- let SAT=false;try{SAT=HASKEY&&localStorage.getItem('odm-sat')==='1';}catch(e){}
+ let SAT=HASKEY;try{SAT=HASKEY&&localStorage.getItem('odm-map')!=='plain';}catch(e){}
  window.SATON=()=>SAT;
  const toLL=(X,Y)=>{const u=X,v=-Y,x=u*ca+v*sa,y=-u*sa+v*ca;return[y/ky+lat0,x/kx+lon0];};
  const toXY=(lat,lon)=>{const x=(lon-lon0)*kx,y=(lat-lat0)*ky;return{x:x*ca-y*sa,y:-(x*sa+y*ca)};};
@@ -1213,7 +1213,7 @@ initDb();
  const foot=document.querySelector('#mapcard .mapfoot');
  if(foot&&HASKEY){const b=document.createElement('button');b.type='button';b.className='btn alt';b.id='satbtn';
   const lab=()=>{const ar=window.ODM_LANG==='ar';b.textContent=SAT?(ar?'خريطة عادية':'Plain map'):(ar?'صورة القمر الصناعي':'Satellite');};lab();foot.appendChild(b);
-  b.addEventListener('click',()=>{SAT=!SAT;try{localStorage.setItem('odm-sat',SAT?'1':'0')}catch(e){}lab();draw();});}
+  b.addEventListener('click',()=>{SAT=!SAT;try{localStorage.setItem('odm-map',SAT?'sat':'plain')}catch(e){}lab();draw();});}
 
  /* automatic location from the phone's GPS */
  const box=document.getElementById('cmyloc')&&document.getElementById('cmyloc').closest('.ccard');

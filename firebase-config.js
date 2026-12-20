@@ -21,4 +21,4 @@ window.ODM_MAPTILER_KEY = "OhOYRDVE6kWj7VGyAJOz";
 
 // 4) Optional: tracking app relay. After you set up the Cloudflare relay (see relay/SETUP-ar.md), paste its address
 //    between the quotes, for example https://odm-relay.yourname.workers.dev
-window.ODM_RELAY_URL = "";
+window.ODM_RELAY_URL = "https://odm-relay.almunther94111669.workers.dev";

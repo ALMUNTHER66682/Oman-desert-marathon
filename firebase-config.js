@@ -10,8 +10,7 @@ const firebaseConfig = {
   appId: "1:1077075400445:web:f0df21702edf2a569d9094"
 };
 
-// 2) اكتب بريدك الإلكتروني، وهو نفس بريد حساب مالك الصفحة في Firebase وفي قواعد Firestore.
-const ownerEmail = "PASTE_YOUR_EMAIL";
+// 2) Owner account: stored as a fingerprint (SHA-256) so the email itself is not public.
+window.ODM_OWNER_HASH = "86cb9d170b7a0bee3c83534d5910fd77de387af9a5d6fec6049fb2b2fb3f9aab";
 
 window.ODM_FIREBASE = firebaseConfig;
-window.ODM_OWNER = ownerEmail;

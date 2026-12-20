@@ -17,4 +17,4 @@ window.ODM_FIREBASE = firebaseConfig;
 
 // 3) Optional: satellite map. Paste your MapTiler API key (cloud.maptiler.com > API keys) between the quotes
 //    to show the satellite button. Map data © MapTiler © OpenStreetMap contributors.
-window.ODM_MAPTILER_KEY = "";
+window.ODM_MAPTILER_KEY = "OhOYRDVE6kWj7VGyAJOz"; = "";

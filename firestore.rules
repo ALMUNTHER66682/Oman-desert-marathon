@@ -1,8 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // اكتب بريدك هنا بدل PASTE_YOUR_EMAIL (نفس البريد في firebase-config.js)
-    function isOwner() { return request.auth != null && request.auth.token.email == "PASTE_YOUR_EMAIL"; }
+    function isOwner() { return request.auth != null && request.auth.token.email.lower() == "PASTE_YOUR_EMAIL"; }
     function signedIn() { return request.auth != null; }
     function staffDoc() { return /databases/$(database)/documents/staff/$(request.auth.uid); }
     function isStaff() { return signedIn() && exists(staffDoc()); }
@@ -22,11 +21,10 @@ service cloud.firestore {
       allow read: if true;
       allow write: if full();
     }
-    // Staff list: only the team sees it. A new account may add itself with location-only access,
-    // and may change only its own position on the map.
+    // Staff list: only the team sees it. Only full access adds people; each person may change only their own map position.
     match /staff/{uid} {
       allow read: if team();
-      allow create: if full() || (signedIn() && request.auth.uid == uid && request.resource.data.access == 'loc');
+      allow create: if full();
       allow update: if full() || (signedIn() && request.auth.uid == uid
                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pos']));
       allow delete: if full();
@@ -40,7 +38,27 @@ service cloud.firestore {
     // Change log: full access reads it, any signed-in team member adds to it
     match /log/{id} {
       allow read: if full();
-      allow create: if signedIn();
+      allow create: if team();
+    }
+    // Team messages
+    match /chat/{id} {
+      allow read: if team();
+      allow create: if team() && request.resource.data.sid == request.auth.uid
+                    && request.resource.data.text is string && request.resource.data.text.size() <= 500;
+      allow delete: if full();
+    }
+    // Cheers from families: anyone may send a short one; it stays hidden until a judge or organiser approves it
+    match /cheers/{id} {
+      allow read: if resource.data.ok == true || team();
+      allow create: if request.resource.data.keys().hasOnly(['bib','from','text','t','ok'])
+                    && request.resource.data.ok == false
+                    && request.resource.data.bib is string && request.resource.data.bib.size() <= 8
+                    && exists(/databases/$(database)/documents/runners/$(request.resource.data.bib))
+                    && request.resource.data.from is string && request.resource.data.from.size() > 0 && request.resource.data.from.size() <= 40
+                    && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 200
+                    && request.resource.data.t == request.time;
+      allow update: if judge() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']);
+      allow delete: if judge();
     }
   }
 }

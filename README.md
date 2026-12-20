@@ -13,8 +13,8 @@
 2. من Build اختر Firestore Database ثم Create database، واختر أقرب موقع لك، ثم Production mode.
 3. في تبويب Rules احذف الموجود والصق محتوى `firestore.rules`، واكتب بريدك مكان PASTE_YOUR_EMAIL، ثم Publish.
 4. من Build اختر Authentication ثم Get started، وفعّل Email/Password.
-5. في تبويب Users اضغط Add user وأنشئ حسابك أنت، ثم حساباً لكل حكم أو منظم.
-6. في تبويب Settings ثم User actions ألغِ تفعيل Enable create (sign-up)، حتى لا يستطيع غير من أنشأت لهم حسابات الدخول.
+5. في تبويب Users اضغط Add user وأنشئ حسابك أنت فقط. حسابات الحكام والمنظمين تنشئها من قسم الطاقم في اللوحة باسم مستخدم ورقم سري.
+6. اترك خيار إنشاء الحسابات (Enable create / sign-up) مفعّلاً، لأن اللوحة تنشئ حسابات الطاقم منه. من ينشئ حساباً من خارج اللوحة لا يرى شيئاً، لأن القواعد تشترط أن يكون في قائمة الطاقم.
 7. من الترس (Project settings) ثم Your apps اضغط رمز الويب `</>`، وسجّل تطبيقاً، وانسخ كتلة firebaseConfig.
 
 ## ثانياً: ملف الإعداد

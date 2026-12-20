@@ -239,6 +239,17 @@ body.home .clock b{font-size:clamp(34px,5vw,48px)}
 body.ctrlmode .mpop{font-family:Tajawal,Montserrat,sans-serif}
 
 #ctrl .cgrid,#ctrl .cgrid.wide{grid-template-columns:minmax(0,1fr)}
+.chatlist{max-height:55vh;overflow-y:auto;display:grid;gap:8px;padding:4px 0;margin-bottom:8px}
+.cm{background:var(--bg);border:1px solid var(--cline);border-radius:12px;padding:8px 12px;max-width:88%}
+.cm.me{justify-self:end;background:light-dark(#e8eef6,#1f2b3f)}
+.cm small{display:block;color:var(--muted);font-size:12px}
+.chl{border:1px solid var(--cline);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.cheer{padding:12px 16px 16px;border-top:1px solid var(--rule)}
+.cheer h3{font-size:18px;margin:0 0 6px}
+.cheerp{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.cheerp li{background:light-dark(#fbf4e8,#2b1d14);border-radius:10px;padding:8px 12px}
+.cheerp li small{display:block;color:var(--muted)}
+#cheerform textarea{min-height:80px}
 .secoff{display:none!important}
 .pnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;background:var(--bg)}
 .pnav button{flex:none;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:99px;min-height:44px;padding:0 18px;font:700 15px Montserrat,Tajawal,sans-serif;cursor:pointer}
@@ -376,16 +387,29 @@ body.ctrlmode .mpop{font-family:Tajawal,Montserrat,sans-serif}
    <div id="cstafflist" class="slist"></div>
    <div id="cstaffadd">
     <h3>إضافة شخص</h3>
-    <p class="small">أنشئ للشخص حساباً في Firebase (البريد وكلمة المرور) وأعطه إياه. حين يدخل ويسجّل اسمه يظهر في القائمة أعلاه، فتختار لجنته وصلاحيته. ويمكنك أيضاً إضافة اسم بلا حساب للعرض فقط. اللون يتبع اللجنة تلقائياً.</p>
+    <p class="small">اكتب الاسم واسم المستخدم والرقم السري، واختر اللجنة والصلاحية، ثم اضغط «إضافة». أعطِ الشخص اسم المستخدم والرقم السري بنفسك. اللون يتبع اللجنة تلقائياً.</p>
     <div class="row"><input id="csq" type="search" placeholder="ابحث عن حساب ممن يملكون وصولاً" aria-label="ابحث عن حساب" autocomplete="off" style="flex:1 1 220px"></div>
     <div class="row" id="cshits"></div>
-    <div class="row"><input id="csname" placeholder="الاسم كما يظهر للطاقم" aria-label="الاسم" style="flex:1 1 200px"><select id="cscomm" aria-label="اللجنة"><option value="judge">الحكام</option><option value="org">اللجنة التنظيمية</option><option value="med">الطاقم الطبي</option><option value="log">الدعم اللوجستي</option></select><select id="csacc" aria-label="الصلاحية"><option value="full">كاملة</option><option value="partial" selected>جزئية: تسجيل المرور</option><option value="loc">الموقع فقط</option></select><button class="cbtn" id="csadd" type="button">إضافة</button></div>
+    <div class="row"><input id="csname" placeholder="الاسم كما يظهر للطاقم" aria-label="الاسم" style="flex:1 1 200px"><input id="csuser" autocomplete="off" autocapitalize="none" placeholder="اسم المستخدم" aria-label="اسم المستخدم" dir="ltr" style="flex:1 1 140px"><input id="cspass" type="password" autocomplete="new-password" placeholder="الرقم السري" aria-label="الرقم السري" dir="ltr" style="flex:1 1 130px"><select id="cscomm" aria-label="اللجنة"><option value="judge">الحكام</option><option value="org">اللجنة التنظيمية</option><option value="med">الطاقم الطبي</option><option value="log">الدعم اللوجستي</option></select><select id="csacc" aria-label="الصلاحية"><option value="full">كاملة</option><option value="partial" selected>جزئية: تسجيل المرور</option><option value="loc">الموقع فقط</option></select><button class="cbtn" id="csadd" type="button">إضافة</button></div>
     <h3>اسم المستخدم والرقم السري</h3>
     <p class="small">لكل عضو اسم مستخدم ورقم سري يدخل بهما إلى اللوحة، فأعطهما له بنفسك. تغيير الرقم السري يُخرج العضو حتى يدخل بالرقم الجديد.</p>
     <div class="row"><select id="clsel" aria-label="العضو" style="flex:1 1 160px"></select><input id="clnu" autocomplete="off" autocapitalize="none" placeholder="اسم المستخدم" aria-label="اسم المستخدم الجديد" dir="ltr" style="flex:1 1 150px"><input id="clnp" type="password" autocomplete="new-password" placeholder="الرقم السري الجديد" aria-label="الرقم السري الجديد" dir="ltr" style="flex:1 1 150px"><button class="cbtn" id="clset" type="button">حفظ الدخول</button></div>
    </div>
    <p id="csmsg" class="msg" aria-live="polite"></p>
    <p class="small"><b>كاملة:</b> كل شيء، ومنه إشارات الانطلاق وقائمة المتسابقين والطاقم. <b>جزئية:</b> تسجيل المرور والوصول والانسحاب والحالات الطارئة. <b>الموقع فقط:</b> تحديد موقعه ومشاهدة اللوحة.</p>
+  </div>
+  <div class="ccard" id="cchat">
+   <div class="chd"><h2>رسائل الطاقم</h2><span class="small">تصل لكل من في اللوحة فوراً</span></div>
+   <div id="chatlist" class="chatlist" aria-live="polite"></div>
+   <div class="row"><select id="chatto" aria-label="إلى"></select><input id="chattext" maxlength="500" placeholder="اكتب رسالة" aria-label="نص الرسالة" style="flex:1 1 220px"><button class="cbtn" id="chatsend" type="button">إرسال</button></div>
+   <p id="chatmsg" class="msg" aria-live="polite"></p>
+  </div>
+  <div class="ccard" id="ccheer">
+   <div class="chd"><h2>رسائل التشجيع من الأهل</h2><span class="small" id="cheern"></span></div>
+   <p class="small">لا تظهر أي رسالة للجمهور حتى توافق عليها.</p>
+   <div class="chips" id="cheerf" role="group" aria-label="تصفية"><button type="button" data-cf="wait" aria-pressed="true">بانتظار الموافقة</button><button type="button" data-cf="ok" aria-pressed="false">ظاهرة للجمهور</button></div>
+   <div id="cheerlist"></div>
+   <p id="cheermsg" class="msg" aria-live="polite"></p>
   </div>
   <div class="ccard" id="clogbox" hidden>
    <div class="chd"><h2>سجل التغييرات</h2><span class="small" id="clogn"></span></div>
@@ -413,6 +437,17 @@ body.ctrlmode .mpop{font-family:Tajawal,Montserrat,sans-serif}
    <div class="search"><input id="q" type="search" placeholder="Find a runner by BIB or name" aria-label="Find a runner by BIB or name" autocomplete="off"><button class="btn" id="go" type="button">Find</button></div>
    <div id="runner" hidden></div>
    <ol class="lb" id="lb"></ol>
+   <div id="cheerbox" class="cheer">
+    <h3>Cheers for runners</h3>
+    <ul id="cheerp" class="cheerp"></ul>
+    <form id="cheerform">
+     <p class="small">Send a short message to a runner. It shows here after the organisers approve it.</p>
+     <div class="row"><input id="chbib" inputmode="numeric" placeholder="BIB" aria-label="Runner BIB" style="width:110px"><input id="chfrom" maxlength="40" placeholder="Your name" aria-label="Your name" autocomplete="name" style="flex:1 1 160px"></div>
+     <textarea id="chtext" maxlength="200" dir="auto" placeholder="Your message, up to 200 characters" aria-label="Your message"></textarea>
+     <div class="row"><button class="btn" type="submit">Send cheer</button><span class="small" id="cheerout" aria-live="polite"></span></div>
+    </form>
+   </div>
+
    <p class="note" id="samplenote">Sample runners only, made up to show how the page works. These are not real results.</p>
   </div>
  </div>
@@ -481,11 +516,11 @@ window.ODM_GH=true;
   var f=el('cloginf');if(f){f.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();
    var m=el('clmsg'),u=el('clu').value.trim(),p=el('clp').value;if(!ok){m.textContent='لم يُربط Firebase بعد. أكمل خطوات الإعداد في ملف firebase-config.js.';return;}
    if(!u||!p){m.textContent='اكتب البريد الإلكتروني وكلمة المرور.';return;}m.textContent='جارٍ الدخول…';
-   auth.signInWithEmailAndPassword(u,p).then(function(){location.reload();},function(err){var c=err&&err.code||'';m.textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(c)?'البريد الإلكتروني أو كلمة المرور غير صحيحة.':/too-many-requests/.test(c)?'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.':'تعذّر الدخول. تأكد من الاتصال وحاول مرة أخرى.';});},true);}
+   auth.signInWithEmailAndPassword(u.indexOf('@')<0?u.toLowerCase()+'@'+String(cfg.authDomain||'staff.local').toLowerCase():u,p).then(function(){location.reload();},function(err){var c=err&&err.code||'';m.textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(c)?'البريد الإلكتروني أو كلمة المرور غير صحيحة.':/too-many-requests/.test(c)?'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.':'تعذّر الدخول. تأكد من الاتصال وحاول مرة أخرى.';});},true);}
   var o=el('cout');if(o)o.addEventListener('click',function(e){if(!signedIn())return;e.stopImmediatePropagation();auth.signOut().then(function(){location.reload();});},true);
-  if(el('clu')){el('clu').placeholder='البريد الإلكتروني';el('clu').setAttribute('aria-label','البريد الإلكتروني');el('clu').type='email';el('clu').autocomplete='email';}
+  if(el('clu')){el('clu').placeholder='اسم المستخدم';el('clu').setAttribute('aria-label','البريد الإلكتروني');el('clu').autocomplete='email';}
   if(el('clp')){el('clp').placeholder='كلمة المرور';el('clp').setAttribute('aria-label','كلمة المرور');}
-  var lp=document.querySelector('#clogin p.small');if(lp)lp.textContent='ادخل بالبريد الإلكتروني وكلمة المرور اللذين أنشأهما لك مالك الصفحة في Firebase. تظهر لك اللوحة بحسب صلاحيتك.';
+  var lp=document.querySelector('#clogin p.small');if(lp)lp.textContent='ادخل باسم المستخدم والرقم السري اللذين أعطاك إياهما المنظم. مالك الصفحة يدخل ببريده. تظهر لك اللوحة بحسب صلاحيتك.';
   var sel=el('clsel');if(sel){var row=sel.closest('.row');if(row){var p1=row.previousElementSibling,h1=p1&&p1.previousElementSibling;row.hidden=true;if(p1&&p1.tagName==='P')p1.hidden=true;if(h1&&h1.tagName==='H3')h1.hidden=true;}}
   var q=el('csq');if(q&&q.closest('.row'))q.closest('.row').hidden=true;if(el('cshits'))el('cshits').hidden=true;
  });
@@ -840,7 +875,7 @@ function renderMe(){const m=myStaff(),a=acc();let h;
  $('cme').innerHTML=(m?`<i class="dot" style="background:${COMM[m.committee].c}">${COMM[m.committee].l}</i>`:'')+h;
  const p=m?.pos;$('cmypos').textContent=!m?(S.db?'سجّل اسمك ولجنتك في قسم الطاقم أدناه ليظهر موقعك.':''):p?'موقعك على الخريطة: '+posText(p)+(S.db&&p.t?' · حُدِّث '+tm(p.t).slice(0,5):''):'لم تحدد موقعك بعد.';
  $('cstn').textContent=stLabel();for(const id of['crecbox'])$(id).classList.toggle('off',!can('partial'));
- $('crunbox').hidden=!can('full');$('cstaffadd').hidden=!can('full');$('creg').hidden=!((ownerIn()||window.ODM_GH)&&S.me.uid&&!m);}
+ $('crunbox').hidden=!can('full');$('cstaffadd').hidden=!can('full');$('creg').hidden=!(ownerIn()&&S.me.uid&&!m);}
 function posText(p){const n=nearest(p.x,p.y);return'قرب '+(n.d/1000).toFixed(1)+' كم من خط الانطلاق'+(n.off>150?` (على بعد ${Math.round(n.off/10)*10} م من المسار)`:'');}
 function alertPoint(a){const rn=findRunner(a.bib);if(!rn)return null;const r=RB[rn.race];const x=view(rn,now());let d=a.d;if(a.open&&a.kind==='MED'&&x.d!=null&&!x.status)d=x.d;if(d==null&&x.last)d=x.last.d;if(d==null)return null;const dd=d>r.turn?2*r.turn-d:d;return{d,p:at(dd)};}
 function renderAlerts(){const A=alertList().slice().sort((a,b)=>(b.open-a.open)||(b.t-a.t)),open=A.filter(a=>a.open),box=$('calist'),staff=staffList(),pc=can('partial');
@@ -1057,13 +1092,13 @@ async function initDb(){
 initDb();
 
 /* simpler control page: one section at a time */
-{const SECS=[['rec','تسجيل'],['alerts','التنبيهات'],['live','المتابعة'],['map','الخريطة والساعات'],['runners','المتسابقون'],['staff','الطاقم']];
+{const SECS=[['rec','تسجيل'],['alerts','التنبيهات'],['live','المتابعة'],['map','الخريطة والساعات'],['messages','الرسائل'],['runners','المتسابقون'],['staff','الطاقم']];
  const box=id=>document.getElementById(id);
  const parts={rec:[box('cstats'),box('crecbox')],alerts:[box('calist').closest('.ccard')],live:[box('ctbl').closest('.ccard')],
-  map:[box('cwatch').closest('.ccard'),box('cmapslot').parentElement,box('cmyloc').closest('.ccard')],runners:[box('crunbox'),box('cnames')],staff:[box('cstafflist').closest('.ccard'),box('clogbox')]};
+  map:[box('cwatch').closest('.ccard'),box('cmapslot').parentElement,box('cmyloc').closest('.ccard')],messages:[box('cchat'),box('ccheer')],runners:[box('crunbox'),box('cnames')],staff:[box('cstafflist').closest('.ccard'),box('clogbox')]};
  let SEC='rec';try{const v=localStorage.getItem('odm-sec');if(parts[v])SEC=v;}catch(e){}
- box('cnav').innerHTML=SECS.map(([k,t])=>`<button type="button" data-sec="${k}">${t}${k==='alerts'?'<span class="bd" id="navbd" hidden></span>':''}</button>`).join('');
- function showSec(k){SEC=k;try{localStorage.setItem('odm-sec',k)}catch(e){}for(const[s,els]of Object.entries(parts))for(const el of els)el&&el.classList.toggle('secoff',s!==k);
+ box('cnav').innerHTML=SECS.map(([k,t])=>`<button type="button" data-sec="${k}">${t}${k==='alerts'?'<span class="bd" id="navbd" hidden></span>':k==='messages'?'<span class="bd" id="navmsg" hidden></span>':''}</button>`).join('');
+ function showSec(k){SEC=k;window.ODM_SEC=k;if(k==='messages'&&window.odmSeenChat)window.odmSeenChat();try{localStorage.setItem('odm-sec',k)}catch(e){}for(const[s,els]of Object.entries(parts))for(const el of els)el&&el.classList.toggle('secoff',s!==k);
   for(const b of box('cnav').children)b.setAttribute('aria-pressed',b.dataset.sec===k);if(k==='map'){try{draw();}catch(e){}}}
  box('cnav').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b){showSec(b.dataset.sec);window.scrollTo(0,box('cnav').offsetTop-4);}});
  setInterval(()=>{try{const n=alertList().filter(a=>a.open).length,bd=box('navbd');bd.hidden=!n;bd.textContent=n;const rb=box('cnav').querySelector('[data-sec="runners"]');if(rb)rb.hidden=!can('full');}catch(e){}},1500);
@@ -1083,6 +1118,66 @@ initDb();
  box('tbl').addEventListener('click',e=>{if(e.target.closest('[data-bib]'))showPS('map');},true);
  addEventListener('hashchange',()=>showPS(S.view==='race'?'map':PSEC));
  showPS('map');}
+/* team messages, family cheers and staff accounts (GitHub version, uses Firebase directly) */
+{const FB=window.firebase&&window.ODM_GH&&(()=>{try{return firebase.apps&&firebase.apps.length?{fs:firebase.firestore(),auth:firebase.auth()}:null;}catch(e){return null;}})();
+ const $$=id=>document.getElementById(id),tmAt=ms=>ms?clockFmt.format(ms).slice(0,5):'';
+ const msOf=t=>t&&typeof t.toMillis==='function'?t.toMillis():typeof t==='number'?t:null;
+ let CHAT=[],CHEERS=[],PUBCHEERS=[],seenChat=0;try{seenChat=+localStorage.getItem('odm-seenchat')||0;}catch(e){}
+ const meId=()=>FB&&FB.auth.currentUser?FB.auth.currentUser.uid:null;
+ const myComm=()=>{const m=myStaff();return m?m.committee:null;};
+ function forMe(c){return c.to==='all'||c.sid===meId()||c.to===myComm()||can('full');}
+ function badge(){const b=$$('navmsg');if(!b)return;const me=meId(),n=CHAT.filter(c=>c.t>seenChat&&c.sid!==me&&forMe(c)).length+(can('partial')?CHEERS.filter(c=>!c.ok).length:0);b.hidden=!n;b.textContent=n;}
+ window.odmSeenChat=()=>{seenChat=Date.now();try{localStorage.setItem('odm-seenchat',seenChat)}catch(e){}badge();};
+
+ /* team messages */
+ $$('chatto').innerHTML='<option value="all">إلى الجميع</option>'+Object.entries(COMM).map(([k,c])=>`<option value="${k}">إلى ${c.ar}</option>`).join('');
+ function renderChat(){const box=$$('chatlist');if(!FB||!meId()){box.innerHTML='<p class="small">تعمل الرسائل بعد الدخول بحسابك.</p>';return;}
+  const me=meId(),L=CHAT.filter(forMe).slice(-100),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<40;
+  box.innerHTML=L.length?L.map(c=>{const s=staffList().find(x=>x.id===c.sid),cm=s&&COMM[s.committee];return`<div class="cm ${c.sid===me?'me':''}"><small>${cm?`<i class="dot" style="background:${cm.c};width:16px;height:16px;font-size:10px">${cm.l}</i> `:''}${esc(c.who||'')}${c.to!=='all'&&COMM[c.to]?' ← '+COMM[c.to].ar:''} · ${tmAt(c.t)}</small><span dir="auto">${esc(c.text)}</span></div>`;}).join(''):'<p class="small">لا توجد رسائل بعد.</p>';
+  if(atEnd||window.ODM_SEC!=='messages')box.scrollTop=box.scrollHeight;if(window.ODM_SEC==='messages')window.odmSeenChat();else badge();}
+ $$('chatsend').addEventListener('click',async()=>{const out=t=>{$$('chatmsg').textContent=t;};if(!FB||!meId())return out('ادخل بحسابك أولاً.');const text=$$('chattext').value.trim().slice(0,500);if(!text)return;
+  const m=myStaff();if(!m&&!ownerIn())return out('حسابك ليس في قائمة الطاقم.');
+  try{await FB.fs.collection('chat').add({sid:meId(),who:m?m.name:'مالك الصفحة',to:$$('chatto').value,text,t:firebase.firestore.FieldValue.serverTimestamp()});$$('chattext').value='';out('');}catch(e){out(e&&e.code==='permission-denied'?'لم تُرسل: حسابك ليس في قائمة الطاقم.':'لم تُرسل. حاول مرة أخرى.');}});
+ $$('chattext').addEventListener('keydown',e=>{if(e.key==='Enter')$$('chatsend').click();});
+
+ /* cheers: organisers approve before anything is public */
+ let CF2='wait';
+ $$('cheerf').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(!b)return;CF2=b.dataset.cf;for(const x of $$('cheerf').children)x.setAttribute('aria-pressed',x===b);renderMod();});
+ function renderMod(){const box=$$('cheerlist');if(!FB||!meId()||!can('partial')){box.innerHTML='<p class="small">مراجعة رسائل التشجيع لأصحاب صلاحية التسجيل أو الكاملة.</p>';return;}
+  const L=CHEERS.filter(c=>CF2==='ok'?c.ok:!c.ok).sort((a,b)=>(b.t||0)-(a.t||0));$$('cheern').textContent=`بانتظار الموافقة: ${CHEERS.filter(c=>!c.ok).length}`;
+  box.innerHTML=L.length?L.slice(0,60).map(c=>{const rn=findRunner(c.bib);return`<div class="chl"><b>إلى ${esc(c.bib)} ${esc(rn?rn.name:'')}</b> <span class="small">من ${esc(c.from)} · ${tmAt(c.t)}</span><p dir="auto" style="margin:6px 0">${esc(c.text)}</p><div class="row">${c.ok?`<button class="mini" type="button" data-hide="${esc(c.id)}">إخفاء</button>`:`<button class="mini" type="button" data-ok="${esc(c.id)}">موافقة ونشر</button>`}<button class="mini bad" type="button" data-cdel="${esc(c.id)}">حذف</button></div></div>`;}).join(''):`<p class="small">${CF2==='ok'?'لا توجد رسائل ظاهرة.':'لا توجد رسائل بانتظار الموافقة.'}</p>`;}
+ $$('cheerlist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!FB)return;const out=t=>{$$('cheermsg').textContent=t;};
+  try{if(b.dataset.ok){await FB.fs.doc('cheers/'+b.dataset.ok).update({ok:true});out('نُشرت الرسالة.');}else if(b.dataset.hide){await FB.fs.doc('cheers/'+b.dataset.hide).update({ok:false});out('أُخفيت الرسالة.');}else if(b.dataset.cdel){await FB.fs.doc('cheers/'+b.dataset.cdel).delete();out('حُذفت الرسالة.');}}catch(err){out('لم يُحفظ. تأكد من صلاحيتك.');}});
+ function renderPub(){const box=$$('cheerp');if(!box)return;const bib=S.sel,r=S.race;
+  const L=PUBCHEERS.filter(c=>bib?c.bib===bib:(findRunner(c.bib)||{}).race===r).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,10);
+  box.innerHTML=L.map(c=>{const rn=findRunner(c.bib);return`<li><small>To ${esc(c.bib)} ${esc(rn?rn.name:'')} · from ${esc(c.from)}</small><span dir="auto">${esc(c.text)}</span></li>`;}).join('')||`<li class="small" style="background:none;padding:0">${bib?'No cheers for this runner yet.':'No cheers for this race yet.'}</li>`;
+  if(bib&&document.activeElement!==$$('chbib'))$$('chbib').value=bib;}
+ let lastKey='';setInterval(()=>{const k=S.sel+'|'+S.race;if(k!==lastKey){lastKey=k;renderPub();}},700);
+ $$('cheerform').addEventListener('submit',async e=>{e.preventDefault();const out=t=>{$$('cheerout').textContent=t;};
+  const bib=String($$('chbib').value).trim(),from=$$('chfrom').value.trim().slice(0,40),text=$$('chtext').value.trim().slice(0,200);
+  if(!findRunner(bib))return out('Check the BIB number.');if(!from)return out('Type your name.');if(!text)return out('Type your message.');
+  if(!FB||S.mode!=='live')return out('Cheers open once the real runner list is loaded.');
+  try{await FB.fs.collection('cheers').add({bib,from,text,ok:false,t:firebase.firestore.FieldValue.serverTimestamp()});$$('chtext').value='';out('Thank you. Your message shows here once the organisers approve it.');}catch(err){out('That did not send. Please try again.');}});
+
+ /* staff accounts: the owner creates a username and password from the panel */
+ const DOMAIN=String((window.ODM_FIREBASE||{}).authDomain||'staff.local').toLowerCase();
+ const acctOut=t=>{$$('csmsg').textContent=t;};
+ $$('csadd').addEventListener('click',async e=>{if(!FB)return;e.stopImmediatePropagation();if(!can('full'))return acctOut('هذا الإجراء يحتاج صلاحية كاملة.');
+  const name=$$('csname').value.trim().slice(0,60),u=$$('csuser').value.trim().toLowerCase(),p=$$('cspass').value;
+  if(!name)return acctOut('اكتب الاسم.');if(!/^[a-z0-9._-]{3,30}$/.test(u))return acctOut('اسم المستخدم من 3 إلى 30 حرفاً إنجليزياً أو رقماً، بلا مسافات.');if(p.length<6)return acctOut('الرقم السري 6 خانات على الأقل.');
+  acctOut('جارٍ إنشاء الحساب…');let app2=null;
+  try{app2=firebase.apps.find(a=>a.name==='creator')||firebase.initializeApp(window.ODM_FIREBASE,'creator');const cred=await app2.auth().createUserWithEmailAndPassword(u+'@'+DOMAIN,p);const uid=cred.user.uid;await app2.auth().signOut();
+   await FB.fs.doc('staff/'+uid).set({name,committee:$$('cscomm').value,access:$$('csacc').value,user:u,pos:null});
+   for(const i of['csname','csuser','cspass'])$$(i).value='';acctOut(`أُضيف ${name}. يدخل باسم المستخدم ${u} والرقم السري الذي كتبته.`);}
+  catch(err){const c=err&&err.code||'';acctOut(/email-already-in-use/.test(c)?'اسم المستخدم مستخدم من قبل. اختر اسماً آخر.':/operation-not-allowed|admin-restricted/.test(c)?'إنشاء الحسابات متوقف في Firebase. فعّل خيار إنشاء الحسابات (sign-up) في إعدادات Authentication.':/weak-password/.test(c)?'الرقم السري ضعيف. اختر 6 خانات أو أكثر.':/permission-denied/.test(c)?'أُنشئ الحساب لكن لم يُحفظ في قائمة الطاقم. تأكد من لصق القواعد الجديدة.':'تعذّر إنشاء الحساب. حاول مرة أخرى.');}},true);
+
+ /* listeners */
+ if(FB){FB.fs.collection('cheers').where('ok','==',true).onSnapshot(s=>{PUBCHEERS=s.docs.map(d=>{const x=d.data();return{id:d.id,bib:String(x.bib||''),from:String(x.from||''),text:String(x.text||''),t:msOf(x.t),ok:true};});renderPub();},()=>{});
+  FB.auth.onAuthStateChanged(u=>{if(!u)return;
+   FB.fs.collection('chat').onSnapshot(s=>{CHAT=s.docs.map(d=>{const x=d.data();return{id:d.id,sid:String(x.sid||''),who:String(x.who||''),to:COMM[x.to]?x.to:'all',text:String(x.text||'').slice(0,500),t:msOf(x.t)||Date.now()};}).sort((a,b)=>a.t-b.t);renderChat();},()=>{});
+   FB.fs.collection('cheers').onSnapshot(s=>{CHEERS=s.docs.map(d=>{const x=d.data();return{id:d.id,bib:String(x.bib||''),from:String(x.from||''),text:String(x.text||''),t:msOf(x.t),ok:x.ok===true};});renderMod();badge();},()=>{});});}
+ renderChat();renderMod();renderPub();setInterval(()=>{if(window.ODM_SEC==='messages')renderMod();badge();},5000);}
+
 route();
 renderAll();zoomTo();
 }

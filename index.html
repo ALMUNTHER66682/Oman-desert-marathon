@@ -257,6 +257,9 @@ body.lang-ar .back{direction:rtl}
 #mapcard .mapfoot{display:flex;flex-wrap:wrap;gap:8px}
 [hidden]{display:none!important}
 .mapwrap{position:relative}
+.pwf{display:grid;gap:8px;max-width:420px}.pwf input,.pwrow input{min-height:44px;border:1px solid var(--cline);border-radius:10px;padding:0 12px;font:16px Tajawal,sans-serif;background:var(--bg);color:var(--ink)}
+#cpw.pwwarn{border:2px solid var(--amber)}#cpw .khd{margin-bottom:0}#cpw .pwh{font-size:16px}#cpw form+p,#cpw .khd+p{margin:8px 0 0}
+.pwrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0 10px}.pwrow input{flex:1 1 180px}.pwrow small{flex-basis:100%;color:var(--muted)}
 .kit .khd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .kit .khd h2{margin:0;font-size:18px}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -323,6 +326,7 @@ body.knoscroll{overflow:hidden}
  <section id="ctrl" dir="rtl" lang="ar" hidden>
   <div class="cbar"><p id="cme" class="cme"></p><p id="cstate" class="small">جارٍ الاتصال بقاعدة النتائج…</p><button class="cbtn alt" id="cout" type="button" hidden>خروج</button></div>
   <div class="ccard kit" id="ckit" hidden></div>
+  <div class="ccard kit" id="cpw" hidden></div>
   <div class="ccard" id="clogin" hidden>
    <div class="chd"><h2>الدخول إلى لوحة التحكم</h2></div>
    <p class="small">ادخل باسم المستخدم والرقم السري اللذين أعطاك إياهما المنظم. تظهر لك اللوحة بحسب صلاحيتك.</p>
@@ -1205,8 +1209,8 @@ initDb();
   if(!name)return acctOut('اكتب الاسم.');if(!/^[a-z0-9._-]{3,30}$/.test(u))return acctOut('اسم المستخدم من 3 إلى 30 حرفاً إنجليزياً أو رقماً، بلا مسافات.');if(p.length<6)return acctOut('الرقم السري 6 خانات على الأقل.');
   acctOut('جارٍ إنشاء الحساب…');let app2=null;
   try{app2=firebase.apps.find(a=>a.name==='creator')||firebase.initializeApp(window.ODM_FIREBASE,'creator');const cred=await app2.auth().createUserWithEmailAndPassword(u+'@'+DOMAIN,p);const uid=cred.user.uid;await app2.auth().signOut();
-   await FB.fs.doc('staff/'+uid).set({name,committee:$$('cscomm').value,access:$$('csacc').value,user:u,pos:null});
-   for(const i of['csname','csuser','cspass'])$$(i).value='';acctOut(`أُضيف ${name}. يدخل باسم المستخدم ${u} والرقم السري الذي كتبته.`);}
+   await FB.fs.doc('staff/'+uid).set({name,committee:$$('cscomm').value,access:$$('csacc').value,user:u,pos:null,...(/^https:/.test(String(window.ODM_ADMIN_URL||''))?{pw:'temp'}:{})});
+   for(const i of['csname','csuser','cspass'])$$(i).value='';acctOut(`أُضيف ${name}. يدخل باسم المستخدم ${u} والرقم السري الذي كتبته${/^https:/.test(String(window.ODM_ADMIN_URL||''))?'، ويُطلب منه تغييره بعد الدخول':''}.`);}
   catch(err){const c=err&&err.code||'';acctOut(/email-already-in-use/.test(c)?'اسم المستخدم مستخدم من قبل. اختر اسماً آخر.':/operation-not-allowed|admin-restricted/.test(c)?'إنشاء الحسابات متوقف في Firebase. فعّل خيار إنشاء الحسابات (sign-up) في إعدادات Authentication.':/weak-password/.test(c)?'الرقم السري ضعيف. اختر 6 خانات أو أكثر.':/permission-denied/.test(c)?'أُنشئ الحساب لكن لم يُحفظ في قائمة الطاقم. تأكد من لصق القواعد الجديدة.':'تعذّر إنشاء الحساب. حاول مرة أخرى.');}},true);
 
  /* listeners */
@@ -1594,15 +1598,86 @@ Offline buffering: تشغيل
   if(!fs||!uid)return db.collection('staff').onSnapshot(cb,()=>{});
   const M=new Map();let un=null,unMe=null,got=false;
   const emit=()=>{const docs=[...M.entries()].map(([id,v])=>({id,data:()=>v}));cb({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]});};
-  const fill=s=>{M.clear();for(const d of s.docs)M.set(d.id,d.data());got=true;emit();};
+  const fill=s=>{M.clear();for(const d of s.docs)M.set(d.id,d.data());if(M.has(uid))window.ODM_MYRAW=M.get(uid);got=true;emit();};
   const want=()=>document.visibilityState!=='hidden'&&S.view==='ctrl'&&LIVE.includes(window.ODM_SEC);
   const sync=()=>{if(want()){if(!un)un=fs.collection('staff').onSnapshot(fill,()=>{});}
    else if(un){un();un=null;}};
-  unMe=fs.doc('staff/'+uid).onSnapshot(d=>{if(d.exists)M.set(uid,d.data());else M.delete(uid);if(got||!d.exists)emit();},()=>{});
+  unMe=fs.doc('staff/'+uid).onSnapshot(d=>{if(d.exists){M.set(uid,d.data());window.ODM_MYRAW=d.data();}else M.delete(uid);if(got||!d.exists)emit();},()=>{});
   if(!want())fs.collection('staff').get().then(fill).catch(()=>{});
   sync();setInterval(sync,1500);document.addEventListener('visibilitychange',sync);addEventListener('hashchange',()=>setTimeout(sync,50));};
  /* the change log: the latest 300 entries, which is what the table shows */
  window.ODM_logCol=db=>{const fs=FS();try{if(fs)return fs.collection('log').orderBy('t','desc').limit(300);}catch(e){}return db.collection('log');};
+}
+/* passwords: every signed-in organiser can change their own; the owner (or a full-access organiser)
+   can give anyone a new temporary password through the site's small Firebase function. */
+{const box=$('cpw');const FS=()=>{try{return window.ODM_GH&&window.firebase&&firebase.apps&&firebase.apps.length?firebase.firestore():null;}catch(e){return null;}};
+ const AU=()=>{try{return firebase.auth();}catch(e){return null;}};
+ const ADMIN=String(window.ODM_ADMIN_URL||'').trim(),HAS=/^https:\/\/[^\s"'<>]+$/.test(ADMIN);
+ const ar=()=>window.ODM_LANG!=='en',T=(a,e)=>ar()?a:e;
+ let open=false,busy=false,msg='',drawn='';
+ const temp=()=>!!(window.ODM_MYRAW&&window.ODM_MYRAW.pw==='temp');
+ async function call(body){const u=AU()&&AU().currentUser;if(!u)throw new Error('signed-out');const tok=await u.getIdToken();
+  const r=await fetch(ADMIN,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});
+  let j={};try{j=await r.json();}catch(e){}if(!r.ok)throw Object.assign(new Error(j.error||('http '+r.status)),{code:j.error||'http'});return j;}
+ function draw(){if(!box)return;const u=AU()&&AU().currentUser,on=!!(window.ODM_GH&&S.me&&S.me.uid&&u&&S.view==='ctrl');
+  box.hidden=!on;if(!on){drawn='';return;}const t=temp(),show=open||t;
+  const key=[show,t,busy,msg].join('|');if(key===drawn)return;drawn=key;
+  box.classList.toggle('pwwarn',t);
+  box.innerHTML=show?`<div class="khd"><h2>${t?T('غيّر رقمك السري الآن','Change your password now'):T('تغيير الرقم السري','Change password')}</h2>${t?'':`<button class="mini" type="button" data-pwclose>${T('إغلاق','Close')}</button>`}</div>
+   ${t?`<p class="small">${T('هذا رقم سري مؤقت أعطاك إياه المنظم. اختر رقماً سرياً خاصاً بك لا يعرفه غيرك.','This is a temporary password from the organiser. Choose your own that nobody else knows.')}</p>`:''}
+   <form id="pwform" class="pwf" autocomplete="off">
+    <input id="pwold" type="password" autocomplete="current-password" placeholder="${T('الرقم السري الحالي','Current password')}" aria-label="${T('الرقم السري الحالي','Current password')}">
+    <input id="pwnew" type="password" autocomplete="new-password" placeholder="${T('الرقم السري الجديد (6 خانات أو أكثر)','New password (6 or more characters)')}" aria-label="${T('الرقم السري الجديد','New password')}">
+    <input id="pwnew2" type="password" autocomplete="new-password" placeholder="${T('أعد كتابة الرقم الجديد','Type the new password again')}" aria-label="${T('تأكيد الرقم الجديد','Confirm new password')}">
+    <button class="cbtn" type="submit" ${busy?'disabled':''}>${busy?T('جارٍ الحفظ…','Saving…'):T('حفظ الرقم الجديد','Save new password')}</button></form>
+   <p class="small" id="pwmsg" role="status">${msg}</p>`
+  :`<div class="khd"><h2 class="pwh">${T('الرقم السري','Password')}</h2><button class="mini" type="button" data-pwopen>${T('تغيير الرقم السري','Change password')}</button></div>${msg?`<p class="small" role="status">${msg}</p>`:''}`;}
+ box&&box.addEventListener('click',e=>{if(e.target.closest('[data-pwopen]')){open=true;msg='';draw();const f=document.getElementById('pwold');f&&f.focus();}
+  else if(e.target.closest('[data-pwclose]')){open=false;msg='';draw();}});
+ box&&box.addEventListener('submit',async e=>{if(e.target.id!=='pwform')return;e.preventDefault();if(busy)return;
+  const o=$('pwold').value,n=$('pwnew').value,n2=$('pwnew2').value,set=t=>{msg=t;drawn='';draw();};
+  if(!o)return set(T('اكتب رقمك السري الحالي.','Type your current password.'));
+  if(n.length<6)return set(T('الرقم الجديد 6 خانات على الأقل.','The new password needs 6 or more characters.'));
+  if(n!==n2)return set(T('الرقمان الجديدان غير متطابقين.','The two new passwords do not match.'));
+  if(n===o)return set(T('اختر رقماً مختلفاً عن الحالي.','Choose a password different from the current one.'));
+  const u=AU()&&AU().currentUser;if(!u||!u.email)return set(T('ادخل بحسابك أولاً.','Sign in first.'));
+  busy=true;set('');
+  try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,o));
+   await u.updatePassword(n);
+   if(window.ODM_MYRAW&&window.ODM_MYRAW.pw==='temp'){window.ODM_MYRAW={...window.ODM_MYRAW,pw:'own'};if(HAS)try{await call({action:'changed'});}catch(err){}}
+   busy=false;open=false;set(T('تم تغيير رقمك السري. استخدمه من الآن في الدخول.','Your password is changed. Use it from now on to sign in.'));}
+  catch(err){busy=false;const c=String(err&&err.code||'');
+   set(/wrong-password|invalid-credential|invalid-login/.test(c)?T('الرقم السري الحالي غير صحيح.','The current password is not right.')
+    :/too-many-requests/.test(c)?T('محاولات كثيرة. انتظر قليلاً ثم حاول.','Too many tries. Wait a little and try again.')
+    :/weak-password/.test(c)?T('الرقم الجديد ضعيف. اختر 6 خانات أو أكثر.','The new password is too weak. Use 6 or more characters.')
+    :/network/.test(c)?T('لا توجد شبكة. حاول حين تعود.','No signal. Try again when it is back.')
+    :T('لم يتغير الرقم السري. حاول مرة أخرى.','The password did not change. Please try again.'));}});
+
+ /* owner: give a staff member a new temporary password */
+ const resetOpen=new Set();let rmsg={};
+ function rows(){const lst=$('cstafflist');if(!lst||!HAS||!can('full'))return;const me=myStaff()?.id;
+  lst.querySelectorAll('.srow[data-sid]').forEach(r=>{const id=r.dataset.sid,s=staffList().find(x=>x.id===id);if(!s||id===me||s.access==='relay')return;
+   if(s.access==='full'&&!S.me.owner)return;
+   if(!r.querySelector('[data-pwr]')){const b=document.createElement('button');b.className='mini';b.type='button';b.dataset.pwr=id;b.textContent=T('رقم سري جديد','New password');r.appendChild(b);}
+   let f=r.nextElementSibling&&r.nextElementSibling.classList.contains('pwrow')?r.nextElementSibling:null;
+   if(resetOpen.has(id)&&!f){f=document.createElement('div');f.className='pwrow';f.dataset.for=id;
+    f.innerHTML=`<input type="text" inputmode="text" autocomplete="off" data-pwv="${esc(id)}" placeholder="${T('رقم سري مؤقت، 6 خانات أو أكثر','Temporary password, 6 or more characters')}" aria-label="${T('الرقم السري المؤقت','Temporary password')}"><button class="mini" type="button" data-pwgo="${esc(id)}">${T('تعيين','Set')}</button><button class="mini" type="button" data-pwx="${esc(id)}">${T('إلغاء','Cancel')}</button><small data-pwm="${esc(id)}">${rmsg[id]||''}</small>`;r.after(f);}
+   else if(!resetOpen.has(id)&&f)f.remove();
+   else if(f){const m=f.querySelector('[data-pwm]');if(m)m.textContent=rmsg[id]||'';}});}
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pwr],[data-pwgo],[data-pwx]');if(!b)return;
+  if(b.dataset.pwr){resetOpen.add(b.dataset.pwr);rmsg[b.dataset.pwr]='';rows();const i=document.querySelector(`[data-pwv="${CSS.escape(b.dataset.pwr)}"]`);i&&i.focus();return;}
+  if(b.dataset.pwx){resetOpen.delete(b.dataset.pwx);rows();return;}
+  const id=b.dataset.pwgo,s=staffList().find(x=>x.id===id),inp=document.querySelector(`[data-pwv="${CSS.escape(id)}"]`),p=inp?inp.value.trim():'';
+  const say=t=>{rmsg[id]=t;rows();};
+  if(p.length<6)return say(T('اكتب 6 خانات على الأقل.','Use 6 or more characters.'));
+  b.disabled=true;say(T('جارٍ التعيين…','Setting…'));
+  try{await call({action:'reset',uid:id,password:p});resetOpen.delete(id);rows();
+   const m=$('csmsg');if(m)m.textContent=T(`تم. يدخل ${s?s.name:''} الآن بالرقم السري المؤقت الذي كتبته، ويُطلب منه تغييره بعد الدخول.`,`Done. ${s?s.name:''} now signs in with the temporary password you typed, and is asked to change it after signing in.`);
+   if(typeof logAct==='function')logAct(`أعطى رقماً سرياً مؤقتاً لـ ${s?s.name:id}`);}
+  catch(err){b.disabled=false;const c=String(err&&err.code||'');
+   say(c==='not-allowed'?T('هذا يحتاج صلاحية كاملة.','This needs full access.'):c==='weak'?T('اكتب 6 خانات على الأقل.','Use 6 or more characters.'):c==='no-staff'?T('هذا الشخص غير موجود في قائمة الطاقم.','This person is not on the staff list.'):T('لم يتغير. تأكد من الشبكة وحاول مرة أخرى.','It did not change. Check the signal and try again.'));}});
+ const baseA=afterData;afterData=function(){baseA();draw();rows();};
+ setInterval(()=>{draw();},2000);
 }
 route();if(window.showPS)showPS('map');
 renderAll();zoomTo();

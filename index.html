@@ -1123,8 +1123,8 @@ async function initDb(){
  if(window.ODM_GH&&!S.me.uid&&window.ODM_pubStart&&await window.ODM_pubStart())return;
  db.collection('races').onSnapshot(s=>{S.guns={};for(const d of s.docs){const v=d.data()?.gun;if(typeof v==='number')S.guns[d.id]=v;}afterData();},()=>{});
  (window.ODM_runCol?window.ODM_runCol(db):db.collection('runners')).onSnapshot(s=>{if(s.empty){if(!s.metadata.fromCache){useSample();cstate('متصل. لم تُحمَّل قائمة المتسابقين بعد، فتظهر البيانات التجريبية. حمّل القائمة من قسم إدارة المتسابقين لتبدأ النتائج الحية.');afterData();}return;}S.mode='live';S.runners=s.docs.map(d=>clean(d.data(),d.id)).filter(x=>RB[x.race]);afterData();},()=>cstate('توقفت قاعدة النتائج عن الرد. أعد تحميل الصفحة للاتصال من جديد.'));
- db.collection('staff').onSnapshot(s=>{S.staff=s.docs.map(d=>cleanStaff(d.data(),d.id));afterData();},()=>{});
- db.collection('log').onSnapshot(s=>{S.log=s.docs.map(d=>{const o=d.data()||{};return{t:+o.t||0,who:String(o.who??'').slice(0,60),sid:String(o.sid??'').slice(0,80),act:String(o.act??'').slice(0,300)};});renderLog();},()=>{});
+ {const f=s=>{S.staff=s.docs.map(d=>cleanStaff(d.data(),d.id));afterData();};if(window.ODM_staffSub)ODM_staffSub(db,f);else db.collection('staff').onSnapshot(f,()=>{});}
+ (window.ODM_logCol?ODM_logCol(db):db.collection('log')).onSnapshot(s=>{S.log=s.docs.map(d=>{const o=d.data()||{};return{t:+o.t||0,who:String(o.who??'').slice(0,60),sid:String(o.sid??'').slice(0,80),act:String(o.act??'').slice(0,300)};});renderLog();},()=>{});
  db.collection('alerts').onSnapshot(s=>{S.alerts=s.docs.map(d=>cleanAlert(d.data(),d.id));afterData();},()=>{});
 }
 initDb();
@@ -1254,7 +1254,7 @@ initDb();
    try{await S.db.doc('staff/'+m.id).update({pos});out('أُرسل موقعك '+clockFmt.format(pos.t).slice(0,5));}catch(e){out('لم يُرسل الموقع. تأكد من الاتصال.');}}
   function start(){if(!myStaff()){out('سجّل اسمك في قسم الطاقم أولاً.');return;}out('جارٍ تحديد الموقع…');
    wid=navigator.geolocation.watchPosition(g=>{const p=toXY(g.coords.latitude,g.coords.longitude),now=Date.now();
-     const moved=!last||Math.hypot(p.x-last.x,p.y-last.y)>25;if(now-lastT<8000&&!moved)return;if(now-lastT<4000)return;last=p;lastT=now;send(p);},
+     const moved=!last||Math.hypot(p.x-last.x,p.y-last.y)>100;if(now-lastT<300000&&!moved)return;if(now-lastT<30000)return;last=p;lastT=now;send(p);},
     e=>{out(e.code===1?'الهاتف لم يسمح بقراءة الموقع. اسمح للمتصفح بالموقع من إعدادات الهاتف ثم حاول مرة أخرى.':'تعذّر تحديد الموقع الآن. تأكد أن الموقع (GPS) مفعّل.');if(e.code===1)stop();},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
    document.getElementById('cgps').textContent='إيقاف المشاركة التلقائية';try{localStorage.setItem('odm-gps','1')}catch(e){}}
   document.getElementById('cgps').addEventListener('click',()=>{if(wid!=null){stop();out('توقفت المشاركة التلقائية.');}else start();});
@@ -1584,6 +1584,25 @@ Offline buffering: تشغيل
    for(const k of Object.keys(H))if(!(k in W))args.push(FP(part,k),DEL());}
   if(args.length){args.push(FP('u'),Date.now());try{await fs.doc(SUM).update(...args);}catch(e){healed=false;}}}
  let tries=0;const t0=setInterval(()=>{if(++tries>12||healed){clearInterval(t0);return;}if(S.db&&S.me&&S.me.uid&&S.mode==='live'&&can('full'))heal();},5000);
+}
+/* Staff pages read colleagues' positions only while the map, alerts or staff section is open.
+   Elsewhere they read the staff list once and keep only their own entry live, so a phone sending its
+   position every half minute is not read again by every judge's page. Emergencies stay live as before. */
+{const FS=()=>{try{return window.ODM_GH&&window.firebase&&firebase.apps&&firebase.apps.length?firebase.firestore():null;}catch(e){return null;}};
+ const LIVE=['map','alerts','staff'];
+ window.ODM_staffSub=(db,cb)=>{const fs=FS(),uid=S.me&&S.me.uid;
+  if(!fs||!uid)return db.collection('staff').onSnapshot(cb,()=>{});
+  const M=new Map();let un=null,unMe=null,got=false;
+  const emit=()=>{const docs=[...M.entries()].map(([id,v])=>({id,data:()=>v}));cb({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]});};
+  const fill=s=>{M.clear();for(const d of s.docs)M.set(d.id,d.data());got=true;emit();};
+  const want=()=>document.visibilityState!=='hidden'&&S.view==='ctrl'&&LIVE.includes(window.ODM_SEC);
+  const sync=()=>{if(want()){if(!un)un=fs.collection('staff').onSnapshot(fill,()=>{});}
+   else if(un){un();un=null;}};
+  unMe=fs.doc('staff/'+uid).onSnapshot(d=>{if(d.exists)M.set(uid,d.data());else M.delete(uid);if(got||!d.exists)emit();},()=>{});
+  if(!want())fs.collection('staff').get().then(fill).catch(()=>{});
+  sync();setInterval(sync,1500);document.addEventListener('visibilitychange',sync);addEventListener('hashchange',()=>setTimeout(sync,50));};
+ /* the change log: the latest 300 entries, which is what the table shows */
+ window.ODM_logCol=db=>{const fs=FS();try{if(fs)return fs.collection('log').orderBy('t','desc').limit(300);}catch(e){}return db.collection('log');};
 }
 route();if(window.showPS)showPS('map');
 renderAll();zoomTo();

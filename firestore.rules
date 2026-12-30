@@ -38,6 +38,11 @@ service cloud.firestore {
       allow create: if full() && request.resource.data.uid is string;
       allow delete: if full();
     }
+    // Organisers' guides: the key that opens the locked files in kit/. Staff read it after sign-in; full access saves it.
+    match /kit/{id} {
+      allow read: if team();
+      allow write: if full();
+    }
     // Emergencies and withdrawals: team only
     match /alerts/{id} {
       allow read: if team();

@@ -832,7 +832,7 @@ function cleanAlert(o,id){o=o||{};return{id,bib:String(o.bib??'').slice(0,8),kin
 /* writes: to the live store, or to the sample in memory */
 function merge(o,p){for(const k in p){const v=p[k];if(v===null)delete o[k];else if(v&&typeof v==='object'&&!Array.isArray(v)){if(!o[k]||typeof o[k]!=='object')o[k]={};merge(o[k],v);}else o[k]=v;}return o;}
 const findRunner=b=>S.runners.find(x=>x.bib===String(b).trim());
-async function upRunner(bib,patch){if(S.mode==='sample'){const rn=findRunner(bib);if(rn)merge(rn,patch);return;}await S.db.doc('runners/'+bib).update(patch);}
+async function upRunner(bib,patch){if(S.mode==='sample'){const rn=findRunner(bib);if(rn)merge(rn,patch);return;}await S.db.doc('runners/'+bib).update(patch);if(window.ODM_sumRun)ODM_sumRun(bib,patch);}
 async function addAlert(a){const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(S.mode==='sample'){SALERTS.push({id,...a});return;}await S.db.doc('alerts/'+id).set(a);}
 async function upAlert(id,patch){if(S.mode==='sample'){const a=SALERTS.find(x=>x.id===id);if(a)merge(a,patch);return;}await S.db.doc('alerts/'+id).update(patch);}
 S.log=[];const SLOG=[];
@@ -982,7 +982,7 @@ $('cwatch').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  const id=b.dataset.gun||b.dataset.ungun;if(!id||!need('full',cmsg))return;
  if(!S.db){cmsg('في النسخة التجريبية تنطلق السباقات في مواعيدها المخططة.');return;}
  const k=(b.dataset.gun?'gun':'ungun')+id;if(!arm(k)){renderWatch(true);return;}
- guard(async()=>{if(b.dataset.gun){await S.db.doc('races/'+id).set({gun:Date.now()});cmsg(`سُجّلت إشارة انطلاق سباق ${kmA(RB[id])} عند ${tm(Date.now())}.`);}else{await S.db.doc('races/'+id).delete();cmsg(`أُلغيت إشارة انطلاق سباق ${kmA(RB[id])}، ويعود الوقت إلى الموعد المخطط.`);}},cmsg);});
+ guard(async()=>{if(b.dataset.gun){await S.db.doc('races/'+id).set({gun:Date.now()});if(window.ODM_sumGun)ODM_sumGun(id);cmsg(`سُجّلت إشارة انطلاق سباق ${kmA(RB[id])} عند ${tm(Date.now())}.`);}else{await S.db.doc('races/'+id).delete();if(window.ODM_sumGun)ODM_sumGun(id);cmsg(`أُلغيت إشارة انطلاق سباق ${kmA(RB[id])}، ويعود الوقت إلى الموعد المخطط.`);}},cmsg);});
 $('calist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.show){const rn=findRunner(b.dataset.show);if(rn){S.sel=rn.bib;S.race=rn.race;S.whole=false;renderAll();zoomTo();$('map').scrollIntoView({behavior:'smooth',block:'center'});}return;}
  const id=b.dataset.res,o=b.dataset.o;if(!id||!need('partial',amsg2))return;if(!arm(o+id)){renderAlerts();return;}
@@ -1041,10 +1041,10 @@ function needDb(out){if(S.db)return true;out('النسخة التجريبية ل
 $('cbibr').addEventListener('input',()=>{const ex=S.mode==='live'&&findRunner($('cbibr').value);if(ex){$('cname').value=ex.name;$('crace').value=ex.race;$('cgen').value=ex.gender;$('ccty').value=ex.country;rmsg(`رقم ${ex.bib} موجود. عدّل البيانات واحفظ، أو احذفه.`);}else rmsg('');});
 $('csave').addEventListener('click',()=>{if(!need('full',rmsg)||!needDb(rmsg))return;const bib=AD($('cbibr').value),name=$('cname').value.trim().slice(0,80);if(!/^\d{1,6}$/.test(bib))return rmsg('اكتب رقم صدر من 1 إلى 6 أرقام.');if(!name)return rmsg('اكتب اسم المتسابق.');
  const o={bib,name,race:$('crace').value,gender:$('cgen').value,country:$('ccty').value.trim().slice(0,3).toUpperCase()};
- guard(async()=>{const ex=S.mode==='live'&&findRunner(bib);await S.db.doc('runners/'+bib).set({...o,status:ex?ex.status:'',splits:ex?ex.splits:{},seen:ex?ex.seen:{}});rmsg(`${ex?'عُدّل':'أُضيف'} رقم ${bib} ${name}، سباق ${kmA(RB[o.race])}.`);for(const i of['cbibr','cname','ccty'])$(i).value='';$('cbibr').focus();},rmsg);});
+ guard(async()=>{const ex=S.mode==='live'&&findRunner(bib);await S.db.doc('runners/'+bib).set({...o,status:ex?ex.status:'',splits:ex?ex.splits:{},seen:ex?ex.seen:{}});if(window.ODM_sumRun)ODM_sumRun(bib);rmsg(`${ex?'عُدّل':'أُضيف'} رقم ${bib} ${name}، سباق ${kmA(RB[o.race])}.`);for(const i of['cbibr','cname','ccty'])$(i).value='';$('cbibr').focus();},rmsg);});
 $('cdel').addEventListener('click',()=>{if(!need('full',rmsg)||!needDb(rmsg))return;const bib=AD($('cbibr').value),ex=S.mode==='live'&&findRunner(bib);if(!ex)return rmsg(`الرقم ${bib} غير موجود.`);
  if(!arm('rdel'+bib)){$('cdel').textContent='اضغط مرة ثانية للحذف';rmsg(`سيُحذف رقم ${bib} ${ex.name} مع كل أوقاته.`);setTimeout(()=>$('cdel').textContent='حذف المتسابق',5000);return;}
- $('cdel').textContent='حذف المتسابق';guard(async()=>{await S.db.doc('runners/'+bib).delete();rmsg(`حُذف رقم ${bib}.`);for(const i of['cbibr','cname','ccty'])$(i).value='';},rmsg);});
+ $('cdel').textContent='حذف المتسابق';guard(async()=>{await S.db.doc('runners/'+bib).delete();if(window.ODM_sumRun)ODM_sumRun(bib);rmsg(`حُذف رقم ${bib}.`);for(const i of['cbibr','cname','ccty'])$(i).value='';},rmsg);});
 const AD=s=>String(s??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).trim();
 function raceOf(v){v=AD(v).toLowerCase().replace(/(km|k|كم|كلم)/g,'').trim();const n=parseFloat(v);if(!isFinite(n))return null;if(Math.abs(n-2.5)<.3)return'2.5';if(Math.abs(n-5)<.5)return'5';if(Math.abs(n-10)<.6)return'10';if(Math.abs(n-21.1)<1.2)return'21';if(Math.abs(n-42.2)<1.5)return'42';return null;}
 const genderOf=v=>/^(f|w|female|woman|أ|ا?نث|سيد|امرأ)/i.test(String(v||'').trim())?'F':'M';
@@ -1058,7 +1058,7 @@ $('cfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.
   const p=parseLines($('ccsv').value);imsg(`قرأت الملف. أسطر صالحة: ${p.ok.length}${p.bad.length?`، وأسطر ستُتخطى: ${p.bad.length} (مثل سطر العناوين)`:''}. راجعها ثم اضغط «تحميل المتسابقين».`);}
  catch(err){imsg('تعذّرت قراءة الملف. احفظه بصيغة CSV وحاول مرة أخرى.');}e.target.value='';});
 $('cimp').addEventListener('click',()=>{if(!need('full',imsg)||!needDb(imsg))return;const{ok,bad}=parseLines($('ccsv').value);if(!ok.length)return imsg('لم أجد سطراً صالحاً. الترتيب: رقم الصدر، الاسم، السباق، الجنس، الدولة.');
- guard(async()=>{let n=0;for(const o of ok){const ex=S.mode==='live'&&findRunner(o.bib);await S.db.doc('runners/'+o.bib).set({...o,status:ex?ex.status:'',splits:ex?ex.splits:{},seen:ex?ex.seen:{}});n++;if(n%10===0)imsg(`جارٍ التحميل: ${n} من ${ok.length}…`);}
+ guard(async()=>{let n=0;for(const o of ok){const ex=S.mode==='live'&&findRunner(o.bib);await S.db.doc('runners/'+o.bib).set({...o,status:ex?ex.status:'',splits:ex?ex.splits:{},seen:ex?ex.seen:{}});if(window.ODM_sumRun)ODM_sumRun(o.bib);n++;if(n%10===0)imsg(`جارٍ التحميل: ${n} من ${ok.length}…`);}
   imsg(`تم تحميل المتسابقين: ${n}.`+(bad.length?` أسطر تم تخطيها: ${bad.length}، لأن رقم الصدر أو الاسم أو السباق ناقص أو مكرر، أو لأنها سطر العناوين.`:''));$('ccsv').value='';},imsg);});
 
 /* ---------- race pages and sending results ---------- */
@@ -1120,8 +1120,9 @@ async function initDb(){
  let u=null;try{u=await window.claude.use('user');}catch(e){}
  S.me.user=u;if(u){try{S.me.uid=await u.id();}catch(e){}try{S.me.owner=!!(await u.isOwner());}catch(e){}try{const c=await u.canEdit();S.me.edit=c==null?null:!!c;}catch(e){S.me.edit=null;}}
  if(S.me.edit===false)cstate('يمكنك مشاهدة لوحة التحكم فقط. لتسجيل الأوقات ادخل بحسابك من الأعلى.');
+ if(window.ODM_GH&&!S.me.uid&&window.ODM_pubStart&&await window.ODM_pubStart())return;
  db.collection('races').onSnapshot(s=>{S.guns={};for(const d of s.docs){const v=d.data()?.gun;if(typeof v==='number')S.guns[d.id]=v;}afterData();},()=>{});
- db.collection('runners').onSnapshot(s=>{if(s.empty){if(!s.metadata.fromCache){useSample();cstate('متصل. لم تُحمَّل قائمة المتسابقين بعد، فتظهر البيانات التجريبية. حمّل القائمة من قسم إدارة المتسابقين لتبدأ النتائج الحية.');afterData();}return;}S.mode='live';S.runners=s.docs.map(d=>clean(d.data(),d.id)).filter(x=>RB[x.race]);afterData();},()=>cstate('توقفت قاعدة النتائج عن الرد. أعد تحميل الصفحة للاتصال من جديد.'));
+ (window.ODM_runCol?window.ODM_runCol(db):db.collection('runners')).onSnapshot(s=>{if(s.empty){if(!s.metadata.fromCache){useSample();cstate('متصل. لم تُحمَّل قائمة المتسابقين بعد، فتظهر البيانات التجريبية. حمّل القائمة من قسم إدارة المتسابقين لتبدأ النتائج الحية.');afterData();}return;}S.mode='live';S.runners=s.docs.map(d=>clean(d.data(),d.id)).filter(x=>RB[x.race]);afterData();},()=>cstate('توقفت قاعدة النتائج عن الرد. أعد تحميل الصفحة للاتصال من جديد.'));
  db.collection('staff').onSnapshot(s=>{S.staff=s.docs.map(d=>cleanStaff(d.data(),d.id));afterData();},()=>{});
  db.collection('log').onSnapshot(s=>{S.log=s.docs.map(d=>{const o=d.data()||{};return{t:+o.t||0,who:String(o.who??'').slice(0,60),sid:String(o.sid??'').slice(0,80),act:String(o.act??'').slice(0,300)};});renderLog();},()=>{});
  db.collection('alerts').onSnapshot(s=>{S.alerts=s.docs.map(d=>cleanAlert(d.data(),d.id));afterData();},()=>{});
@@ -1184,7 +1185,7 @@ initDb();
   const L=CHEERS.filter(c=>CF2==='ok'?c.ok:!c.ok).sort((a,b)=>(b.t||0)-(a.t||0));$$('cheern').textContent=`بانتظار الموافقة: ${CHEERS.filter(c=>!c.ok).length}`;
   box.innerHTML=L.length?L.slice(0,60).map(c=>{const rn=findRunner(c.bib);return`<div class="chl"><b>إلى ${esc(c.bib)} ${esc(rn?rn.name:'')}</b> <span class="small">من ${esc(c.from)} · ${tmAt(c.t)}</span><p dir="auto" style="margin:6px 0">${esc(c.text)}</p><div class="row">${c.ok?`<button class="mini" type="button" data-hide="${esc(c.id)}">إخفاء</button>`:`<button class="mini" type="button" data-ok="${esc(c.id)}">موافقة ونشر</button>`}<button class="mini bad" type="button" data-cdel="${esc(c.id)}">حذف</button></div></div>`;}).join(''):`<p class="small">${CF2==='ok'?'لا توجد رسائل ظاهرة.':'لا توجد رسائل بانتظار الموافقة.'}</p>`;}
  $$('cheerlist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!FB)return;const out=t=>{$$('cheermsg').textContent=t;};
-  try{if(b.dataset.ok){await FB.fs.doc('cheers/'+b.dataset.ok).update({ok:true});out('نُشرت الرسالة.');}else if(b.dataset.hide){await FB.fs.doc('cheers/'+b.dataset.hide).update({ok:false});out('أُخفيت الرسالة.');}else if(b.dataset.cdel){await FB.fs.doc('cheers/'+b.dataset.cdel).delete();out('حُذفت الرسالة.');}}catch(err){out('لم يُحفظ. تأكد من صلاحيتك.');}});
+  try{if(b.dataset.ok){await FB.fs.doc('cheers/'+b.dataset.ok).update({ok:true});if(window.ODM_sumCheer)ODM_sumCheer(b.dataset.ok,CHEERS.find(x=>x.id===b.dataset.ok));out('نُشرت الرسالة.');}else if(b.dataset.hide){await FB.fs.doc('cheers/'+b.dataset.hide).update({ok:false});if(window.ODM_sumCheer)ODM_sumCheer(b.dataset.hide,null);out('أُخفيت الرسالة.');}else if(b.dataset.cdel){await FB.fs.doc('cheers/'+b.dataset.cdel).delete();if(window.ODM_sumCheer)ODM_sumCheer(b.dataset.cdel,null);out('حُذفت الرسالة.');}}catch(err){out('لم يُحفظ. تأكد من صلاحيتك.');}});
  function renderPub(){const box=$$('cheerp');if(!box)return;const bib=S.sel,r=S.race;
   const L=PUBCHEERS.filter(c=>bib?c.bib===bib:(findRunner(c.bib)||{}).race===r).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,10);
   box.innerHTML=L.map(c=>{const rn=findRunner(c.bib);return`<li><small>To ${esc(c.bib)} ${esc(rn?rn.name:'')} · from ${esc(c.from)}</small><span dir="auto">${esc(c.text)}</span></li>`;}).join('')||`<li class="small" style="background:none;padding:0">${bib?'No cheers for this runner yet.':'No cheers for this race yet.'}</li>`;
@@ -1209,10 +1210,10 @@ initDb();
   catch(err){const c=err&&err.code||'';acctOut(/email-already-in-use/.test(c)?'اسم المستخدم مستخدم من قبل. اختر اسماً آخر.':/operation-not-allowed|admin-restricted/.test(c)?'إنشاء الحسابات متوقف في Firebase. فعّل خيار إنشاء الحسابات (sign-up) في إعدادات Authentication.':/weak-password/.test(c)?'الرقم السري ضعيف. اختر 6 خانات أو أكثر.':/permission-denied/.test(c)?'أُنشئ الحساب لكن لم يُحفظ في قائمة الطاقم. تأكد من لصق القواعد الجديدة.':'تعذّر إنشاء الحساب. حاول مرة أخرى.');}},true);
 
  /* listeners */
- if(FB){FB.fs.collection('cheers').where('ok','==',true).onSnapshot(s=>{PUBCHEERS=s.docs.map(d=>{const x=d.data();return{id:d.id,bib:String(x.bib||''),from:String(x.from||''),text:String(x.text||''),t:msOf(x.t),ok:true};});renderPub();},()=>{});
+ if(FB){((f,e)=>{const un=FB.auth.onAuthStateChanged(u=>{un();if(!u&&window.ODM_pubCheers){window.ODM_pubCheers.add(f);return;}FB.fs.collection('cheers').where('ok','==',true).onSnapshot(f,e);});})(s=>{PUBCHEERS=s.docs.map(d=>{const x=d.data();return{id:d.id,bib:String(x.bib||''),from:String(x.from||''),text:String(x.text||''),t:msOf(x.t),ok:true};});renderPub();},()=>{});
   FB.auth.onAuthStateChanged(u=>{if(!u)return;
    FB.fs.collection('chat').onSnapshot(s=>{CHAT=s.docs.map(d=>{const x=d.data();return{id:d.id,sid:String(x.sid||''),who:String(x.who||''),to:COMM[x.to]?x.to:'all',text:String(x.text||'').slice(0,500),t:msOf(x.t)||Date.now()};}).sort((a,b)=>a.t-b.t);renderChat();},()=>{});
-   FB.fs.collection('cheers').onSnapshot(s=>{CHEERS=s.docs.map(d=>{const x=d.data();return{id:d.id,bib:String(x.bib||''),from:String(x.from||''),text:String(x.text||''),t:msOf(x.t),ok:x.ok===true};});renderMod();badge();},()=>{});});}
+   FB.fs.collection('cheers').onSnapshot(s=>{CHEERS=s.docs.map(d=>{const x=d.data();return{id:d.id,bib:String(x.bib||''),from:String(x.from||''),text:String(x.text||''),t:msOf(x.t),ok:x.ok===true};});window.ODM_CHEERS=CHEERS;renderMod();badge();},()=>{});});}
  renderChat();renderMod();renderPub();setInterval(()=>{if(window.ODM_SEC==='messages')renderMod();badge();},5000);}
 
 /* satellite layer (MapTiler Satellite, needs ODM_MAPTILER_KEY) and automatic phone location for staff */
@@ -1508,6 +1509,81 @@ Offline buffering: تشغيل
    b.disabled=true;try{let key;try{key=await imp(b64(code));await manifest(key);}catch(err){out(T('الرمز غير صحيح. انسخه كاملاً من رسالة Claude.','That code is not right. Copy all of it from Claude\'s message.'));return;}
     try{await FS().doc('kit/key').set({k:code});}catch(err){out(T('لم يُحفظ. تأكد أن قواعد Firebase الجديدة منشورة، وأنك داخل بحساب المالك.','Not saved. Check that the new Firebase rules are published and that you are signed in as the owner.'));return;}
     WHO=null;afterData();}finally{b.disabled=false;}}});
+}
+/* Visitors who are not signed in read one summary of the results (runners/_sum) about once a minute,
+   instead of a live copy of every runner, so the free Firebase plan can take thousands of visits a day.
+   Staff pages stay live, and whoever records a change also updates the summary. */
+{const FS=()=>{try{return window.ODM_GH&&window.firebase&&firebase.apps&&firebase.apps.length?firebase.firestore():null;}catch(e){return null;}};
+ const SUM='runners/_sum',SAFE=/^[A-Za-z0-9_.-]{1,40}$/;
+ const FP=(...p)=>new firebase.firestore.FieldPath(...p),DEL=()=>firebase.firestore.FieldValue.delete();
+ const canon=v=>v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+ const entOf=r=>({bib:r.bib,name:r.name,race:r.race,gender:r.gender,country:r.country,status:r.status,splits:r.splits||{},seen:r.seen||{}});
+ const cheerOf=c=>({bib:String(c.bib||''),from:String(c.from||''),text:String(c.text||''),t:+c.t||0});
+ const writer=()=>!!(FS()&&S.db&&S.me&&S.me.uid&&typeof can==='function'&&can('partial'));
+
+ /* staff pages: the live list of runners leaves the summary out (every runner has a race, the summary has none) */
+ window.ODM_runCol=db=>{const fs=FS();return fs?fs.collection('runners').where('race','>=',''):db.collection('runners');};
+
+ /* approved family messages for visitors come from the summary too */
+ let MODE='',LAST=null;const CHF=[];
+ const feedC=(f,x)=>{const c=x&&x.c&&typeof x.c==='object'?x.c:{};try{f({docs:Object.entries(c).map(([id,v])=>({id,data:()=>v||{}}))});}catch(e){}};
+ window.ODM_pubCheers={add(f){if(MODE==='live'){const fs=FS();if(fs)fs.collection('cheers').where('ok','==',true).onSnapshot(f,()=>{});return;}CHF.push(f);if(LAST)feedC(f,LAST);}};
+
+ const apply=x=>{x=x||{};LAST=x;
+  const g={};for(const[k,v]of Object.entries(x.g&&typeof x.g==='object'?x.g:{}))if(typeof v==='number')g[k]=v;S.guns=g;
+  const list=Object.entries(x.r&&typeof x.r==='object'?x.r:{}).map(([b,o])=>clean(o,b)).filter(o=>RB[o.race]);
+  if(!list.length){useSample();cstate('متصل. لم تُحمَّل قائمة المتسابقين بعد، فتظهر البيانات التجريبية. حمّل القائمة من قسم إدارة المتسابقين لتبدأ النتائج الحية.');}
+  else{S.mode='live';S.runners=list;}
+  for(const f of CHF)feedC(f,x);afterData();};
+
+ /* reading: every minute while the page is open and used, every 5 minutes after 20 idle minutes, never while hidden */
+ const FAST=60e3,SLOW=5*60e3,IDLE=20*60e3;let tm=null,busy=false,fails=0,lastGet=0,lastAct=Date.now(),sig='';
+ const wait=()=>document.visibilityState==='hidden'?null:(Date.now()-lastAct>IDLE?SLOW:FAST);
+ const schedule=()=>{clearTimeout(tm);const w=wait();if(w==null)return;tm=setTimeout(pull,Math.max(1000,w-(Date.now()-lastGet)));};
+ async function pull(){if(busy)return;busy=true;lastGet=Date.now();
+  try{const s=await FS().doc(SUM).get();if(s.exists){const x=s.data(),k=canon(x);if(k!==sig){sig=k;apply(x);}}
+   if(fails>=3)cstate('متصل. النتائج تتحدث كل دقيقة.');fails=0;}
+  catch(e){if(++fails===3)cstate('توقفت قاعدة النتائج عن الرد مؤقتاً. تتحدث الصفحة وحدها عند عودتها.');}
+  busy=false;schedule();}
+ window.ODM_pubStart=async()=>{const fs=FS();if(!fs)return false;let s=null;try{s=await fs.doc(SUM).get();}catch(e){}
+  if(!s||!s.exists){MODE='live';for(const f of CHF.splice(0))window.ODM_pubCheers.add(f);return false;}
+  MODE='sum';lastGet=Date.now();const x=s.data();sig=canon(x);apply(x);
+  const act=()=>{const now=Date.now();if(now-lastAct<5000)return;const idle=now-lastAct>IDLE;lastAct=now;if(idle&&now-lastGet>FAST)pull();else schedule();};
+  ['pointerdown','keydown','scroll','touchstart','wheel'].forEach(ev=>addEventListener(ev,act,{passive:true,capture:true}));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastGet>FAST)pull();else schedule();});
+  schedule();return true;};
+
+ /* writing: whoever records a change also puts it in the summary */
+ const Q=[];let wt=null;
+ const flatInto=(pre,o,out)=>{for(const k in o){const v=o[k],p=pre.concat(String(k));if(v===null)out.push([p,null]);else if(v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length)flatInto(p,v,out);else out.push([p,v]);}return out;};
+ const later=()=>{clearTimeout(wt);wt=setTimeout(flush,600);};
+ window.ODM_sumRun=(b,patch)=>{b=String(b);if(!SAFE.test(b))return;if(patch&&typeof patch==='object')Q.push(...flatInto(['r',b],patch,[]));else Q.push(['R',b]);later();};
+ window.ODM_sumGun=id=>{id=String(id);if(SAFE.test(id)){Q.push(['G',id]);later();}};
+ window.ODM_sumCheer=(id,c)=>{id=String(id);if(SAFE.test(id)){Q.push([['c',id],c?cheerOf(c):null]);later();}};
+ async function flush(){const fs=FS();const items=Q.splice(0);if(!fs||!writer()||!items.length)return;
+  const m=new Map();
+  for(const it of items){let p,v;
+   if(it[0]==='R'){const r=S.runners.find(x=>x.bib===it[1]);p=['r',it[1]];v=S.mode==='live'&&r?entOf(r):null;}
+   else if(it[0]==='G'){p=['g',it[1]];v=typeof(S.guns||{})[it[1]]==='number'?S.guns[it[1]]:null;}
+   else{p=it[0];v=it[1];}
+   const k=p.join('\u0001');for(const q of[...m.keys()])if(q.startsWith(k+'\u0001')||k.startsWith(q+'\u0001'))m.delete(q);m.set(k,[p,v]);}
+  const args=[];for(const[p,v]of m.values())args.push(FP(...p),v===null?DEL():v);args.push(FP('u'),Date.now());
+  try{await fs.doc(SUM).update(...args);}catch(e){if(/not-found|NOT_FOUND|No document/i.test(String(e&&(e.code||e.message)||e))&&can('full'))heal(true);}}
+
+ /* owner pages check the whole summary once after loading and fix anything that differs */
+ function whole(){const r={},g={},c={};for(const x of S.runners)if(SAFE.test(x.bib))r[x.bib]=entOf(x);
+  for(const[k,v]of Object.entries(S.guns||{}))if(SAFE.test(k)&&typeof v==='number')g[k]=v;
+  for(const x of(window.ODM_CHEERS||[]))if(x.ok&&SAFE.test(x.id))c[x.id]=cheerOf(x);return{r,g,c};}
+ let healed=false;
+ async function heal(force){const fs=FS();if(!fs||!S.db||S.mode!=='live'||!can('full')||(healed&&!force))return;healed=true;
+  const want=whole();let s=null;try{s=await fs.doc(SUM).get();}catch(e){healed=false;return;}
+  if(!s.exists){try{await fs.doc(SUM).set({...want,u:Date.now()});}catch(e){healed=false;}return;}
+  const have=s.data()||{},args=[];
+  for(const part of['r','g','c']){const H=have[part]&&typeof have[part]==='object'?have[part]:{},W=want[part];
+   for(const k of Object.keys(W))if(canon(H[k])!==canon(W[k]))args.push(FP(part,k),W[k]);
+   for(const k of Object.keys(H))if(!(k in W))args.push(FP(part,k),DEL());}
+  if(args.length){args.push(FP('u'),Date.now());try{await fs.doc(SUM).update(...args);}catch(e){healed=false;}}}
+ let tries=0;const t0=setInterval(()=>{if(++tries>12||healed){clearInterval(t0);return;}if(S.db&&S.me&&S.me.uid&&S.mode==='live'&&can('full'))heal();},5000);
 }
 route();if(window.showPS)showPS('map');
 renderAll();zoomTo();

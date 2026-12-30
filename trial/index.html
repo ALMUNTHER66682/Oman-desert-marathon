@@ -156,7 +156,7 @@ body.ctrlmode .logo{width:min(220px,60%)}
 .file{display:inline-flex;align-items:center;position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .msg{font-weight:700;min-height:1.4em;margin:6px 0;color:var(--navy)}
 .log{margin:0;padding-inline-start:20px}
-#crecbox.off{opacity:.6}
+#crecbox.off>*:not(.chd):not(#cnorec){display:none}#cnorec{margin:8px 0;padding:12px;border-radius:10px;background:light-dark(#eef2f7,#1c2433);font:700 16px Tajawal,sans-serif;line-height:1.6}
 .alerts{border-top:6px solid var(--bad)}
 .alert{border:1px solid var(--cline);border-inline-start:5px solid var(--bad);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:light-dark(#fff7f7,#1d1012)}
 .alert.dnf{border-inline-start-color:#c2410c;background:light-dark(#fff8f1,#1d150e)}
@@ -369,6 +369,7 @@ body.knoscroll{overflow:hidden}
   <div class="cgrid">
    <div class="ccard" id="crecbox">
     <div class="chd"><h2>تسجيل مرور المتسابقين</h2></div>
+    <p id="cnorec" hidden></p>
     <label class="lbl" for="cst">نقطتي على المسار</label>
     <div class="row"><select id="cst" style="flex:1 1 260px"></select></div>
     <div class="row" id="cptrow" hidden><input id="ckm" inputmode="decimal" placeholder="المسافة من خط الانطلاق بالكيلومتر" aria-label="المسافة من خط الانطلاق بالكيلومتر" style="flex:1 1 200px"><button class="cbtn alt" id="cpick" type="button">حدّدها على الخريطة</button></div>
@@ -991,7 +992,7 @@ function renderMe(){const m=myStaff(),a=acc();let h;
  else h=`${m?esc(m.name)+' · '+COMM[m.committee].one+' · ':S.me.owner?'مالك الصفحة · ':''}الصلاحية: ${ACC[a]}`;
  $('cme').innerHTML=(m?`<i class="dot" style="background:${COMM[m.committee].c}">${COMM[m.committee].l}</i>`:'')+h;
  const p=m?.pos;$('cmypos').textContent=!m?(S.db?'سجّل اسمك ولجنتك في قسم الطاقم أدناه ليظهر موقعك.':''):p?'موقعك على الخريطة: '+posText(p)+(S.db&&p.t?' · حُدِّث '+tm(p.t).slice(0,5):''):'لم تحدد موقعك بعد.';
- $('cstn').textContent=stLabel();$('cstn').classList.toggle('nopt',!ST.id);for(const id of['crecbox'])$(id).classList.toggle('off',!can('partial'));
+ $('cstn').textContent=stLabel();$('cstn').classList.toggle('nopt',!ST.id);for(const id of['crecbox'])$(id).classList.toggle('off',!can('partial'));{const a=acc(),n=$('cnorec');n.hidden=can('partial');n.textContent=a==='loc'?'حسابك يشارك موقعه على الخريطة فقط، ولا يسجّل مرور المتسابقين. إن كنت حكماً، فاطلب من إدارة السباق أن تجعل صلاحيتك «جزئية: تسجيل المرور» من قسم «الطاقم».':'لا تملك صلاحية التسجيل بعد. اطلب من إدارة السباق أن تمنحك صلاحية «جزئية: تسجيل المرور» من قسم «الطاقم».';}
  $('crunbox').hidden=!can('full');$('cradio').hidden=!can('full');$('cstaffadd').hidden=!can('full');$('creg').hidden=!(ownerIn()&&S.me.uid&&!m);}
 function posText(p){const n=nearest(p.x,p.y);return'قرب '+(n.d/1000).toFixed(1)+' كم من خط الانطلاق'+(n.off>150?` (على بعد ${Math.round(n.off/10)*10} م من المسار)`:'');}
 function alertPoint(a){const rn=findRunner(a.bib);if(!rn)return null;const r=RB[rn.race];const x=view(rn,now());let d=a.d;if(a.open&&a.kind==='MED'&&x.d!=null&&!x.status)d=x.d;if(d==null&&x.last)d=x.last.d;if(d==null)return null;const dd=d>r.turn?2*r.turn-d:d;return{d,p:at(dd)};}
@@ -1516,7 +1517,7 @@ initDb();
   [/^نقطة على بعد ([\d.]+) كم من خط الانطلاق$/,'Point $1 km from the start'],[/^نقطتك الآن: (.+)$/,m=>'Your point is now: '+(trOne(m[1].replace(/\.$/,''),A2E,A2Er)||m[1])]];
  function trOne(t,D,R){if(Object.prototype.hasOwnProperty.call(D,t))return D[t];for(const[re,to]of R){const m=t.match(re);if(m)return typeof to==='function'?to(m):t.replace(re,to);}return null;}
  function tr(t,D,R){const a=trOne(t,D,R);if(a!=null)return a;if(t.includes(' · ')){let ch=false;const p=t.split(' · ').map(s=>{const x=trOne(s.trim(),D,R);if(x!=null){ch=true;return x;}return s;});if(ch)return p.join(' · ');}return null;}
- const SKIP='script,style,textarea,.nm,.cm span,.cheerp span,.chl p,#stext,#cntext,#clog,#dlog,#clook,#qkmsg,#cnet,#qkst,#qkpt';
+ const SKIP='script,style,textarea,.nm,.cm span,.cheerp span,.chl p,#stext,#cntext,#clog,#dlog,#cnorec,#clook,#qkmsg,#cnet,#qkst,#qkpt';
  function doText(n,D,R){const raw=n.nodeValue;const t=raw.trim();if(!t||t.length>400)return;const p=n.parentElement;if(!p||p.closest(SKIP))return;const r=tr(t,D,R);if(r!=null&&r!==t)n.nodeValue=raw.replace(t,r);}
  function doAttrs(el,D,R){for(const a of['placeholder','aria-label']){const v=el.getAttribute&&el.getAttribute(a);if(v){const r=tr(v.trim(),D,R);if(r!=null&&r!==v)el.setAttribute(a,r);}}}
  function walk(root,D,R){if(root.nodeType===3){doText(root,D,R);return;}if(root.nodeType!==1||root.closest&&root.closest('script,style'))return;doAttrs(root,D,R);

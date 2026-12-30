@@ -234,6 +234,9 @@ body.home .clock b{font-size:clamp(34px,5vw,48px)}
 #mapcard{position:relative}
 .mpop{position:absolute;z-index:3;width:min(270px,calc(100% - 16px));background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:10px 12px 12px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:14px;line-height:1.6}
 .mpop[hidden]{display:none}
+.mpop .poplist{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:240px;overflow:auto}
+.mpop .poplist button{min-height:44px;text-align:start;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font:600 14px Tajawal,Montserrat,sans-serif;padding:6px 10px;cursor:pointer}
+.mpop .poplist button small{color:var(--muted);margin-inline-start:4px}
 .mpop b{font-size:15px}
 .mpop .x{float:inline-end;border:0;background:transparent;font-size:20px;line-height:1;min-width:32px;min-height:32px;cursor:pointer;color:var(--muted)}
 body.ctrlmode .mpop{font-family:Tajawal,Montserrat,sans-serif}
@@ -309,8 +312,8 @@ body.knoscroll{overflow:hidden}
 .qkpt.fin{background:#9a3412;color:#fff}.qkpt.none{background:#b42318;color:#fff}
 .qkpt b{font-weight:800}.qkpt button{margin-inline-start:8px;min-height:36px}
 .qkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;max-height:62vh;overflow:auto;padding:2px;margin-top:6px;overscroll-behavior:contain}
-.qkb{min-height:66px;border:2px solid var(--cline);border-radius:12px;background:var(--bg);color:var(--ink);font:800 25px Montserrat,sans-serif;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;-webkit-user-select:none;user-select:none;padding:4px 2px}
-.qkb small{font:700 12px Tajawal,sans-serif;line-height:1.2}
+.qkb{min-height:80px;border:2px solid var(--cline);border-radius:12px;background:var(--bg);color:var(--ink);font:800 25px Montserrat,sans-serif;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;-webkit-user-select:none;user-select:none;padding:4px 2px}
+.qkb small{font:700 12px Tajawal,sans-serif;line-height:1.2} .qkb .qkd{font:800 12px/1.25 Tajawal,sans-serif;font-style:normal;padding:0 7px;border-radius:999px;background:#fff;color:#1d1d1d;border:2px solid var(--rc,#888);white-space:nowrap} .bibinfo{margin:4px 0 0;font-size:15px;font-weight:700;min-height:1.4em} .bibinfo .qkd{font:800 13px/1.3 Tajawal,sans-serif;font-style:normal;padding:0 8px;border-radius:999px;background:#fff;color:#1d1d1d;border:2px solid var(--rc,#888);margin-inline-start:6px} .bibinfo.no{color:#b42318}
 .qkb.done{background:#1f7a4d;color:#fff;border-color:#1f7a4d}
 .qkb.part{border-color:#1f7a4d;border-width:3px}
 .qkb.pend{background:#f2c14e;color:#222;border-color:#c98a00}
@@ -395,7 +398,7 @@ details.wipe{margin-top:18px;border-top:1px solid var(--line,#ddd);padding-top:1
     <div class="cmode" id="cmode" role="group" aria-label="طريقة التسجيل"><button type="button" data-mode="type" aria-pressed="true">⌨ بكتابة الرقم</button><button type="button" data-mode="list" aria-pressed="false">▦ من قائمة الأرقام</button></div>
     <label class="lbl" for="cbib" id="cbibl">رقم الصدر</label>
     <div class="row" id="cbibrow"><input id="cbib" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="اكتب الرقم" class="bigin"><button class="cbtn" id="crec" type="button">تسجيل مرور</button><button class="cbtn alt" id="cundo" type="button">تراجع</button></div>
-    <p id="cmsg" class="msg" aria-live="polite"></p>
+    <p class="bibinfo" id="cbibinfo" aria-live="polite"></p>     <p id="cmsg" class="msg" aria-live="polite"></p>
     <div class="row" id="cbackrow" hidden><button class="cbtn alt" type="button" id="cback"></button></div>
     <div class="row dirrow" id="cdirrow" hidden><button class="cbtn" type="button" data-d="out">ذاهب</button><button class="cbtn" type="button" data-d="back">عائد</button></div>
     <div class="row" id="cnoterow"><input id="cnote" placeholder="ملاحظة للحالة الطارئة أو الانسحاب (اختياري)" aria-label="ملاحظة" style="flex:1 1 220px"><button class="cbtn bad" id="cmed" type="button">حالة طارئة</button><button class="cbtn bad alt" id="cdnf" type="button">انسحاب</button></div>
@@ -420,7 +423,7 @@ details.wipe{margin-top:18px;border-top:1px solid var(--line,#ddd);padding-top:1
   <div class="ccard" id="cplace">
    <details id="cplaced"><summary class="plsum">حدّد موقع متسابق</summary>
    <p class="small">لتقريب موقع متسابق على الخريطة من أي نقطة تحكيم أو أي مكان على المسار. نقطتك أنت لا تتغير.</p>
-   <div class="row"><input id="plbib" inputmode="numeric" autocomplete="off" placeholder="رقم الصدر" aria-label="رقم الصدر" style="flex:1 1 120px"><select id="plst" aria-label="المكان" style="flex:2 1 220px"></select></div>
+   <div class="row"><input id="plbib" inputmode="numeric" autocomplete="off" placeholder="رقم الصدر" aria-label="رقم الصدر" style="flex:1 1 120px"><select id="plst" aria-label="المكان" style="flex:2 1 220px"></select></div><p class="bibinfo" id="plbibinfo" aria-live="polite"></p>
    <div class="chips" id="pldir" role="group" aria-label="الاتجاه"><button type="button" data-dir="out" aria-pressed="false">ذاهب</button><button type="button" data-dir="back" aria-pressed="false">عائد</button></div>
    <div class="row"><button class="cbtn" id="plgo" type="button">حفظ الموقع</button><button class="cbtn alt" id="plmap" type="button">المس مكانه على الخريطة</button></div>
    <p id="plmsg" class="msg" aria-live="polite"></p>
@@ -431,10 +434,10 @@ details.wipe{margin-top:18px;border-top:1px solid var(--line,#ddd);padding-top:1
    <p class="small">حين لا تكون عند الحكم شبكة، يقرأ عليك باللاسلكي رقم المتسابق ووقت مروره. أدخلهما هنا بالوقت الذي قرأه.</p>
    <label class="lbl" for="crst">نقطة الحكم</label>
    <div class="row"><select id="crst" style="flex:1 1 260px"></select><input id="crkm" inputmode="decimal" placeholder="المسافة بالكيلومتر" aria-label="المسافة من خط الانطلاق بالكيلومتر" style="flex:1 1 140px" hidden></div>
-   <div class="row"><input id="crbib" inputmode="numeric" autocomplete="off" placeholder="رقم الصدر" aria-label="رقم الصدر" style="flex:1 1 120px"><input id="crtime" type="time" step="1" aria-label="وقت المرور كما قرأه الحكم" style="flex:1 1 140px"><input id="crwho" autocomplete="off" placeholder="من أبلغ (اسم الحكم)" aria-label="من أبلغ" style="flex:1 1 160px"></div>
+   <div class="row"><input id="crbib" inputmode="numeric" autocomplete="off" placeholder="رقم الصدر" aria-label="رقم الصدر" style="flex:1 1 120px"><input id="crtime" type="time" step="1" aria-label="وقت المرور كما قرأه الحكم" style="flex:1 1 140px"><input id="crwho" autocomplete="off" placeholder="من أبلغ (اسم الحكم)" aria-label="من أبلغ" style="flex:1 1 160px"></div><p class="bibinfo" id="crbibinfo" aria-live="polite"></p>
    <div class="chips" id="crdir" role="group" aria-label="الاتجاه إن سأل"><button type="button" data-rd="out" aria-pressed="false">ذاهب</button><button type="button" data-rd="back" aria-pressed="false">عائد</button></div>
    <div class="row"><button class="cbtn" id="crgo" type="button">أدخل المرور</button></div>
-   <p id="crmsg" class="msg" aria-live="polite"></p>
+   <p id="crrmsg" class="msg" aria-live="polite"></p>
   </div>
   <div class="cgrid wide">
    <div>
@@ -620,7 +623,7 @@ window.ODM_GH=true;
  function wrapDoc(d,m){var data=d.exists?d.data():undefined;return{id:d.id,exists:!!d.exists,data:function(){return data;},metadata:m};}
  var PRIVATE={staff:1,alerts:1,log:1};
  function docRef(path){var d=fs.doc(path);return{id:d.id,path:path,
-   get:function(){return d.get().then(function(s){return wrapDoc(s,meta(s.metadata));},rethrow);},
+   get:function(o){return d.get(o).then(function(s){return wrapDoc(s,meta(s.metadata));},rethrow);},
    set:function(o){return d.set(o).catch(rethrow);},update:function(p){return upd(d,p);},delete:function(){return d.delete().catch(rethrow);},
    onSnapshot:function(next,err){return d.onSnapshot(function(s){next(wrapDoc(s,meta(s.metadata)));},function(e){err&&err(conv(e));});}};}
  var db={doc:docRef,collection:function(path){var c=fs.collection(path);return{path:path,doc:function(id){return docRef(path+'/'+id);},
@@ -792,29 +795,46 @@ function draw(){if(!cur)return;fit();const r=RB[S.race];let h='';
  // scale bar
  const sb=[500,1000,2000,5000].find(m=>m*sc>70)||5000;h+=`<g transform="translate(14,${H-22})"><rect width="${sb*sc}" height="5" fill="var(--ink)"/><text y="-6" font-size="12" fill="var(--ink)">${sb>=1000?sb/1000+' km':sb+' m'}</text></g>`;
  h+='<g id="dots"></g><g id="staffg"></g>';svg.innerHTML=h;drawDots();drawStaff();}
-function drawAll(g){const t=now();let h='',on=0,fin=0,pk=0;
+function drawAll(g){const t=now();let h='',on=0,fin=0,pk=0;HIT.r=[];HIT.p=[];
  for(const r of RACES){const v=ranked(r.id,t);on+=v.filter(x=>x.d!=null&&!x.fin&&!x.status).length;fin+=v.filter(x=>x.fin).length;
   const pack=v.filter(x=>x.est&&x.d!=null&&!x.fin&&!x.status);pk+=pack.length;
-  if(pack.length){const p=at(pack[0].d),[X,Y]=px(p),cx=X-p.nx*10,cy=Y-p.ny*10;h+=`<g><circle cx="${cx}" cy="${cy}" r="${Math.min(16,7+pack.length)}" fill="${r.c}" opacity=".35" stroke="${r.c}" stroke-width="2"/><title>${esc(r.km)}: ${pack.length} not yet past the first timing point</title></g>`;}
+     if(pack.length){const p=at(pack[0].d),[X,Y]=px(p),cx=X-p.nx*10,cy=Y-p.ny*10;HIT.p.push({x:cx,y:cy,r:Math.min(16,7+pack.length),bibs:pack.map(q=>q.rn.bib)});h+=`<g><circle cx="${cx}" cy="${cy}" r="${Math.min(16,7+pack.length)}" fill="${r.c}" opacity=".35" stroke="${r.c}" stroke-width="2"/><title>${esc(r.km)}: ${pack.length} not yet past the first timing point</title></g>`;}
   for(const x of v.slice().reverse()){if(x.d==null||x.fin||x.est||x.status)continue;const back=x.d>r.turn,p=at(back?2*r.turn-x.d:x.d),[X,Y]=px(p),off=back?9:-9,cx=X+p.nx*off,cy=Y+p.ny*off,sel=S.sel===x.rn.bib;
-   h+=`<g data-bib="${esc(x.rn.bib)}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${sel?8:6}" fill="${r.c}" stroke="${sel?'var(--ink)':'#fff'}" stroke-width="2"/><title>${esc(x.rn.bib)} ${esc(x.rn.name)}</title></g>`;}}
+       HIT.r.push({x:cx,y:cy,bib:x.rn.bib});h+=`<g data-bib="${esc(x.rn.bib)}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${sel?8:6}" fill="${r.c}" stroke="${sel?'var(--ink)':'#fff'}" stroke-width="2"/><title>${esc(x.rn.bib)} ${esc(x.rn.name)}</title></g>`;}}
  g.innerHTML=h;$('maptitle').textContent='All races on the course';$('mapsub').textContent=`${on} on course · ${fin} finished`+(pk&&S.view==='ctrl'?` · ${pk} not yet past the first timing point`:'');}
-function drawDots(){const g=svg.querySelector('#dots');if(!g)return;if(S.view==='home'){drawAll(g);return;}const r=RB[S.race],t=now(),v=ranked(r.id,t);let h='',lead=null;
+function drawDots(){const g=svg.querySelector('#dots');if(!g)return;if(S.view==='home'){drawAll(g);popKeep();return;}const r=RB[S.race],t=now(),v=ranked(r.id,t);let h='',lead=null;HIT.r=[];HIT.p=[];
  const pack=v.filter(x=>x.est&&x.d!=null&&!x.fin);
- if(pack.length){const dd=pack[0].d,p=at(dd),[X,Y]=px(p),cx=X-p.nx*10,cy=Y-p.ny*10,lab=pack.length+(pack.length>1?' runners':' runner')+', no timing yet';
+ if(pack.length){const dd=pack[0].d,p=at(dd),[X,Y]=px(p),cx=X-p.nx*10,cy=Y-p.ny*10,lab=pack.length+(pack.length>1?' runners':' runner')+', no timing yet';HIT.p.push({x:cx,y:cy,r:Math.min(18,8+pack.length),bibs:pack.map(q=>q.rn.bib)});
   h+=`<g><circle cx="${cx}" cy="${cy}" r="${Math.min(18,8+pack.length)}" fill="${r.c}" opacity=".35" stroke="${r.c}" stroke-width="2"/><text x="${cx}" y="${cy+4}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)">${pack.length}</text><title>${esc(lab)}: placed at the expected pace</title></g>`;}
  for(const x of v.slice().reverse()){if(x.d==null||x.fin||x.est)continue;const back=x.d>r.turn,dd=back?2*r.turn-x.d:x.d,p=at(dd),[X,Y]=px(p),off=back?9:-9;const cx=X+p.nx*off,cy=Y+p.ny*off;const sel=S.sel===x.rn.bib,ld=x.pos===1;
-  if(ld)lead=[cx,cy,x];
-  h+=`<g data-bib="${esc(x.rn.bib)}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/>${sel?`<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${r.c}" stroke-width="3"><animate attributeName="r" values="10;18;10" dur="1.6s" repeatCount="indefinite"/></circle>`:''}<circle cx="${cx}" cy="${cy}" r="${ld||sel?8:6}" fill="${r.c}" stroke="#fff" stroke-width="2"/><title>${esc(x.rn.bib)} ${esc(x.rn.name)}</title></g>`;}
+     if(ld)lead=[cx,cy,x];HIT.r.push({x:cx,y:cy,bib:x.rn.bib});   h+=`<g data-bib="${esc(x.rn.bib)}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/>${sel?`<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="${r.c}" stroke-width="3"><animate attributeName="r" values="10;18;10" dur="1.6s" repeatCount="indefinite"/></circle>`:''}<circle cx="${cx}" cy="${cy}" r="${ld||sel?8:6}" fill="${r.c}" stroke="#fff" stroke-width="2"/><title>${esc(x.rn.bib)} ${esc(x.rn.name)}</title></g>`;}
  if(lead){const[cx,cy,x]=lead;const lab='1st · '+x.rn.bib;h+=`<g pointer-events="none"><rect x="${cx+10}" y="${cy-30}" width="${lab.length*7.6+14}" height="22" rx="5" fill="var(--ink)"/><text x="${cx+17}" y="${cy-14}" font-size="13" font-weight="700" fill="var(--bg)">${esc(lab)}</text></g>`;}
  const sel=S.sel&&v.find(x=>x.rn.bib===S.sel&&x.d!=null&&!x.fin);
  if(sel&&!lead||sel&&sel.pos!==1){const back=sel.d>r.turn,p=at(back?2*r.turn-sel.d:sel.d),[X,Y]=px(p),off=back?9:-9,cx=X+p.nx*off,cy=Y+p.ny*off,lab=sel.rn.bib+' '+sel.rn.name.split(' ')[0];h+=`<g pointer-events="none"><rect x="${cx+10}" y="${cy+8}" width="${lab.length*7.4+14}" height="22" rx="5" fill="${r.c}"/><text x="${cx+17}" y="${cy+24}" font-size="13" font-weight="700" fill="#fff">${esc(lab)}</text></g>`;}
- g.innerHTML=h;
- const on=v.filter(x=>x.d!=null&&!x.fin).length,fin=v.filter(x=>x.fin).length;$('mapsub').textContent=`${on} on course · ${fin} finished`+(pack.length&&S.view==='ctrl'?` · ${pack.length} not yet past the first timing point`:'');}
+   g.innerHTML=h;popKeep();  const on=v.filter(x=>x.d!=null&&!x.fin).length,fin=v.filter(x=>x.fin).length;$('mapsub').textContent=`${on} on course · ${fin} finished`+(pack.length&&S.view==='ctrl'?` · ${pack.length} not yet past the first timing point`:'');}
 function svgPt(e){const b=svg.getBoundingClientRect();const sx=(e.clientX-b.left)*(W/(b.width||W)),sy=(e.clientY-b.top)*(H/(b.height||H));return{x:(sx-ox)/sc,y:(sy-oy)/sc};}
 function nearest(x,y){let best={d:0,off:1e12};for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1;let k=((x-a[0])*dx+(y-a[1])*dy)/l2;k=Math.max(0,Math.min(1,k));const qx=a[0]+dx*k,qy=a[1]+dy*k,o=Math.hypot(x-qx,y-qy);if(o<best.off)best={d:CUM[i-1]+k*(CUM[i]-CUM[i-1]),off:o};}return best;}
-svg.addEventListener('click',e=>{if(S.pick){const f=S.pick;S.pick=null;svg.classList.remove('picking');f(svgPt(e));return;}const g=e.target.closest('[data-bib],[data-sid]');if(!g){hidePop();return;}if(g.dataset.sid){showPop(popStaff(g.dataset.sid),e);return;}select(g.dataset.bib);showPop(popRunner(g.dataset.bib),e);});
-function hidePop(){const p=$('mpop');if(p){p.hidden=true;p.innerHTML='';}}
+const HIT={r:[],p:[],s:[]};let POP=null,TAPT=0;
+function tapAt(e){const b=svg.getBoundingClientRect(),sx=(e.clientX-b.left)*(W/(b.width||W)),sy=(e.clientY-b.top)*(H/(b.height||H)),k=W/(b.width||W),tol=24*k;
+ const dist=q=>Math.hypot(q.x-sx,q.y-sy);
+ const near=HIT.r.map(q=>({q,d:dist(q)})).filter(o=>o.d<=tol).sort((a,c)=>a.d-c.d);
+ const st=HIT.s.map(q=>({q,d:dist(q)})).filter(o=>o.d<=tol).sort((a,c)=>a.d-c.d);
+ const pk=HIT.p.find(q=>dist(q)<=q.r+12*k);
+ if(st.length&&(!near.length||st[0].d<near[0].d)){POP={k:'s',id:st[0].q.id,e:{clientX:e.clientX,clientY:e.clientY}};showPop(popStaff(st[0].q.id),e);return;}
+ let bibs=near.map(o=>o.q.bib);if(near.length>1&&near[1].d>near[0].d*2.5+4*k)bibs=bibs.slice(0,1);
+ if(!bibs.length&&pk)bibs=pk.bibs;else if(pk&&bibs.length>1)bibs=[...new Set([...bibs,...pk.bibs])];
+ if(!bibs.length){POP=null;hidePop();return;}
+ if(bibs.length===1){openRunnerPop(bibs[0],e);return;}
+ POP={k:'l',e:{clientX:e.clientX,clientY:e.clientY}};showPop(popList(bibs),e);}
+function openRunnerPop(bib,e){const at={clientX:e.clientX,clientY:e.clientY};select(bib);POP={k:'r',id:bib,e:at};showPop(popRunner(bib),at);}
+function popList(bibs){const ar=S.view==='ctrl'||window.ODM_LANG==='ar',L=bibs.slice(0,8).map(b=>findRunner(b)).filter(Boolean);
+ return `<b>${ar?'عدة متسابقين هنا. اختر واحداً:':'Several runners here. Choose one:'}</b><div class="poplist">${L.map(rn=>`<button type="button" data-pb="${esc(rn.bib)}"><b>${esc(rn.bib)}</b> ${esc(rn.name)} <small>${ar?kmA(RB[rn.race]):esc(RB[rn.race].km)}</small></button>`).join('')}</div>${bibs.length>L.length?`<small>${ar?'و'+(bibs.length-L.length)+' غيرهم. كبّر الخريطة لترى كلاً منهم.':'and '+(bibs.length-L.length)+' more. Zoom in to see each one.'}</small>`:''}`;}
+function popKeep(){const p=$('mpop');if(!POP||!p||p.hidden||POP.k==='l')return;const h=POP.k==='r'?popRunner(POP.id):popStaff(POP.id);if(!h)return;const x=p.querySelector('.x');const body=p.innerHTML.slice(x?x.outerHTML.length:0);if(body===h)return;showPop(h,POP.e);}
+svg.addEventListener('click',e=>{if(S.pick){const f=S.pick;S.pick=null;svg.classList.remove('picking');f(svgPt(e));return;}if(Date.now()-TAPT<700)return;tapAt(e);});
+{let d0=null;svg.addEventListener('pointerdown',e=>{d0=e.isPrimary&&e.pointerType!=='mouse'?{x:e.clientX,y:e.clientY,n:1}:null;});svg.addEventListener('pointermove',e=>{if(d0&&Math.hypot(e.clientX-d0.x,e.clientY-d0.y)>10)d0=null;});
+ svg.addEventListener('pointerup',e=>{if(!d0||S.pick||!e.isPrimary)return;d0=null;TAPT=Date.now();tapAt(e);});svg.addEventListener('pointercancel',()=>{d0=null;});}
+$('mpop').addEventListener('click',e=>{const b=e.target.closest('[data-pb]');if(!b)return;e.stopPropagation();openRunnerPop(b.dataset.pb,POP&&POP.e||e);});
+function hidePop(){POP=null;const p=$('mpop');if(p){p.hidden=true;p.innerHTML='';}}
 addEventListener('keydown',e=>{if(e.key==='Escape')hidePop();});
 function showPop(html,e){const p=$('mpop');if(!html){hidePop();return;}const ar=window.ODM_LANG==='ar';p.dir=ar?'rtl':'ltr';p.lang=ar?'ar':'en';p.innerHTML=`<button class="x" type="button" aria-label="${ar?'إغلاق':'Close'}">×</button>`+html;p.hidden=false;p.querySelector('.x').onclick=hidePop;
  const b=$('mapcard').getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;let x=e.clientX-b.left+12,y=e.clientY-b.top+12;if(x+w>b.width-8)x=Math.max(8,e.clientX-b.left-w-12);if(y+h>b.height-8)y=Math.max(8,e.clientY-b.top-h-12);p.style.left=x+'px';p.style.top=y+'px';}
@@ -894,18 +914,30 @@ const passD=id=>PASSD[id]?RB[PASSD[id]].turn:null;
 const passRaces=id=>{const d0=passD(id),st=STN.find(x=>x.id===id);if(d0==null||!st)return[];return RACES.filter(r=>!st.map[r.id]&&r.turn>d0+40).map(r=>r.id);};
 const passKeys=id=>['h'+id+'o','h'+id+'b'];
 /* out or back at one place: from the runner's own records and time. ask = not clear, the judge says. */
+const FAST=150;/* seconds per km: faster than any world record, so a time shorter than this is not possible */
+/* before race day (rehearsals) nobody really runs, so only a quick second tap is stopped (1 minute) and speed is not checked */
+const raceOn=t=>(t??now())>=DAY(0,0);
+const minMs=(m,t)=>{const v=Math.max(0,m)/1000*FAST*1000;return raceOn(t)?v:Math.min(v,60000);};
+function tooFast(rn,x,t,dT,r){if(dT==null||!raceOn(t))return null;const L=x.last;
+ if(L&&dT>L.d+50&&t-L.t<minMs(dT-L.d,t))return`رقم ${rn.bib} سُجّل عند ${ptAr(L,r)} الساعة ${tm(L.t).slice(0,5)}، ولا يمكن أن يصل إلى هنا بهذه السرعة. تأكد من الرقم. إن كان صحيحاً، فأبلغ إدارة السباق ليصحّحوا التسجيل السابق.`;
+ if(!L&&t-x.g<minMs(dT,t))return`سباق ${kmA(r)} بدأ قبل ${Math.max(0,Math.round((t-x.g)/60000))} دقيقة فقط، ولا يمكن أن يصل رقم ${rn.bib} إلى هنا بعد. تأكد من الرقم.`;
+ return null;}
 function dirAt(rn,x,t,r,d0,ko,kb,get,force){const d1=2*r.turn-d0,to=get(ko),tb=get(kb),lastD=x.last?x.last.d:0;
- const gap=Math.max(3*60000,(d1-d0)/1000*r.pace[0]*1000*0.8);
  if(to!=null&&tb!=null)return{dup:1,k0:kb,err:`رقم ${rn.bib} مسجّل هنا ذهاباً وعودة مسبقاً. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`};
- const tooSoon=()=>({err:`رقم ${rn.bib} سُجّل هنا في طريق الذهاب قبل دقائق، فلم أسجّله مرة ثانية.`,soon:1});
- if(force==='out'){if(to!=null)return{dup:1,k0:ko,err:`رقم ${rn.bib} مسجّل هنا ذاهباً مسبقاً.`};if(tb!=null||lastD>d0+50)return{err:`رقم ${rn.bib} سُجّل بعد هذه النقطة، فلا يُسجَّل هنا ذاهباً.`};return{dir:'out',k:ko,d:d0};}
+ const tooSoon=()=>({err:`رقم ${rn.bib} سُجّل هنا في طريق الذهاب الساعة ${tm(to).slice(0,5)}، ولا يمكن أن يكون عاد إلى هنا بعد، فلم أسجّله مرة ثانية.`,soon:1});
+ const back=()=>{const f=tooFast(rn,x,t,d1,r);return f?{err:f}:{dir:'back',k:kb,d:d1};};
  if(lastD>d1+50)return{err:`رقم ${rn.bib} سُجّل بعد هذه النقطة في طريق العودة (${ptAr(x.last,r)} عند ${tm(x.last.t).slice(0,5)}).`};
- if(force==='back'){if(tb!=null)return{dup:1,k0:kb,err:`رقم ${rn.bib} مسجّل هنا عائداً مسبقاً.`};if(to!=null&&t-to<gap)return tooSoon();return{dir:'back',k:kb,d:d1};}
- if(to!=null)return t-to<gap?tooSoon():{dir:'back',k:kb,d:d1};
+ if(force==='out'){if(to!=null)return{dup:1,k0:ko,err:`رقم ${rn.bib} مسجّل هنا ذاهباً مسبقاً.`};if(tb!=null||lastD>d0+50)return{err:`رقم ${rn.bib} سُجّل بعد هذه النقطة، فلا يُسجَّل هنا ذاهباً.`};const f=tooFast(rn,x,t,d0,r);return f?{err:f}:{dir:'out',k:ko,d:d0};}
  if(tb!=null)return{dup:1,k0:kb,err:`رقم ${rn.bib} مسجّل هنا عائداً مسبقاً. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`};
- if(lastD>d0+50)return{dir:'back',k:kb,d:d1};
- if(t-x.g<d1/1000*r.pace[0]*1000*0.8)return{dir:'out',k:ko,d:d0};
- return{ask:1,err:`هل رقم ${rn.bib} ${rn.name} ذاهب أم عائد؟ لم يُسجَّل قبل هذه النقطة ما يدل على اتجاهه. اضغط «ذاهب» أو «عائد».`};}
+ if(force==='back')return back();
+ /* a later record past this place: on the way back */
+ if(lastD>d0+50)return back();
+ /* recorded here going out: back only when enough time has passed to reach the turn and come back */
+ if(to!=null)return t-to<minMs(d1-d0,t)?tooSoon():back();
+ /* nothing past here: out while coming back is not yet possible, otherwise ask */
+ const ref=x.last?{d:x.last.d,t:x.last.t}:{d:0,t:x.g};
+ if(t-ref.t<minMs(d1-ref.d,DAY(12,0))){const f=tooFast(rn,x,t,d0,r);return f?{err:f}:{dir:'out',k:ko,d:d0};}
+ return{ask:1,err:`هل رقم ${rn.bib} ${rn.name} (${kmA(r)}) ذاهب أم عائد؟ لم يُسجَّل قبل هذه النقطة ما يدل على اتجاهه. اضغط «ذاهب» أو «عائد».`};}
 let ST={id:''};try{const v=JSON.parse(localStorage.getItem('odm-st2')||'null');if(v&&STN.some(x=>x.id===v.id))ST={id:v.id,d0:typeof v.d0==='number'?v.d0:null};}catch(e){}
 const saveST=()=>{try{localStorage.setItem('odm-st2',JSON.stringify(ST))}catch(e){}};
 const stLabel=()=>!ST.id?'لم تختر نقطتك بعد':ST.id==='pt'?(ST.d0!=null?'نقطة على بعد '+(ST.d0/1000).toFixed(2)+' كم من خط الانطلاق':'نقطة لم تُحدَّد بعد'):STN.find(x=>x.id===ST.id).ar;
@@ -960,14 +992,15 @@ function pendLog(bib,patch,extra){if(S.mode!=='live')return '';const id=Date.now
 function pendDrop(id){if(!id)return;pendWrite(pendRead().filter(x=>x.id!==id));}
 const PEND={done:false,mine:[],other:0};
 setInterval(()=>{if(!PEND.done&&S.mode==='live'&&meUid())renderNet();},2000);
-function pendDesc(x){const rn=findRunner(x.b),nm=rn?' '+rn.name:'';if(x.st==='undo')return `التراجع عن تسجيل رقم ${x.b}${nm}${CPAR[x.k]?' عند '+CPAR[x.k]:''}`;if(x.k)return `رقم ${x.b}${nm}${CPAR[x.k]?' عند '+CPAR[x.k]:''} (${tm(x.t)})`;return x.st==='DNF'?`انسحاب رقم ${x.b}${nm}`:`إعادة رقم ${x.b}${nm} إلى السباق`;}
+function pendDesc(x){const rn=findRunner(x.b),nm=rn?' '+rn.name:'';if(x.a)return `حالة طارئة لرقم ${x.b}${nm} (${tm(x.t)})`;if(x.st==='undo')return `التراجع عن تسجيل رقم ${x.b}${nm}${CPAR[x.k]?' عند '+CPAR[x.k]:''}`;if(x.k)return `رقم ${x.b}${nm}${CPAR[x.k]?' عند '+CPAR[x.k]:''} (${tm(x.t)})`;return x.st==='DNF'?`انسحاب رقم ${x.b}${nm}`:`إعادة رقم ${x.b}${nm} إلى السباق`;}
 function pendCheck(){if(PEND.done||S.mode!=='live'||!meUid()||!S.runners.length)return;PEND.done=true;const me=meUid(),L=pendRead();
  PEND.mine=L.filter(x=>x.u===me);PEND.other=L.filter(x=>x.u!==me).length;if(!PEND.mine.length&&!PEND.other)return;
- if(PEND.mine.length){NET.wait+=PEND.mine.length;for(const x of PEND.mine)pendAdd(x.b,1);renderNet();
+ if(PEND.mine.length){NET.wait+=PEND.mine.length;for(const x of PEND.mine)if(!x.a)pendAdd(x.b,1);renderNet();
   const raw=(()=>{try{return firebase.firestore();}catch(e){return null;}})();
   const w=raw&&raw.waitForPendingWrites?raw.waitForPendingWrites():Promise.resolve();
   w.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,1500))).then(()=>{const ids=new Set(PEND.mine.map(x=>x.id));pendWrite(pendRead().filter(x=>!ids.has(x.id)));
-   let sent=0;const bad=[];for(const x of PEND.mine){const rn=findRunner(x.b);pendAdd(x.b,-1);NET.wait--;
+   let sent=0;const bad=[];for(const x of PEND.mine){const rn=findRunner(x.b);if(!x.a)pendAdd(x.b,-1);NET.wait--;
+    if(x.a){const ok=(S.alerts||[]).some(q=>q.id===x.a);if(ok){sent++;logRow(pendDesc(x)+' · أُرسل');}else{const li=logRow('✗ لم يُحفظ: '+pendDesc(x));li.classList.add('bad');bad.push(`✗ لم تُرسل ${pendDesc(x)}. أبلغ إدارة السباق مباشرة.`);}continue;}
     const ok=rn&&(x.st==='undo'?!(rn.by?.[x.k]===me):x.k?(rn.by?.[x.k]===me):(x.st!=null&&String(rn.status||'')===x.st));
     if(ok){sent++;logRow(pendDesc(x)+' · أُرسل');if(window.ODM_sumRun)ODM_sumRun(x.b);continue;}
     const ot=x.k&&rn&&x.st!=='undo'?(rn.splits?.[x.k]??rn.seen?.[x.k]?.t??null):null;
@@ -975,7 +1008,9 @@ function pendCheck(){if(PEND.done||S.mode!=='live'||!meUid()||!S.runners.length)
     else{const li=logRow('✗ لم يُحفظ: '+pendDesc(x));li.classList.add('bad');bad.push(`✗ لم يُحفظ ${pendDesc(x)}. أبلغ إدارة السباق بما كتبته على الورق.`);}}
    renderNet();afterData();cmsg((sent?`أُرسل ${sent} تسجيل كان محفوظاً في جوالك.`:'')+(bad.length?(sent?' ':'')+bad.join(' '):''));});}
  if(PEND.other)renderNet();}
-async function addAlert(a){const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(S.mode==='sample'){SALERTS.push({id,...a});return;}await S.db.doc('alerts/'+id).set(a);}
+async function addAlert(a){const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(S.mode==='sample'){SALERTS.push({id,...a});return;}
+ NET.wait++;renderNet();let lid='';if(a.kind==='MED'){const L=pendRead();lid=id;L.push({id,u:meUid(),b:String(a.bib),k:'',st:'MED',a:id,t:a.t||Date.now()});pendWrite(L);}
+ try{await S.db.doc('alerts/'+id).set(a);}finally{pendDrop(lid);NET.wait--;renderNet();}}
 async function upAlert(id,patch){if(S.mode==='sample'){const a=SALERTS.find(x=>x.id===id);if(a)merge(a,patch);return;}await S.db.doc('alerts/'+id).update(patch);}
 S.log=[];const SLOG=[];
 const dfmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Muscat',day:'2-digit',month:'2-digit'});
@@ -1012,34 +1047,36 @@ function whereFor(rn,st0,t0,force){
  if(ids.length===2){const c0=r.cps.find(c=>c.id===ids[0]),T=t,g=k=>{const v=rn.splits?.[k];return typeof v==='number'&&v<=T?v:null;};
   const w=dirAt(rn,x,t,r,c0.d,ids[0],ids[1],g,force);if(w.err){if(w.dup){const bw=staffList().find(q=>q.id===rn.by?.[w.k0]);w.err+=bw?` سجّله ${bw.name}.`:'';}return w;}return{cp:w.k};}
  const cp=ids.find(i=>x.sp[i]==null);if(!cp){const k0=ids[ids.length-1],bw=staffList().find(s=>s.id===rn.by?.[k0]);return{dup:1,err:`رقم ${rn.bib} مسجّل هنا مسبقاً عند ${tm(x.sp[k0]).slice(0,5)}${bw?'، سجّله '+bw.name:''}. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`};}
- if((cp==='k10b'&&t-x.sp.k10o<30*60000)||(cp==='k15b'&&t-x.sp.k15o<30*60000))return{err:`رقم ${rn.bib} سُجّل هنا في طريق الذهاب قبل دقائق، فلم أسجّله مرة ثانية.`};
+ {const c=r.cps.find(q=>q.id===cp),f=c&&tooFast(rn,x,t,c.d,r);if(f)return{err:f};}
  return{cp};}
-const DIRQ={bib:'',out:null};
+const DIRQ={bib:'',out:null,st:null,t:0};
 function dirHide(){const r=$('cdirrow');if(r)r.hidden=true;DIRQ.bib='';}
-function dirAsk(rn,at,out){const r=$('cdirrow');at.after(r);r.hidden=false;DIRQ.bib=rn.bib;DIRQ.out=out;r.querySelector('[data-d="out"]').textContent=`${rn.bib} ذاهب`;r.querySelector('[data-d="back"]').textContent=`${rn.bib} عائد`;}
-$('cdirrow').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b||!DIRQ.bib)return;const bib=DIRQ.bib,out=DIRQ.out;dirHide();await recPass(bib,out,b.dataset.d);if(typeof qkRender==='function')qkRender();});
+function dirAsk(rn,at,out,t0){const r=$('cdirrow');at.after(r);r.hidden=false;DIRQ.bib=rn.bib;DIRQ.out=out;DIRQ.st={...ST};DIRQ.t=t0;r.querySelector('[data-d="out"]').textContent=`${rn.bib} ذاهب`;r.querySelector('[data-d="back"]').textContent=`${rn.bib} عائد`;}
+$('cdirrow').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b||!DIRQ.bib)return;const bib=DIRQ.bib,out=DIRQ.out,st=DIRQ.st,t0=DIRQ.t;dirHide();
+ if(!st||st.id!==ST.id||st.d0!==ST.d0)return out('غيّرت نقطتك قبل الإجابة، فلم أسجّل رقم '+bib+'. سجّله من جديد.');
+ const r=await recPass(bib,out,b.dataset.d,t0);if(out===cmsg&&(r==='ok'||r==='slow'||r==='dup')&&AD0($('cbib').value)===bib){$('cbib').value='';bibInfo('cbib');}if(typeof qkRender==='function')qkRender();});
 const logRow=t=>{const li=document.createElement('li');li.textContent=t;const L=$('clog');L.prepend(li);while(L.children.length>8){const o=[...L.children].reverse().find(x=>!x.classList.contains('pend'));if(!o)break;o.remove();}return li;};
 const REC={seq:0,pend:new Map()};
 const pendAdd=(b,d)=>{const v=(REC.pend.get(b)||0)+d;if(v>0)REC.pend.set(b,v);else REC.pend.delete(b);};
 /* save one passage: shows "saving", then "saved", or "kept on this phone" when the network is slow or gone */
 async function saveRec(bib,patch,extra,u,line,out,tail){backHide();
- const seq=++REC.seq,li=logRow('⏳ '+line+' · ينتظر الإرسال');li.classList.add('pend');pendAdd(bib,1);
+ const seq=++REC.seq,li=logRow('⏳ '+line+' · ينتظر الإرسال');li.classList.add('pend');pendAdd(bib,1);u.li=li;u.line=line;
  const p=upRunner(bib,patch,extra);S.last.push(u);if(S.mode==='sample')afterData();else qkRender();out('جارٍ الحفظ: '+line);
- p.then(()=>{li.textContent=line;li.classList.remove('pend');pendAdd(bib,-1);if(seq===REC.seq)out('تم الحفظ. '+line+(tail||''));logAct('تم الحفظ. '+line);afterData();},
-  async e=>{li.classList.remove('pend');pendAdd(bib,-1);S.last=S.last.filter(x=>x!==u);let rn2=findRunner(bib);const k=u.key;
-  if(e&&/permission|denied|invalid_argument/i.test(String(e.code||e.message))&&S.db){try{const sn=await S.db.doc('runners/'+bib).get(),dd=sn&&sn.data&&sn.data();if(dd)rn2={...dd};}catch(x){}}
+ p.then(()=>{li.classList.remove('pend');pendAdd(bib,-1);if(u.undone){li.textContent='↩ أُلغي: '+line;li.classList.add('undone');afterData();return;}li.textContent=line;if(seq===REC.seq)out('تم الحفظ. '+line+(tail||''));logAct('تم الحفظ. '+line);afterData();},
+  async e=>{li.classList.remove('pend');pendAdd(bib,-1);S.last=S.last.filter(x=>x!==u);if(u.undone){li.textContent='↩ أُلغي: '+line;li.classList.add('undone');afterData();return;}let rn2=findRunner(bib);const k=u.key;
+  if(e&&/permission|denied|invalid_argument/i.test(String(e.code||e.message))&&S.db){let sn=null;for(let i=0;i<3&&!sn;i++){try{sn=await S.db.doc('runners/'+bib).get({source:'server'});}catch(x){await new Promise(r=>setTimeout(r,1500));}}const dd=sn&&sn.data&&sn.data();if(dd)rn2={...dd};}
   const ot=rn2&&(rn2.splits?.[k]??rn2.seen?.[k]?.t??null),ob=rn2&&rn2.by?.[k];
   if(ot!=null&&ob&&ob!==meUid()){li.textContent='• '+line+' · أدخلته الإدارة مسبقاً';out(`لم يُرسل تسجيلك لرقم ${bib}، لأنه مسجّل مسبقاً عند ${tm(ot)}${rn2.rad?.[k]?' (من اللاسلكي)':''}. يبقى المسجّل، ولا تحتاج أن تفعل شيئاً.`);}
   else{li.textContent='✗ لم يُحفظ: '+line;li.classList.add('bad');out(errText(e)+' رقم '+bib+'.');}afterData();});
  const res=await Promise.race([p.then(()=>'ok',()=>'err'),new Promise(r=>setTimeout(()=>r('slow'),2500))]);
- if(res==='slow'&&seq===REC.seq)out('حُفظ في جوالك وينتظر الشبكة: '+line+'. سجّل التالي، ويُرسل وحده حين تعود الشبكة. لا تغلق الصفحة.');
+ if(res==='slow'&&seq===REC.seq&&!u.undone)out('حُفظ في جوالك وينتظر الشبكة: '+line+'. سجّل التالي، ويُرسل وحده حين تعود الشبكة. لا تغلق الصفحة.');
  return res;}
-async function recPass(bib,out,force){dirHide();if(!need('partial',out))return;bib=AD0(bib);if(!bib)return out('اكتب رقم الصدر أولاً.');
+async function recPass(bib,out,force,t0){dirHide();if(!need('partial',out))return;bib=AD0(bib);if(!bib)return out('اكتب رقم الصدر أولاً.');
  if(!ST.id)return out('اختر نقطتك أولاً من خانة «نقطتي على المسار» في الأعلى، ثم سجّل.');
  const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين. تأكد من الرقم.`);
  if(view(rn,now()).status){backOffer(rn,out,`رقم ${bib} ${rn.name} مسجّل منسحباً.`,out===cmsg?$('cmsg'):$('qkmsg'));return;}
  if(REC.pend.has(rn.bib))return out(`رقم ${bib} سُجّل قبل لحظات وينتظر الإرسال. لا تسجّله مرة ثانية.`);
- const w=whereFor(rn,null,null,force);if(w.ask){out(w.err);dirAsk(rn,out===cmsg?$('cmsg'):$('qkmsg'),out);return;}if(w.err){out(w.err);return w.dup?'dup':undefined;}const t=now(),r=RB[rn.race],x=view(rn,t);
+ const tP=t0??now();const w=whereFor(rn,null,tP,force);if(w.ask){out(w.err);dirAsk(rn,out===cmsg?$('cmsg'):$('qkmsg'),out,tP);return;}if(w.err){out(w.err);return w.dup?'dup':undefined;}const t=tP,r=RB[rn.race],x=view(rn,t);
  if(w.cp==='fin'&&ST.id==='fin'&&x.sp.turn==null&&!((x.d??0)>r.turn)&&!arm('finq'+rn.bib))return out(`انتبه: رقم ${rn.bib} لم يُسجَّل عند نقطة الالتفاف، وهذه النقطة خط النهاية. إن كان يعبر خط النهاية الآن، فاضغط مرة ثانية خلال 5 ثوانٍ. وإن كان في بداية سباقه، فلا تسجّله.`);
  const key=w.cp||w.key||('s'+Math.round(t).toString(36)),patch=w.cp?{splits:{[w.cp]:t}}:{seen:{[key]:{t,d:w.d}}};
  const line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${w.cp?CPAR[w.cp]:kmAr(w.d,r)}${w.help?' (مرور يساعد في تحديد موقعه)':''} عند ${tm(t)}`;
@@ -1049,20 +1086,24 @@ async function recFinish(bib,out){if(!need('partial',out))return;const rn=findRu
  const t=now();return saveRec(rn.bib,{splits:{fin:t}},{by:{fin:meUid()||null},k:'fin'},{bib:rn.bib,cp:'fin',key:'fin'},`${rn.bib} ${rn.name}: خط النهاية عند ${tm(t)}`,out);}
 /* undo one passage. A partial account may undo only what its own account recorded */
 function mineKey(rn,key){return!!key&&(can('full')||(rn.by&&rn.by[key]&&rn.by[key]===meUid()));}
-async function undoKey(bib,key,out){const rn=findRunner(bib);if(!rn)return;const isCp=rn.splits&&rn.splits[key]!=null||RB[rn.race]?.cps.some(c=>c.id===key);
+async function undoKey(bib,key,out,l1){const rn=findRunner(bib);if(!rn)return;const isCp=rn.splits&&rn.splits[key]!=null||RB[rn.race]?.cps.some(c=>c.id===key);
  if(!mineKey(rn,key))return out(`تسجيل رقم ${bib} هذا من حساب آخر، فلا يُلغى من هنا. أبلغ إدارة السباق إن كان خطأ.`);
- const p=upRunner(bib,isCp?{splits:{[key]:null}}:{seen:{[key]:null}},{by:{[key]:null},k:key});S.last=S.last.filter(l=>!(l.bib===bib&&l.key===key));
-  for(const li of $('clog').children)if(li.textContent.startsWith(bib+' ')&&!li.classList.contains('undone')){li.classList.add('undone');li.textContent='↩ أُلغي: '+li.textContent;break;}
-  const msg='تم التراجع عن تسجيل رقم '+bib+' '+rn.name+'. سجّل الرقم الصحيح إن كان هناك خطأ.';out(msg);logAct(msg);if(S.mode==='sample')afterData();
+ const L0=S.last.filter(l=>l.bib===bib&&l.key===key);if(l1&&!L0.includes(l1))L0.push(l1);const p=upRunner(bib,isCp?{splits:{[key]:null}}:{seen:{[key]:null}},{by:{[key]:null},k:key});S.last=S.last.filter(l=>!(l.bib===bib&&l.key===key));
+  let li0=null;for(const l of L0){l.undone=true;if(l.li)li0=l.li;}
+  if(!li0)for(const li of $('clog').children)if(li.textContent.startsWith(bib+' ')&&!li.classList.contains('undone')){li0=li;break;}
+  if(li0&&!li0.classList.contains('pend')){li0.classList.add('undone');li0.textContent='↩ أُلغي: '+li0.textContent;}
+  const el=out===cmsg?$('cmsg'):$('qkmsg');const msg='تم التراجع عن تسجيل رقم '+bib+' '+rn.name+'. سجّل الرقم الصحيح إن كان هناك خطأ.';out(msg);logAct(msg);if(S.mode==='sample')afterData();
+  const W=' التراجع محفوظ في جوالك وينتظر الشبكة. لا تضغط «تراجع» مرة ثانية إلا لتسجيل آخر خاطئ.',mine=()=>!el||el.textContent.startsWith(msg);
   const res=await Promise.race([p.then(()=>'ok',e=>({e})),new Promise(r=>setTimeout(()=>r('slow'),2500))]);
-  if(res&&res.e){out(errText(res.e)+' رقم '+bib+'.');afterData();return;}
-  if(res==='slow'){out(msg+' التراجع محفوظ في جوالك وينتظر الشبكة. لا تضغط «تراجع» مرة ثانية إلا لتسجيل آخر خاطئ.');p.catch(e=>out(errText(e)+' رقم '+bib+'.'));}}
-async function undo(out){if(!need('partial',out))return;const l=S.last[S.last.length-1];if(!l)return out('لا يوجد ما يُتراجع عنه. «تراجع» يلغي فقط ما سجّلته أنت من هذا الجوال منذ فتحت الصفحة.');
- S.last.pop();if(l.key)return undoKey(l.bib,l.key,out);
+  if(res&&res.e){if(mine())out(errText(res.e)+' رقم '+bib+'.');afterData();return;}
+  if(res==='slow'){if(mine())out(msg+W);p.then(()=>{if(mine())out(msg+' أُرسل التراجع.');},e=>out(errText(e)+' رقم '+bib+'.'));}}
+let UNDOT=0;async function undo(out){if(!need('partial',out))return;if(Date.now()-UNDOT<600)return;UNDOT=Date.now();const l=S.last[S.last.length-1];if(!l)return out('لا يوجد ما يُتراجع عنه. «تراجع» يلغي فقط ما سجّلته أنت من هذا الجوال منذ فتحت الصفحة.');
+ S.last.pop();if(l.key)return undoKey(l.bib,l.key,out,l);
  await guard(async()=>{await upRunner(l.bib,l.cp?{splits:{[l.cp]:null}}:{seen:{[l.key]:null}});out('تم التراجع عن آخر تسجيل لرقم '+l.bib+'.');},out);}
 async function flag(bib,kind,src,note,out){if(!need('partial',out))return;bib=AD0(bib);const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين.`);
  const t=now(),x=view(rn,t),r=RB[rn.race];
  if(kind==='DNF'&&x.status){backOffer(rn,out,`رقم ${bib} مسجّل منسحباً مسبقاً.`);return;}
+ if(kind==='DNF'&&x.fin)return out(`رقم ${bib} ${rn.name} أنهى السباق مسبقاً عند ${tm(x.sp.fin)}، فلا يُسجَّل منسحباً. تأكد من الرقم.`);
  if(kind==='MED'&&alertList().some(a=>a.open&&a.kind==='MED'&&a.bib===bib))return out(`لرقم ${bib} حالة طارئة مفتوحة مسبقاً.`);
  backHide();const wh=src==='station'?stLabel():(x.last?'آخر تسجيل: '+ptAr(x.last,r)+' عند '+tm(x.last.t):'لم يُسجَّل في أي نقطة بعد');
  const msg=kind==='MED'?`سُجّلت حالة طارئة لرقم ${bib} ${rn.name}. تظهر الآن في قائمة التنبيهات.`:`سُجّل انسحاب رقم ${bib} ${rn.name}.`;
@@ -1148,9 +1189,9 @@ let ADQ=0;const afterDataSoon=()=>{if(ADQ)return;ADQ=setTimeout(()=>{ADQ=0;after
 function afterData(){renderGate();renderAll();renderCtrl(true);renderNames();if(typeof qkRender==='function'&&S.view==='ctrl')qkRender();$('ctllink').hidden=S.view!=='ctrl'&&!(S.db&&(S.me.owner||S.me.edit===true));}
 
 /* map: staff markers */
-function drawStaff(){const g=svg.querySelector('#staffg');if(!g)return;if(S.view!=='ctrl'){g.innerHTML='';return;}let h='';const seen={};const meId=myStaff()?.id;
+function drawStaff(){const g=svg.querySelector('#staffg');HIT.s=[];if(!g)return;if(S.view!=='ctrl'){g.innerHTML='';return;}let h='';const seen={};const meId=myStaff()?.id;
  for(const p of staffList()){if(!p.pos)continue;const c=COMM[p.committee];let[X,Y]=px(p.pos);const k=Math.round(X/20)+','+Math.round(Y/20);const n=seen[k]=(seen[k]||0)+1;X+=(n-1)*24;if(X<-30||X>W+30||Y<-30||Y>H+30)continue;
-  const me=p.id===meId,old=S.db&&p.pos.t&&Date.now()-p.pos.t>45*60000;
+     const me=p.id===meId,old=S.db&&p.pos.t&&Date.now()-p.pos.t>45*60000;HIT.s.push({x:X,y:Y,id:p.id});
   h+=`<g opacity="${old?.5:1}" data-sid="${esc(p.id)}" style="cursor:pointer"><rect x="${X-11}" y="${Y-11}" width="22" height="22" rx="5" fill="${c.c}" stroke="${me?'var(--ink)':'#fff'}" stroke-width="${me?3:2}"/><text x="${X}" y="${Y+5}" font-size="13" font-weight="800" text-anchor="middle" fill="#fff" font-family="Tajawal,sans-serif">${c.l}</text>${n===1?`<text x="${X}" y="${Y+28}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)" paint-order="stroke" stroke="var(--sand)" stroke-width="4" font-family="Tajawal,sans-serif">${esc(p.name.split(' ')[0])}</text>`:''}<title>${esc(p.name)} · ${c.one}</title></g>`;}
  g.innerHTML=h;}
 function pickOnMap(text,fn){const back=window.ODM_SEC&&window.ODM_SEC!=='map'?window.ODM_SEC:'';if(back){const nb=document.querySelector('[data-sec="map"]');if(nb)nb.click();}const f0=fn;fn=p=>{f0(p);if(back){const bb=document.querySelector(`[data-sec="${back}"]`);if(bb)bb.click();}};S.pick=fn;svg.classList.add('picking');$('pickmsg').hidden=false;$('picktxt').textContent=text;$('map').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});}
@@ -1175,10 +1216,13 @@ addEventListener('hashchange',route);
 /* control page events */
 $('cst').innerHTML=`<option value="" disabled>اختر نقطتك ▾</option>`+STN.map(x=>`<option value="${x.id}">${x.ar}</option>`).join('');$('cst').value=ST.id;
 const showPt=()=>{$('cptrow').hidden=ST.id!=='pt';if(ST.id==='pt'&&ST.d0!=null)$('ckm').value=(ST.d0/1000).toFixed(2);};showPt();
-$('cst').addEventListener('change',()=>{ST={id:$('cst').value,d0:ST.d0??null};saveST();showPt();renderMe();qkRender(true);cmsg('نقطتك الآن: '+stLabel()+'.');});
-$('ckm').addEventListener('change',()=>{const v=parseFloat(String($('ckm').value).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)));if(!(v>=0&&v<=LEN/1000)){cmsg(`اكتب مسافة بين 0 و ${(LEN/1000).toFixed(1)} كم.`);return;}ST={id:'pt',d0:Math.round(v*1000)};saveST();renderMe();cmsg('نقطتك الآن: '+stLabel()+'.');});
-$('cpick').addEventListener('click',()=>pickOnMap('المس مكانك على المسار في الخريطة.',p=>{endPick();const n=nearest(p.x,p.y);ST={id:'pt',d0:Math.round(n.d)};saveST();showPt();renderMe();cmsg('نقطتك الآن: '+stLabel()+(n.off>150?`. لمست مكاناً يبعد ${Math.round(n.off/10)*10} م عن المسار، فاعتمدت أقرب نقطة عليه.`:'.'));$('cbib').focus();}));
-$('crec').addEventListener('click',()=>{recPass($('cbib').value,cmsg).then(r=>{if(r==='ok'||r==='slow'||r==='dup'){$('cbib').value='';}$('cbib').focus();});});
+$('cst').addEventListener('change',()=>{dirHide();ST={id:$('cst').value,d0:ST.d0??null};saveST();showPt();renderMe();qkRender(true);cmsg('نقطتك الآن: '+stLabel()+'.');});
+$('ckm').addEventListener('change',()=>{const v=KM($('ckm').value);if(!(v>=0&&v<=LEN/1000)){cmsg(`اكتب مسافة بين 0 و ${(LEN/1000).toFixed(1)} كم.`);return;}dirHide();ST={id:'pt',d0:Math.round(v*1000)};saveST();showPt();renderMe();qkRender(true);cmsg('نقطتك الآن: '+stLabel()+'.');});
+$('cpick').addEventListener('click',()=>pickOnMap('المس مكانك على المسار في الخريطة.',p=>{endPick();const n=nearest(p.x,p.y);dirHide();ST={id:'pt',d0:Math.round(n.d)};saveST();showPt();renderMe();qkRender(true);cmsg('نقطتك الآن: '+stLabel()+(n.off>150?`. لمست مكاناً يبعد ${Math.round(n.off/10)*10} م عن المسار، فاعتمدت أقرب نقطة عليه.`:'.'));$('cbib').focus();}));
+function bibInfo(id){const i=$(id),o=$(id+'info');if(!i||!o)return;const b=AD0(i.value);if(!b){o.textContent='';o.className='bibinfo';return;}const rn=findRunner(b);
+ if(!rn){o.className='bibinfo no';o.textContent=`الرقم ${b} غير موجود في قائمة المتسابقين.`;return;}const r=RB[rn.race];o.className='bibinfo';o.innerHTML=`${esc(rn.bib)} ${esc(rn.name)}<em class="qkd" style="--rc:${r.c}">${kmA(r)}</em>${view(rn,now())?.status?' · منسحب':''}`;}
+for(const id of['cbib','crbib','plbib'])$(id)&&$(id).addEventListener('input',()=>bibInfo(id));
+$('crec').addEventListener('click',()=>{recPass($('cbib').value,cmsg).then(r=>{if(r==='ok'||r==='slow'||r==='dup'){$('cbib').value='';}bibInfo('cbib');$('cbib').focus();});});
 $('cbib').addEventListener('keydown',e=>{if(e.key==='Enter')$('crec').click();});
 $('cundo').addEventListener('click',()=>undo(cmsg));
 $('cdnf').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)return cmsg('اكتب رقم الصدر أولاً.');if(!arm('pdnf'+b)){$('cdnf').textContent='تأكيد الانسحاب؟';setTimeout(()=>$('cdnf').textContent='انسحاب',5000);return;}$('cdnf').textContent='انسحاب';flag(b,'DNF','station',$('cnote').value,cmsg).then(()=>{$('cnote').value='';});});
@@ -1187,11 +1231,11 @@ $('cmed').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)retur
 /* full access: passage read over the radio, with the time the judge read out */
 (function(){const sel=$('crst'),km=$('crkm');sel.innerHTML=`<option value="" disabled selected>اختر نقطة الحكم ▾</option>`+STN.map(x=>`<option value="${x.id}">${x.ar}</option>`).join('');
  sel.addEventListener('change',()=>{km.hidden=sel.value!=='pt';});
- const out=t=>{$('crmsg').textContent=t;};
+ const out=t=>{$('crrmsg').textContent=t;};
  let RDIR='';const dayStart=t=>{const H=4*3600e3,D=86400e3;return Math.floor((t+H)/D)*D-H;};
  $('crgo').addEventListener('click',async()=>{if(!need('full',out))return;
   const sid=sel.value;if(!sid)return out('اختر نقطة الحكم أولاً.');
-  let P={id:sid,d0:null};if(sid==='pt'){const v=parseFloat(AD0(km.value));if(!(v>=0&&v<=LEN/1000))return out('اكتب مسافة نقطة الحكم بالكيلومتر.');P.d0=Math.round(v*1000);}
+  let P={id:sid,d0:null};if(sid==='pt'){const v=KM(km.value);if(!(v>=0&&v<=LEN/1000))return out('اكتب مسافة نقطة الحكم بالكيلومتر.');P.d0=Math.round(v*1000);}
   const bib=AD0($('crbib').value);if(!bib)return out('اكتب رقم الصدر.');const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين.`);
   const tv=AD0($('crtime').value);const m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(tv);if(!m)return out('اكتب وقت المرور كما قرأه الحكم: الساعة والدقيقة والثانية.');
   const T=now(),t=dayStart(T)+(+m[1])*3600e3+(+m[2])*60e3+(+(m[3]||0))*1e3,r=RB[rn.race],g=gun(r);
@@ -1233,7 +1277,7 @@ $('cmed').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)retur
   if(res==='ok'||res==='slow'){$('plbib').value='';SPOT=null;if(v==='map')sel.value='';DIR='';for(const x of $('pldir').children)x.setAttribute('aria-pressed','false');}});
 })();
 /* colour the result: green saved, yellow waiting or warning, red not saved or refused */
-function msgKind(t){t=String(t||'');return /^(تم |تم\.|سُجّل|أُعيد|تم الحفظ)/.test(t)?'m-ok':/^(جارٍ|حُفظ في جوالك|انتبه|لا يوجد ما|نقطتك الآن|اخترت مكاناً|هل رقم|لم يُرسل تسجيلك|أُرسل )/.test(t)||/مرة ثانية خلال 5 ثوانٍ|فلم أسجّله مرة ثانية|ينتظر الشبكة|مسجّل هنا مسبقاً|لا تحتاج أن تفعل شيئاً/.test(t)?'m-wait':t?'m-bad':'';}
+function msgKind(t){t=String(t||'');return /^(تم |تم\.|سُجّل|أُعيد|تم الحفظ)/.test(t)?'m-ok':/^(جارٍ|حُفظ في جوالك|انتبه|لا يوجد ما|نقطتك الآن|Your point is now|اخترت مكاناً|هل رقم|لم يُرسل تسجيلك|أُرسل )/.test(t)||/مرة ثانية خلال 5 ثوانٍ|فلم أسجّله مرة ثانية|ينتظر الشبكة|مسجّل هنا مسبقاً|لا تحتاج أن تفعل شيئاً/.test(t)?'m-wait':t?'m-bad':'';}
 for(const id of['cmsg','qkmsg','plmsg']){const el=$(id);if(!el)continue;new MutationObserver(()=>{const k=msgKind(el.textContent);if(!el.classList.contains(k||'_')||!k){el.classList.remove('m-ok','m-wait','m-bad');if(k)el.classList.add(k);}}).observe(el,{childList:true,characterData:true,subtree:true});}
 /* a judge lands on the recording card, not on the page header */
 let LANDED=false;function landRec(){if(LANDED||!can('partial')||window.ODM_SEC!=='rec'||$('ctrl').classList.contains('locked'))return;LANDED=true;setTimeout(()=>{const c=$('crecbox');if(c&&c.getBoundingClientRect().top>window.innerHeight*0.5)c.scrollIntoView({block:'start'});},300);}
@@ -1267,7 +1311,7 @@ function qkState(rn){const t=now(),x=view(rn,t),ks=qkKeys(rn),need=qkNeed(rn),la
  return{x,ks,need,last,mine,pend:REC.pend.has(rn.bib),dnf:!!x.status,ns:t<x.g,done:ks.length>=need||(ST.id==='fin'&&x.fin),part:ks.length>0&&ks.length<need};}
 function qkLabel(rn,q){if(q.pend)return['pend','ينتظر الشبكة'];if(q.dnf)return['dnf','منسحب'];
  if(QK.arm.b===rn.bib&&Date.now()-QK.arm.t<5000)return['arm','إلغاء؟'];
- if(q.done)return['done','✓ '+tm(qkT(rn,q.last)).slice(0,5)];if(q.part)return['part','ذهاب ✓ '+tm(qkT(rn,q.last)).slice(0,5)];if(q.ns)return['ns','لم يبدأ'];return['',''];}
+ if(q.done)return['done','✓ '+tm(qkT(rn,q.last)).slice(0,5)];if(q.part){const r=RB[rn.race],v=rn.seen?.[q.last],d=v?v.d:r.cps.find(c=>c.id===q.last)?.d;return['part',(d!=null&&d>r.turn+40?'عودة ✓ ':'ذهاب ✓ ')+tm(qkT(rn,q.last)).slice(0,5)];}if(q.ns)return['ns','لم يبدأ'];return['',''];}
 function qkList(){const ids=qkRaces();if(!ids.length)return[];const race=ids.includes(QK.race)?QK.race:'';
  return S.runners.filter(rn=>ids.includes(rn.race)&&(!race||rn.race===race)&&(!QK.q||rn.bib.startsWith(QK.q))).sort((a,b)=>(ids.indexOf(a.race)>=ids.length-passRaces(ST.id).length)-(ids.indexOf(b.race)>=ids.length-passRaces(ST.id).length)||(+a.bib)-(+b.bib)||a.bib.localeCompare(b.bib));}
 function qkStat(){const st=$('qkst');if(!st||REC.mode!=='list')return;const L=qkList();let done=0;for(const rn of L)if(qkState(rn).done)done++;
@@ -1279,7 +1323,7 @@ function qkRender(force){const box=$('cqk');if(typeof applyMode==='function')app
  const rr=$('qkr');const chips=ids.length>1?[['','الكل'],...ids.map(id=>[id,kmA(RB[id])])]:ids.map(id=>[id,kmA(RB[id])]);
  const csig=ids.join(',')+'|'+QK.race;if(rr.dataset.sig!==csig){rr.dataset.sig=csig;rr.innerHTML=chips.map(([id,l])=>`<button type="button" data-qr="${id}" aria-pressed="${(ids.includes(QK.race)?QK.race:'')===id||ids.length===1}">${esc(l)}</button>`).join('');}
  const L=qkList(),g=$('qkg'),sig=ST.id+'|'+ST.d0+'|'+L.map(r=>r.bib).join(',');
- if(force||sig!==QK.sig){QK.sig=sig;QK.btn.clear();const PR=passRaces(ST.id);let sep=false;g.innerHTML=L.length?L.map(rn=>{const h=PR.includes(rn.race);const pre=h&&!sep&&L.some(x=>!PR.includes(x.race))?(sep=true,'<p class="small qksep">يمرّون من هنا ذهاباً وعودة (يساعد في تحديد مواقعهم):</p>'):'';return pre+`<button class="qkb${h?' hp':''}" type="button" data-qb="${esc(rn.bib)}"><span>${esc(rn.bib)}</span><small></small></button>`;}).join(''):(ids.length?'<p class="small">لا يوجد رقم بهذه البداية.</p>':'');
+ if(force||sig!==QK.sig){QK.sig=sig;QK.btn.clear();const PR=passRaces(ST.id);let sep=false;g.innerHTML=L.length?L.map(rn=>{const h=PR.includes(rn.race);const pre=h&&!sep&&L.some(x=>!PR.includes(x.race))?(sep=true,'<p class="small qksep">يمرّون من هنا ذهاباً وعودة (يساعد في تحديد مواقعهم):</p>'):'';const rr=RB[rn.race];return pre+`<button class="qkb${h?' hp':''}" type="button" data-qb="${esc(rn.bib)}"><span>${esc(rn.bib)}</span><em class="qkd" style="--rc:${rr.c}">${kmA(rr)}</em><small></small></button>`;}).join(''):(ids.length?'<p class="small">لا يوجد رقم بهذه البداية.</p>':'');
   for(const b of g.querySelectorAll('[data-qb]'))QK.btn.set(b.dataset.qb,b);}
  for(const rn of L){const b=QK.btn.get(rn.bib);if(!b)continue;const[c,l]=qkLabel(rn,qkState(rn));const cls='qkb'+(passRaces(ST.id).includes(rn.race)?' hp':'')+(c?' '+c:'');if(b.className.replace(' hit','')!==cls)b.className=cls+(b.classList.contains('hit')?' hit':'');const sm=b.lastElementChild;if(sm.textContent!==l)sm.textContent=l;b.title=rn.name;}
  qkStat();}
@@ -1312,7 +1356,9 @@ $('cwatch').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(b.dataset.r&&b.classList.contains('wsel')){S.race=b.dataset.r;S.whole=false;try{localStorage.setItem('odm-race',S.race)}catch(e){}renderAll();renderWatch(false);zoomTo();return;}
  const id=b.dataset.gun||b.dataset.ungun;if(!id||!need('full',cmsg))return;
  if(!S.db){cmsg('في النسخة التجريبية تنطلق السباقات في مواعيدها المخططة.');return;}
- const k=(b.dataset.gun?'gun':'ungun')+id;if(!arm(k)){renderWatch(true);return;}
+ if(b.dataset.gun&&S.guns[id]){cmsg(`سباق ${kmA(RB[id])} انطلق مسبقاً عند ${tm(gun(RB[id]))}. لتغيير وقت الانطلاق، اضغط «إلغاء الإطلاق» أولاً.`);return;}
+  if(b.dataset.ungun&&!S.guns[id]){cmsg(`لم تُسجَّل إشارة انطلاق لسباق ${kmA(RB[id])}، فلا يوجد ما يُلغى.`);return;}
+  const k=(b.dataset.gun?'gun':'ungun')+id;if(!arm(k)){renderWatch(true);return;}
  guard(async()=>{if(b.dataset.gun){await S.db.doc('races/'+id).set({gun:Date.now()});if(window.ODM_sumGun)ODM_sumGun(id);cmsg(`سُجّلت إشارة انطلاق سباق ${kmA(RB[id])} عند ${tm(Date.now())}.`);}else{await S.db.doc('races/'+id).delete();if(window.ODM_sumGun)ODM_sumGun(id);cmsg(`أُلغيت إشارة انطلاق سباق ${kmA(RB[id])}، ويعود الوقت إلى الموعد المخطط.`);}},cmsg);});
 $('calist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.show){const rn=findRunner(b.dataset.show);if(rn){S.sel=rn.bib;S.race=rn.race;S.whole=false;renderAll();zoomTo();$('map').scrollIntoView({behavior:'smooth',block:'center'});}return;}
@@ -1320,14 +1366,15 @@ $('calist').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  const a=alertList().find(x=>x.id===id);if(!a)return;const rn=findRunner(a.bib);
  if(o==='back'&&a.kind==='DNF'&&!can('full')&&a.by!==meUid())return amsg2('أبلغ عن هذا الانسحاب حساب آخر، فلا يعيده إلى السباق إلا هو أو صاحب صلاحية كاملة.');
  if(!arm(o+id)){renderAlerts();return;}
- guard(async()=>{if(o==='DNF'&&rn&&!rn.status)await upRunner(a.bib,{status:'DNF'},{dnfBy:meUid()});if(o==='back'&&rn){if(rn.status)await upRunner(a.bib,{status:''},{dnfBy:null});if(S.mode==='sample')rn._back=true;}await upAlert(id,{open:false,outcome:o});amsg2(o==='back'?`أُعيد رقم ${a.bib} إلى السباق.`:o==='DNF'?`سُجّل انسحاب رقم ${a.bib}.`:'أُغلقت الحالة.');},amsg2);});
+ if(o==='DNF'&&rn&&typeof rn.splits?.fin==='number')return amsg2(`رقم ${a.bib} أنهى السباق مسبقاً، فلا يُسجَّل منسحباً. اضغط «عاد إلى السباق» لإغلاق الحالة.`);
+  guard(async()=>{if(o==='DNF'&&rn&&!rn.status)await upRunner(a.bib,{status:'DNF'},{dnfBy:meUid()});if(o==='back'&&rn){if(rn.status)await upRunner(a.bib,{status:''},{dnfBy:null});if(S.mode==='sample')rn._back=true;}await upAlert(id,{open:false,outcome:o});amsg2(o==='back'?`أُعيد رقم ${a.bib} إلى السباق.`:o==='DNF'?`سُجّل انسحاب رقم ${a.bib}.`:'أُغلقت الحالة.');},amsg2);});
 const amsg2=t=>{$('camsg').textContent=t;};
 $('ctbl').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b){const tr=e.target.closest('tr[data-bib]');if(tr){const rn=findRunner(tr.dataset.bib);if(rn){S.sel=rn.bib;S.race=rn.race;S.whole=false;renderAll();zoomTo();}}return;}
  const bib=b.dataset.b,a=b.dataset.a,out=t=>{$('ctmsg').textContent=t;};
  if(a==='pass')return recPass(bib,out);
  if(!arm(a+bib)){renderCtrl(true);return;}
  if(a==='fin')return recFinish(bib,out);if(a==='dnf')return flag(bib,'DNF','table','',out);if(a==='med')return flag(bib,'MED','table','',out);});
-$('cq').addEventListener('input',()=>{CF.q=AD0($('cq').value);CF.more=false;renderCtrl(true);});
+$('cq').addEventListener('input',()=>{CF.q=AD($('cq').value).replace(/\s+/g,' ');CF.more=false;renderCtrl(true);});
 $('crf').innerHTML='<option value="">كل السباقات</option>'+RACES.map(r=>`<option value="${r.id}">${kmA(r)} · ${r.ar}</option>`).join('');
 $('crf').addEventListener('change',()=>{CF.race=$('crf').value;renderCtrl(true);});
 $('cgf').addEventListener('change',()=>{CF.g=$('cgf').value;renderCtrl(true);});
@@ -1381,22 +1428,21 @@ $('csave').addEventListener('click',()=>{if(!need('full',rmsg)||!needDb(rmsg))re
  guard(async()=>{const ex=S.mode==='live'&&findRunner(bib);await S.db.doc('runners/'+bib).set({...o,status:ex?ex.status:'',splits:ex?ex.splits:{},seen:ex?ex.seen:{},...(ex&&ex.by&&Object.keys(ex.by).length?{by:ex.by}:{}),...(ex&&ex.rad&&Object.keys(ex.rad).length?{rad:ex.rad}:{}),...(ex&&ex.dnfBy?{dnfBy:ex.dnfBy}:{})});if(window.ODM_sumRun)ODM_sumRun(bib);rmsg(`${ex?'عُدّل':'أُضيف'} رقم ${bib} ${name}، سباق ${kmA(RB[o.race])}.`);for(const i of['cbibr','cname','ccty'])$(i).value='';$('cbibr').focus();},rmsg);});
 /* rehearsal clear-up: full access, before race day, typed word, then a second press */
 {const out=t=>{$('cwipemsg').textContent=t;};
- $('cwipego').addEventListener('click',()=>{if(!need('full',out))return;if(!S.db)return out('النسخة التجريبية لا تحفظ شيئاً، فلا يوجد ما يُمسح.');
+ let WIPING=false;$('cwipego').addEventListener('click',()=>{if(!need('full',out))return;if(!S.db)return out('النسخة التجريبية لا تحفظ شيئاً، فلا يوجد ما يُمسح.');
   if(Date.now()>=DAY(0,0))return out('لا يعمل المسح يوم السباق ولا بعده، حتى لا تضيع نتائج حقيقية. لحذف متسابق واحد استخدم «حذف المتسابق».');
   if(AD($('cwipein').value).replace(/\s+/g,'')!=='مسح')return out('اكتب كلمة «مسح» في الخانة أولاً.');
-  const R=S.mode==='live'?S.runners.length:0,G=Object.keys(S.guns||{}).length,A=alertList().length;
-  if(!arm('wipe')){$('cwipego').textContent='اضغط مرة ثانية للمسح';out(`سيُمسح ${R} متسابق مع أوقاتهم، و${G} إشارة انطلاق، و${A} تنبيه، ورسائل الطاقم والتشجيع. لا يمكن التراجع عن هذا. اضغط مرة ثانية خلال 5 ثوانٍ.`);setTimeout(()=>{$('cwipego').textContent='امسح بيانات البروفة';},5100);return;}
-  $('cwipego').textContent='امسح بيانات البروفة';$('cwipein').value='';out('جارٍ المسح…');
-  guard(async()=>{const fs=firebase.firestore();let n=0;
-   const wipeCol=async(c,keep)=>{const q=await fs.collection(c).get();for(const d of q.docs){if(keep&&keep(d.id))continue;await fs.doc(c+'/'+d.id).delete();n++;}};
+  if(WIPING)return;const R=S.mode==='live'?S.runners.length:0,G=Object.keys(S.guns||{}).length,A=alertList().length;
+  if(!arm('wipe')){$('cwipego').textContent='اضغط مرة ثانية للمسح';out(`سيُمسح: المتسابقون مع أوقاتهم (${R})، وإشارات الانطلاق (${G})، والتنبيهات (${A})، ورسائل الطاقم والتشجيع. لا يمكن التراجع عن هذا. اضغط مرة ثانية خلال 5 ثوانٍ.`);setTimeout(()=>{$('cwipego').textContent='امسح بيانات البروفة';},5100);return;}
+  $('cwipego').textContent='امسح بيانات البروفة';$('cwipein').value='';out('جارٍ المسح… انتظر حتى تظهر رسالة «تم المسح».');WIPING=true;$('cwipego').disabled=true;   guard(async()=>{try{const fs=firebase.firestore();let n=0;    const wipeCol=async(c,keep)=>{const q=await fs.collection(c).get({source:'server'});let b=fs.batch(),k=0;for(const d of q.docs){if(keep&&keep(d.id))continue;b.delete(d.ref);k++;n++;if(k===400){await b.commit();b=fs.batch();k=0;}}if(k)await b.commit();};
    await wipeCol('runners',id=>id==='_sum');await wipeCol('races');await wipeCol('alerts');await wipeCol('chat');await wipeCol('cheers');
    try{await fs.doc('runners/_sum').set({r:{},g:{},c:{},u:Date.now()});}catch(e){}
-   logAct('مسح بيانات البروفة: '+n+' سجل');out(`تم المسح: ${n} سجل. يمكنك الآن تحميل القائمة الحقيقية. سجلّ التعديلات يبقى لأصحاب الصلاحية الكاملة فقط، ولا يظهر للجمهور.`);afterData();},out);});}
+   logAct('مسح بيانات البروفة: '+n+' سجل');out(`تم المسح: ${n} سجل. يمكنك الآن تحميل القائمة الحقيقية. سجلّ التعديلات يبقى لأصحاب الصلاحية الكاملة فقط، ولا يظهر للجمهور.`);afterData();}finally{WIPING=false;$('cwipego').disabled=false;}},out);});}
 $('cdel').addEventListener('click',()=>{if(!need('full',rmsg)||!needDb(rmsg))return;const bib=AD($('cbibr').value),ex=S.mode==='live'&&findRunner(bib);if(!ex)return rmsg(`الرقم ${bib} غير موجود.`);
  if(!arm('rdel'+bib)){$('cdel').textContent='اضغط مرة ثانية للحذف';rmsg(`سيُحذف رقم ${bib} ${ex.name} مع كل أوقاته.`);setTimeout(()=>$('cdel').textContent='حذف المتسابق',5000);return;}
  $('cdel').textContent='حذف المتسابق';guard(async()=>{await S.db.doc('runners/'+bib).delete();if(window.ODM_sumRun)ODM_sumRun(bib);rmsg(`حُذف رقم ${bib}.`);for(const i of['cbibr','cname','ccty'])$(i).value='';},rmsg);});
+const KM=s=>parseFloat(AD0(s).replace(/[٫,،]/g,'.'));
 const AD=s=>String(s??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).trim();
-function raceOf(v){v=AD(v).toLowerCase().replace(/(km|k|كم|كلم)/g,'').trim();const n=parseFloat(v);if(!isFinite(n))return null;if(Math.abs(n-2.5)<.3)return'2.5';if(Math.abs(n-5)<.5)return'5';if(Math.abs(n-10)<.6)return'10';if(Math.abs(n-21.1)<1.2)return'21';if(Math.abs(n-42.2)<1.5)return'42';return null;}
+function raceOf(v){v=AD(v).toLowerCase().replace(/(km|k|كم|كلم)/g,'').replace(/[٫،]/g,'.').trim();const n=parseFloat(v);if(!isFinite(n))return null;if(Math.abs(n-2.5)<.3)return'2.5';if(Math.abs(n-5)<.5)return'5';if(Math.abs(n-10)<.6)return'10';if(Math.abs(n-21.1)<1.2)return'21';if(Math.abs(n-42.2)<1.5)return'42';return null;}
 const genderOf=v=>/^(f|w|female|woman|أ|ا?نث|سيد|امرأ)/i.test(String(v||'').trim())?'F':'M';
 function parseLines(txt){const ok=[],bad=[],seenB=new Set();for(const ln of txt.split(/\r?\n/)){if(!ln.trim())continue;const c=ln.split(/[,;\t،]/).map(AD);const bib=c[0],race=raceOf(c[2]);if(!/^\d{1,6}$/.test(bib)||!c[1]||!race||seenB.has(bib)){bad.push(ln);continue;}seenB.add(bib);ok.push({bib,name:c[1].slice(0,80),race,gender:genderOf(c[3]),country:(c[4]||'').slice(0,3).toUpperCase()});}return{ok,bad};}
 function readText(f,enc){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsText(f,enc);});}

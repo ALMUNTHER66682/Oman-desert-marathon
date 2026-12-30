@@ -1163,12 +1163,12 @@ function whereFor0(rn,st0,t0,force,early){
 const DIRQ={bib:'',out:null,st:null,t:0};const MISS=new Map();
 function dirHide(){const r=$('cdirrow');if(r&&!r.hidden&&DIRQ.bib&&!Q_QUIET)missAdd(DIRQ.bib,DIRQ.tn||now());if(r)r.hidden=true;DIRQ.bib='';qHide();}
 /* a question that closes without an answer (another number touched or typed, the point changed, list mode left, emergency or withdrawal pressed): the number is not recorded, so it keeps a mark and a line until it is recorded or answered «لا» */
-let Q_QUIET=0;function missAdd(b,t){if(!b)return;logRow(`لم يُسجَّل ${b} (لُمس ${tm(t)}): لم تُجب عن السؤال`);if(!MISS.has(b))MISS.set(b,t);setTimeout(()=>{if(typeof qkRender==='function')qkRender();},0);}
+let Q_QUIET=0;function missAdd(b,t,kind){if(!b||kind==='fix'||!missOpen(b))return;logRow(`لم يُسجَّل ${b} (لُمس ${tm(t)}): لم تُجب عن السؤال`);if(!MISS.has(b))MISS.set(b,t);setTimeout(()=>{if(typeof qkRender==='function')qkRender();},0);}
 function qMark(bib){for(const b of document.querySelectorAll('#qkg .qopen'))b.classList.remove('qopen');if(bib&&typeof QK!=='undefined'){const b=QK.btn.get(bib);if(b)b.classList.add('qopen');}}
 function dirAsk(rn,at,out,t0){const r=$('cdirrow');at.after(r);r.hidden=false;DIRQ.bib=rn.bib;DIRQ.out=out;DIRQ.st={...ST};DIRQ.t=t0;DIRQ.at=Date.now();DIRQ.tn=now();qMark(rn.bib);r.querySelector('[data-d="out"] span').textContent=`${rn.bib} ذاهب`;r.querySelector('[data-d="back"] span').textContent=`${rn.bib} عائد`;r.classList.add('qwait');setTimeout(()=>{if(DIRQ.bib===rn.bib)r.classList.remove('qwait');},700);}
 /* a yes or no question in two big buttons: no time limit, gone when another number is typed. They wait 0.7 s, so a finger still tapping does not answer */
 const QQ={bib:'',at:0};
-function qHide(){const r=$('cqrow');if(r&&!r.hidden&&QQ.bib&&!Q_QUIET)missAdd(QQ.bib,QQ.tn||now());if(r)r.hidden=true;QQ.bib='';if(typeof qMark==='function'&&!DIRQ.bib)qMark('');}
+function qHide(){const r=$('cqrow');if(r&&!r.hidden&&QQ.bib&&!Q_QUIET)missAdd(QQ.bib,QQ.tn||now(),QQ.kind);if(r)r.hidden=true;QQ.bib='';if(typeof qMark==='function'&&!DIRQ.bib)qMark('');}
 function qAsk(rn,out,t0,force,text,kind){const r=$('cqrow');out(text);elOf(out).after(r);Object.assign(QQ,{bib:rn.bib,out,st:{...ST},t:t0,force,kind,at:Date.now(),tn:now()});
  r.querySelector('[data-q="yes"]').textContent=kind==='fix'?'نعم، صحّح الوقت':'نعم، سجّله';r.querySelector('[data-q="no"]').textContent=kind==='fix'?'لا':'لا، الرقم خطأ';
  r.hidden=false;r.classList.add('qwait');qMark(rn.bib);setTimeout(()=>{if(QQ.bib===rn.bib)r.classList.remove('qwait');},700);}
@@ -1528,7 +1528,8 @@ function qkRender(force){const box=$('cqk');{const sig=ST.id+'|'+(ST.d0??'');if(
  for(const rn of L){const b=QK.btn.get(rn.bib);if(!b)continue;const[c,l]=qkLabel(rn,qkState(rn));const ms=MISS.has(rn.bib)&&(QQ.bib||DIRQ.bib)!==rn.bib;const cls='qkb'+(passRaces(ST.id).includes(rn.race)?' hp':'')+(c?' '+c:'')+((QQ.bib||DIRQ.bib)===rn.bib?' qopen':'')+(ms?' qmiss':'');if(b.className.replace(' hit','')!==cls)b.className=cls+(b.classList.contains('hit')?' hit':'');const sm=b.lastElementChild,l2=ms&&!c?(document.documentElement.lang==='en'?'not recorded':'لم يُسجَّل'):l;if(sm.textContent!==l2)sm.textContent=l2;b.title=rn.name;}
  qkStat();if(typeof missRender==='function')missRender();}
 applyMode();
-function missClean(){for(const[b,t]of MISS){const rn=findRunner(b);if(!rn){MISS.delete(b);continue;}const x=view(rn,now());if(x.status){MISS.delete(b);continue;}if(qkKeys(rn).some(k=>{const v=qkT(rn,k);return v!=null&&v>=t-1000;}))MISS.delete(b);}}
+function missOpen(b){const rn=findRunner(b);if(!rn)return false;if(REC.pend.has(rn.bib))return false;if(view(rn,now()).status)return false;return !qkKeys(rn).length;}
+function missClean(){for(const b of [...MISS.keys()])if(!missOpen(b))MISS.delete(b);}
 function missRender(){missClean();const el=$('qkmiss');if(!el)return;const bar=$('qkbar'),st=$('qkst');if(st&&bar&&st.parentNode!==bar)bar.prepend(st);if(bar&&el.parentNode===bar&&st&&el.previousSibling!==st)st.after(el);
  const L=[...MISS.keys()].filter(b=>b!==(QQ.bib||DIRQ.bib));el.hidden=!L.length;if(!L.length)return;const en=document.documentElement.lang==='en';
  const t=en?`Not recorded yet: ${L.join(', ')}. Touch ${L.length>1?'each':'it'} again.`:`لم يُسجَّل بعد: ${L.join('، ')}. المسه مرة ثانية.`;const sp=el.firstElementChild;if(sp.textContent!==t)sp.textContent=t;$('qkmissx').textContent=en?'Dismiss':'تجاهل';}
@@ -1541,7 +1542,7 @@ $('qkg').addEventListener('click',async e=>{const b=e.target.closest('[data-qb]'
  if(q.pend)return out(`رقم ${bib} سُجّل وينتظر الشبكة. لا تلمسه مرة ثانية.`);
  if(q.dnf){backOffer(rn,out,`رقم ${bib} ${rn.name} مسجّل منسحباً.`,$('qkmsg'));return;}
  const soon=q.part&&q.mine&&now()-qkT(rn,q.mine)<120000;
- if(q.done||soon||(q.part&&q.mine&&QK.arm.b===bib)){
+ if((q.done||soon||(q.part&&q.mine&&QK.arm.b===bib))&&!MISS.has(bib)){
   if(!q.mine)return out(`رقم ${bib} ${rn.name} مسجّل هنا عند ${tm(qkT(rn,q.last)).slice(0,5)} من حساب آخر. لا يُلغى من هنا.`);
   const a=QK.arm,age=Date.now()-a.t;
   if(a.b===bib&&age>600&&age<5000){QK.arm={b:'',t:0};await undoKey(bib,q.mine,out);qkRender();return;}

@@ -392,6 +392,14 @@ body.tvhc.tv #mapcard{--sand:#ffffff;--dune:#e5e7eb;background:#fff;color:#000}
 body.tvhc.tv #map text{fill:#000!important;paint-order:stroke;stroke:#fff;stroke-width:3px;font-weight:800}
 body.tvhc.tv #map circle{stroke:#000!important;stroke-width:3px!important}
 body.tvhc.tv #map path{stroke-width:6px}
+
+#ctrl.locked #cnav{display:none!important}
+
+#crecbox.ml .dnfrow{order:4}#crecbox.ml .rechelp{display:none}
+#qkbarslot{display:contents}#crecbox.ml .qkg{max-height:46vh}
+#crecbox.ml .qkbar{position:sticky;bottom:0;z-index:5;background:var(--card,#fff);border-top:2px solid var(--cline,#ccc);padding:6px 4px;max-height:45vh;overflow:auto;box-shadow:0 -6px 12px rgba(0,0,0,.08)}
+#crecbox.ml .qkbar:not(:has(.msg:not(:empty))):not(:has(.cdone:not([hidden]))):not(:has(.dirrow:not([hidden]))):not(:has(.why-box:not([hidden]))){display:none}
+#qkg .qkb.qopen{outline:3px solid #b45309;position:relative}#qkg .qkb.qopen::after{content:'؟';position:absolute;top:-8px;inset-inline-end:-6px;background:#b45309;color:#fff;border-radius:50%;width:22px;height:22px;font-weight:800;line-height:22px;text-align:center}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -463,9 +471,9 @@ body.tvhc.tv #map path{stroke-width:6px}
      <div class="chips" id="qkr" role="group" aria-label="السباق"></div>
      <div class="row"><input id="qkq" inputmode="numeric" autocomplete="off" placeholder="اكتب أول أرقام الصدر للوصول إليه" aria-label="اكتب أول أرقام الصدر" style="flex:1 1 220px"></div>
      <p class="small" id="qkst"></p>
-     <p class="cdone" id="qkdone" hidden></p><p id="qkmsg" class="msg" aria-live="polite"></p>
+     <div id="qkbar" class="qkbar"><p class="cdone" id="qkdone" hidden></p><p id="qkmsg" class="msg" aria-live="polite"></p></div>
      <p class="small qkkey"><span class="k ok">أخضر: سُجّل.</span> <span class="k wait">أصفر: ينتظر الشبكة.</span></p>
-     <div class="qkg" id="qkg"></div>
+     <div class="qkg" id="qkg"></div><div id="qkbarslot"></div>
      <p class="small">المس رقم المتسابق لحظة مروره أمامك، فيُسجَّل عند نقطتك. الأخضر سُجّل، والأصفر ينتظر الشبكة، والباهت منسحب أو لم يبدأ سباقه. لمسته بالخطأ؟ المسه مرة ثانية، ثم «إلغاء؟» خلال 5 ثوانٍ.</p>
     </details>
    </div>
@@ -609,7 +617,7 @@ body.tvhc.tv #map path{stroke-width:6px}
    <svg id="map" role="img" aria-label="Course map with runner positions"></svg>
    <div id="mpop" class="mpop" hidden aria-live="polite"></div>
    <div class="legend mleg" id="mleg"></div>
-   <div class="tvbar" id="tvbar"><button class="btn tvbtn" id="tvgo" type="button">⛶ Full screen</button><button class="btn alt tvbtn" id="tvhc" type="button" hidden>Stronger colours for a projector</button><button class="btn tvbtn" id="tvout" type="button" hidden>✕ Exit</button></div><p class="tvoff" id="tvoff" hidden></p><div class="tvleg" id="tvleg" hidden></div><div class="tvlead" id="tvlead" hidden></div>
+   <div class="tvbar" id="tvbar"><button class="btn tvbtn" id="tvgo" type="button">⛶ Full screen</button><button class="btn alt tvbtn" id="tvhc" type="button" hidden>Stronger colours for a projector</button><button class="btn alt tvbtn" id="tvsat" type="button" hidden>Satellite</button><button class="btn tvbtn" id="tvout" type="button" hidden>✕ Exit</button></div><p class="tvoff" id="tvoff" hidden></p><div class="tvleg" id="tvleg" hidden></div><div class="tvlead" id="tvlead" hidden></div>
    <div class="mapfoot"><span class="small" id="estnote">Each runner's place on the map is an estimate, worked out from their speed between the judges' points.</span><button class="btn alt" id="whole" type="button">Show whole course</button></div>
   </div>
   <div class="card">
@@ -831,7 +839,7 @@ function target(){const r=RB[S.race],dmax=S.whole||S.view==='home'?LEN:r.turn;le
 function zoomTo(){const t=target();if(!cur){cur=t;draw();return;}const from=cur.slice(),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:650;cancelAnimationFrame(anim);
  const step=n=>{const k=dur?Math.min(1,(n-t0)/dur):1,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cur=from.map((v,i)=>v+(t[i]-v)*e);draw();if(k<1)anim=requestAnimationFrame(step);};anim=requestAnimationFrame(step);}
 let W=0,H=0,sc=1,ox=0,oy=0;
-function fit(){if(document.body.classList.contains('tv')){const cw=svg.clientWidth||1280,ch=svg.clientHeight||720,k=Math.max(1,Math.min(5,Math.min(cw/640,ch/330)));W=Math.round(cw/k);H=Math.round(ch/k);svg.removeAttribute('height');}else{W=svg.clientWidth||600;H=Math.round(Math.max(300,Math.min(560,W*.58)));svg.setAttribute('height',H);}svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+function fit(){if(document.body.classList.contains('tv')){const cw=svg.clientWidth||1280,ch=svg.clientHeight||720,k=Math.max(1,Math.min(5,Math.min(cw/640,ch/330)));window.ODM_TVK=k;W=Math.round(cw/k);H=Math.round(ch/k);svg.removeAttribute('height');}else{W=svg.clientWidth||600;H=Math.round(Math.max(300,Math.min(560,W*.58)));svg.setAttribute('height',H);}svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
  const[x0,x1,y0,y1]=cur;sc=Math.min(W/(x1-x0),H/(y1-y0));ox=(W-(x1-x0)*sc)/2-x0*sc;oy=(H-(y1-y0)*sc)/2-y0*sc;}
 const px=p=>[p.x*sc+ox,p.y*sc+oy];
 function draw(){if(!cur)return;fit();const r=RB[S.race];let h='';
@@ -1143,13 +1151,14 @@ function whereFor0(rn,st0,t0,force,early){
  {const c=r.cps.find(q=>q.id===cp),f=c&&tooFast(rn,x,t,c.d,r);if(f)return{cp,warn:f};} return{cp};}
 const DIRQ={bib:'',out:null,st:null,t:0};
 function dirHide(){const r=$('cdirrow');if(r)r.hidden=true;DIRQ.bib='';qHide();}
-function dirAsk(rn,at,out,t0){const r=$('cdirrow');at.after(r);r.hidden=false;DIRQ.bib=rn.bib;DIRQ.out=out;DIRQ.st={...ST};DIRQ.t=t0;DIRQ.at=Date.now();r.querySelector('[data-d="out"] span').textContent=`${rn.bib} ذاهب`;r.querySelector('[data-d="back"] span').textContent=`${rn.bib} عائد`;r.classList.add('qwait');setTimeout(()=>{if(DIRQ.bib===rn.bib)r.classList.remove('qwait');},700);}
+function qMark(bib){for(const b of document.querySelectorAll('#qkg .qopen'))b.classList.remove('qopen');if(bib&&typeof QK!=='undefined'){const b=QK.btn.get(bib);if(b)b.classList.add('qopen');}}
+function dirAsk(rn,at,out,t0){const r=$('cdirrow');at.after(r);r.hidden=false;DIRQ.bib=rn.bib;DIRQ.out=out;DIRQ.st={...ST};DIRQ.t=t0;DIRQ.at=Date.now();qMark(rn.bib);r.querySelector('[data-d="out"] span').textContent=`${rn.bib} ذاهب`;r.querySelector('[data-d="back"] span').textContent=`${rn.bib} عائد`;r.classList.add('qwait');setTimeout(()=>{if(DIRQ.bib===rn.bib)r.classList.remove('qwait');},700);}
 /* a yes or no question in two big buttons: no time limit, gone when another number is typed. They wait 0.7 s, so a finger still tapping does not answer */
 const QQ={bib:'',at:0};
-function qHide(){const r=$('cqrow');if(r)r.hidden=true;QQ.bib='';}
+function qHide(){const r=$('cqrow');if(r)r.hidden=true;QQ.bib='';if(typeof qMark==='function'&&!DIRQ.bib)qMark('');}
 function qAsk(rn,out,t0,force,text,kind){const r=$('cqrow');out(text);elOf(out).after(r);Object.assign(QQ,{bib:rn.bib,out,st:{...ST},t:t0,force,kind,at:Date.now()});
  r.querySelector('[data-q="yes"]').textContent=kind==='fix'?'نعم، صحّح الوقت':'نعم، سجّله';r.querySelector('[data-q="no"]').textContent=kind==='fix'?'لا':'لا، الرقم خطأ';
- r.hidden=false;r.classList.add('qwait');setTimeout(()=>{if(QQ.bib===rn.bib)r.classList.remove('qwait');},700);}
+ r.hidden=false;r.classList.add('qwait');qMark(rn.bib);setTimeout(()=>{if(QQ.bib===rn.bib)r.classList.remove('qwait');},700);}
 $('cqrow').addEventListener('click',async e=>{const b=e.target.closest('[data-q]');if(!b||!QQ.bib||Date.now()-QQ.at<700)return;const{bib,out,st,t,force,kind}=QQ;qHide();
  if(!st||st.id!==ST.id||st.d0!==ST.d0)return out('غيّرت نقطتك قبل الإجابة، فلم أسجّل رقم '+bib+'. سجّله من جديد.');
  if(b.dataset.q==='no')return out(kind==='fix'?`بقي تسجيل رقم ${bib} كما هو.`:`لم يُسجَّل رقم ${bib}. اكتب الرقم الصحيح.`);
@@ -1173,7 +1182,7 @@ async function saveRec(bib,patch,extra,u,line,out,tail){backHide();
  const res=await Promise.race([p.then(()=>'ok',()=>'err'),new Promise(r=>setTimeout(()=>r('slow'),2500))]);
  if(res==='slow'&&seq===REC.seq&&!u.undone){out('حُفظ في جوالك وينتظر الشبكة: '+line+'. سجّل التالي، ويُرسل وحده حين تعود الشبكة. لا تغلق الصفحة.');showDone(out,u.big,'wait');}
  return res;}
-const rawAt=(rn,k)=>{const v=rn.splits?.[k];if(typeof v==='number')return v;const q=rn.seen?.[k];return q&&typeof q.t==='number'?q.t:null;};
+const rawAt=(rn,k)=>{const lim=S.mode==='sample'?now():Infinity;const v=rn.splits?.[k];if(typeof v==='number'&&v<=lim)return v;const q=rn.seen?.[k];return q&&typeof q.t==='number'&&q.t<=lim?q.t:null;};
 /* an older record at the same place: a judge's own goes first, full access writes over it, another judge's stays */
 function clearFirst(rn,k,out){const v=rawAt(rn,k);if(v==null||can('full'))return true;
  if(rn.by?.[k]&&rn.by[k]===meUid()){upRunner(rn.bib,typeof rn.splits?.[k]==='number'?{splits:{[k]:null}}:{seen:{[k]:null}},{by:{[k]:null},k});return true;}
@@ -1181,7 +1190,7 @@ function clearFirst(rn,k,out){const v=rawAt(rn,k);if(v==null||can('full'))return
 async function fixRec(rn,k,t,out,ot){const r=RB[rn.race],isCp=typeof rn.splits?.[k]==='number',old=rn.seen?.[k];if(!clearFirst(rn,k,out))return;
  const patch=isCp?{splits:{[k]:t}}:{seen:{[k]:{t,d:old.d}}},line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${isCp?CPAR[k]:kmAr(old.d,r)} عند ${tm(t)}`;
  logAct(`صُحّح وقت ${line} (كان ${tm(ot)})`);return saveRec(rn.bib,patch,{by:{[k]:meUid()||null},k},{bib:rn.bib,cp:isCp?k:undefined,key:k},line,out,` (صُحّح من ${tm(ot).slice(0,5)})`);}
-async function recPass(bib,out,force,t0,opt){opt=opt||{};hideDone(out);dirHide();if(!need('partial',out))return;bib=AD0(bib);if(!bib)return out('اكتب رقم الصدر أولاً.');
+async function recPass(bib,out,force,t0,opt){opt=opt||{};{const ob=QQ.bib||DIRQ.bib;if(ob&&ob!==AD0(bib)&&!opt.waitOk)logRow(`لم يُسجَّل ${ob}: لم تُجب عن السؤال`);}hideDone(out);dirHide();if(!need('partial',out))return;bib=AD0(bib);if(!bib)return out('اكتب رقم الصدر أولاً.');
  if(!ST.id)return out('اختر نقطتك أولاً من خانة «نقطتي على المسار» في الأعلى، ثم سجّل.');
  const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين. تأكد من الرقم.`);
  if(view(rn,now()).status){backOffer(rn,out,`رقم ${bib} ${rn.name} مسجّل منسحباً.`,elOf(out));return;}
@@ -1233,8 +1242,8 @@ async function flag(bib,kind,src,note,out){if(!need('partial',out))return;bib=AD
  if(S.mode==='sample')afterData();
  const res=await Promise.race([Promise.all(ps).then(()=>'ok',e=>({e})),new Promise(r=>setTimeout(()=>r('slow'),2500))]);
  if(res&&res.e){out(errText(res.e));afterData();return;}
- out(msg+(res==='slow'?' محفوظ في جوالك وينتظر الشبكة.':'')+(kind==='DNF'?' إن كان خطأ، فاضغط الزر تحت هذه الرسالة.':''));logAct(msg);if(kind==='DNF')backShow({...rn,dnfBy:meUid()},elOf(out));afterData();
- if(res==='slow')Promise.all(ps).then(()=>{if($('cmsg').textContent.startsWith(msg))out(msg);},e=>out(errText(e)+' رقم '+bib+'.'));}
+ out((res==='slow'&&kind==='MED'?'لا توجد شبكة، فلم يصل التنبيه لأحد بعد. أبلغ الطاقم الطبي باللاسلكي الآن. يُرسل وحده حين تعود الشبكة.':msg+(res==='slow'?' محفوظ في جوالك وينتظر الشبكة.':''))+(kind==='DNF'?' إن كان خطأ، فاضغط الزر تحت هذه الرسالة.':''));logAct(msg);if(kind==='DNF')backShow({...rn,dnfBy:meUid()},elOf(out));afterData();
+ if(res==='slow')Promise.all(ps).then(()=>{const c=(elOf(out)||$('cmsg')).textContent;if(c.startsWith(msg)||c.startsWith('لا توجد شبكة، فلم يصل التنبيه')||c.startsWith('No signal, so nobody'))out(msg);},e=>out(errText(e)+' رقم '+bib+'.'));}
 /* putting a withdrawn runner back in the race, right where the mistake happened */
 const BACK={bib:''};
 function canBack(rn){return can('full')||(!!rn.dnfBy&&rn.dnfBy===meUid());}
@@ -1365,6 +1374,8 @@ addEventListener('hashchange',route);
  for(const ev of['mousemove','pointerdown','touchstart','wheel'])addEventListener(ev,()=>{if(S.tv)show();},{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake();});
  addEventListener('resize',()=>{if(S.tv)try{draw();}catch(e){}});
+ $t('tvsat').addEventListener('click',()=>{const b=$t('satbtn');if(b)b.click();satSync();});
+ const satSync=()=>{const b=$t('satbtn'),t=$t('tvsat');t.hidden=!S.tv||!b;const on=window.SATON&&SATON(),l=on?(ar()?'خريطة عادية':'Plain map'):(ar()?'صورة القمر الصناعي':'Satellite');if(t.textContent!==l)t.textContent=l;if(b&&b.textContent!==l)b.textContent=l;};setInterval(satSync,1000);
  label();window.tvApply();}
 
 
@@ -1401,8 +1412,8 @@ function addShow(i){if(!i||i.dataset.sw)return;i.dataset.sw=1;const b=document.c
 setInterval(()=>{for(const i of document.querySelectorAll('#ctrl input[type=password],#ctrl input[data-sw]'))addShow(i);},700);
 $('cbib').addEventListener('keydown',e=>{if(e.key==='Enter')$('crec').click();});
 $('cundo').addEventListener('click',()=>undo(cmsg));
-$('cdnf').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)return cmsg('اكتب رقم الصدر أولاً.');if(!arm('pdnf'+b)){$('cdnf').textContent='تأكيد الانسحاب؟';cmsg(`لم يُسجَّل بعد. اضغط «تأكيد الانسحاب؟» لتسجيل انسحاب رقم ${b}.`);setTimeout(()=>$('cdnf').textContent='انسحاب',5000);return;}$('cdnf').textContent='انسحاب';flag(b,'DNF','station',$('cnote').value,cmsg).then(()=>{$('cnote').value='';});});
-$('cmed').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)return cmsg('اكتب رقم الصدر. إن لم تعرفه، فأبلغ باللاسلكي فوراً.');if(!arm('pmed'+b)){$('cmed').textContent='تأكيد الطارئ؟';cmsg(`لم تُرسل بعد. اضغط مرة ثانية لإرسال حالة طارئة لرقم ${b}.`);setTimeout(()=>$('cmed').textContent='حالة طارئة',5000);return;}$('cmed').textContent='حالة طارئة';flag(b,'MED','station',$('cnote').value,cmsg).then(()=>{$('cnote').value='';});});
+$('cdnf').addEventListener('click',()=>{dirHide();const b=AD0($('cbib').value);if(!b)return cmsg('اكتب رقم الصدر أولاً.');if(!arm('pdnf'+b)){$('cdnf').textContent='تأكيد الانسحاب؟';cmsg(`لم يُسجَّل بعد. اضغط «تأكيد الانسحاب؟» لتسجيل انسحاب رقم ${b}.`);setTimeout(()=>$('cdnf').textContent='انسحاب',5000);return;}$('cdnf').textContent='انسحاب';flag(b,'DNF','station',$('cnote').value,cmsg).then(()=>{$('cnote').value='';});});
+$('cmed').addEventListener('click',()=>{dirHide();const b=AD0($('cbib').value);if(!b)return cmsg('اكتب رقم الصدر. إن لم تعرفه، فأبلغ باللاسلكي فوراً.');if(!arm('pmed'+b)){$('cmed').textContent='تأكيد الطارئ؟';cmsg(`لم تُرسل بعد. اضغط مرة ثانية لإرسال حالة طارئة لرقم ${b}.`);setTimeout(()=>$('cmed').textContent='حالة طارئة',5000);return;}$('cmed').textContent='حالة طارئة';flag(b,'MED','station',$('cnote').value,cmsg).then(()=>{$('cnote').value='';});});
 
 /* full access: passage read over the radio, with the time the judge read out */
 (function(){const sel=$('crst'),km=$('crkm');sel.innerHTML=`<option value="" disabled selected>اختر نقطة الحكم ▾</option>`+STN.map(x=>`<option value="${x.id}">${x.ar}</option>`).join('');
@@ -1492,7 +1503,7 @@ function qkList(){const ids=qkRaces();if(!ids.length)return[];const race=ids.inc
  return S.runners.filter(rn=>ids.includes(rn.race)&&(!race||rn.race===race)&&(!QK.q||rn.bib.startsWith(QK.q))).sort((a,b)=>(ids.indexOf(a.race)>=ids.length-passRaces(ST.id).length)-(ids.indexOf(b.race)>=ids.length-passRaces(ST.id).length)||(+a.bib)-(+b.bib)||a.bib.localeCompare(b.bib));}
 function qkStat(){const st=$('qkst');if(!st||REC.mode!=='list')return;const L=qkList();let done=0;for(const rn of L)if(qkState(rn).done)done++;
  st.textContent=L.length?`سُجّل هنا: ${done} من ${L.length}${NET.wait?` · ينتظر الإرسال: ${NET.wait}`:''}`:'';}
-function qkRender(force){const box=$('cqk');if(typeof applyMode==='function')applyMode();if(!box||REC.mode!=='list')return;const pt=$('qkpt'),ids=qkRaces();
+function qkRender(force){const box=$('cqk');{const bar=$('qkbar'),slot=$('qkbarslot');if(bar&&slot&&bar.parentNode!==slot)slot.appendChild(bar);}if(typeof applyMode==='function')applyMode();if(!box||REC.mode!=='list')return;const pt=$('qkpt'),ids=qkRaces();
  pt.className='qkpt'+(!ST.id||(ST.id==='pt'&&ST.d0==null)?' none':ST.id==='fin'?' fin':'');
  pt.innerHTML=!ST.id||(ST.id==='pt'&&ST.d0==null)?'لم تختر نقطتك بعد. اخترها من «نقطتي على المسار» في الأعلى، فتظهر هنا أرقام من يمرّون بها.':
   `نقطتك: <b>${esc(stLabel())}</b>${ST.id==='fin'?'<br>كل لمسة هنا تُحسب <b>وصولاً إلى خط النهاية</b>. لا تلمس أحداً عند الانطلاق.':''}`;
@@ -1501,7 +1512,7 @@ function qkRender(force){const box=$('cqk');if(typeof applyMode==='function')app
  const L=qkList(),g=$('qkg'),sig=ST.id+'|'+ST.d0+'|'+L.map(r=>r.bib).join(',');
  if(force||sig!==QK.sig){QK.sig=sig;QK.btn.clear();const PR=passRaces(ST.id);let sep=false;g.innerHTML=L.length?L.map(rn=>{const h=PR.includes(rn.race);const pre=h&&!sep&&L.some(x=>!PR.includes(x.race))?(sep=true,'<p class="small qksep">يمرّون من هنا ذهاباً وعودة (يساعد في تحديد مواقعهم):</p>'):'';const rr=RB[rn.race];return pre+`<button class="qkb${h?' hp':''}" type="button" data-qb="${esc(rn.bib)}"><span>${esc(rn.bib)}</span><em class="qkd" style="--rc:${rr.c}">${kmA(rr)}</em><small></small></button>`;}).join(''):(ids.length?'<p class="small">لا يوجد رقم بهذه البداية.</p>':'');
   for(const b of g.querySelectorAll('[data-qb]'))QK.btn.set(b.dataset.qb,b);}
- for(const rn of L){const b=QK.btn.get(rn.bib);if(!b)continue;const[c,l]=qkLabel(rn,qkState(rn));const cls='qkb'+(passRaces(ST.id).includes(rn.race)?' hp':'')+(c?' '+c:'');if(b.className.replace(' hit','')!==cls)b.className=cls+(b.classList.contains('hit')?' hit':'');const sm=b.lastElementChild;if(sm.textContent!==l)sm.textContent=l;b.title=rn.name;}
+ for(const rn of L){const b=QK.btn.get(rn.bib);if(!b)continue;const[c,l]=qkLabel(rn,qkState(rn));const cls='qkb'+(passRaces(ST.id).includes(rn.race)?' hp':'')+(c?' '+c:'')+((QQ.bib||DIRQ.bib)===rn.bib?' qopen':'');if(b.className.replace(' hit','')!==cls)b.className=cls+(b.classList.contains('hit')?' hit':'');const sm=b.lastElementChild;if(sm.textContent!==l)sm.textContent=l;b.title=rn.name;}
  qkStat();}
 applyMode();
 $('qkr').addEventListener('click',e=>{const b=e.target.closest('[data-qr]');if(!b)return;QK.race=b.dataset.qr;$('qkr').dataset.sig='';qkRender(true);});
@@ -1741,7 +1752,7 @@ initDb();
  window.showPS=showPS;
  box('pnav').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b)showPS(b.dataset.ps);});
  box('tbl').addEventListener('click',e=>{if(e.target.closest('[data-bib]'))showPS('map');},true);
- addEventListener('hashchange',()=>showPS(S.view==='race'?(S.sel?'leaders':'map'):PSEC));
+ addEventListener('hashchange',e=>{const was=/#tv(-|$)/.test(String(e&&e.oldURL||''));showPS(S.view==='race'?(S.tv||was||!S.sel?'map':'leaders'):PSEC);});
  showPS('map');}
 /* team messages, family cheers and staff accounts (GitHub version, uses Firebase directly) */
 {const FB=window.firebase&&window.ODM_GH&&(()=>{try{return firebase.apps&&firebase.apps.length?{fs:firebase.firestore(),auth:firebase.auth()}:null;}catch(e){return null;}})();
@@ -1808,13 +1819,14 @@ initDb();
  renderChat();renderMod();renderPub();setInterval(()=>{if(window.ODM_SEC==='messages')renderMod();badge();},5000);}
 
 /* satellite layer (MapTiler Satellite, needs ODM_MAPTILER_KEY) and automatic phone location for staff */
-{const KEY=String(window.ODM_MAPTILER_KEY||'').trim();const HASKEY=/^[A-Za-z0-9_-]{16,}$/.test(KEY)&&!/PASTE/i.test(KEY);
- let SAT=HASKEY;try{SAT=HASKEY&&localStorage.getItem('odm-map')!=='plain';}catch(e){}
- window.SATON=()=>SAT;
+{let KEY=String(window.ODM_MAPTILER_KEY||'').trim();const okKey=k=>/^[A-Za-z0-9_-]{16,}$/.test(k)&&!/PASTE/i.test(k);let HASKEY=okKey(KEY);
+ let PREF='',SATFAIL=false,SATERR=0;try{PREF=localStorage.getItem('odm-map')||'';}catch(e){}
+ const satOn=()=>{if(!HASKEY||SATFAIL)return false;if(PREF==='sat')return true;if(PREF==='plain')return false;return document.body.classList.contains('tv')||!!(S.me&&S.me.uid)||(typeof unlocked==='function'&&unlocked());};
+ window.SATON=satOn;
  const toLL=(X,Y)=>{const u=X,v=-Y,x=u*ca+v*sa,y=-u*sa+v*ca;return[y/ky+lat0,x/kx+lon0];};
  const toXY=(lat,lon)=>{const x=(lon-lon0)*kx,y=(lat-lat0)*ky;return{x:x*ca-y*sa,y:-(x*sa+y*ca)};};
  const tLon=(tx,n)=>tx/n*360-180,tLat=(ty,n)=>Math.atan(Math.sinh(Math.PI*(1-2*ty/n)))*180/Math.PI;
- window.satTiles=()=>{if(!SAT)return'';const mpp=1/sc,dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1)),gz=Math.log2(156543*Math.cos(lat0*Math.PI/180)*dpr/mpp);
+ window.satTiles=()=>{if(!satOn())return'';SATERR=0;const TVK=document.body.classList.contains('tv')?(window.ODM_TVK||1):1,mpp=1/sc,dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1))*TVK,gz=Math.log2(156543*Math.cos(lat0*Math.PI/180)*dpr/mpp);
   const cs=[[0,0],[W,0],[0,H],[W,H]].map(([sx,sy])=>toLL((sx-ox)/sc,(sy-oy)/sc));
   const la=cs.map(c=>c[0]),lo=cs.map(c=>c[1]);
   const yOf=(lat,n)=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);};
@@ -1828,9 +1840,12 @@ initDb();
   h+=layer(b,'');
   return h+`<text x="${W-8}" y="${H-6}" font-size="10" text-anchor="end" fill="#fff" paint-order="stroke" stroke="rgba(0,0,0,.6)" stroke-width="3">© MapTiler © OpenStreetMap contributors</text></g>`;};
  const foot=document.querySelector('#mapcard .mapfoot');
- if(foot&&HASKEY){const b=document.createElement('button');b.type='button';b.className='btn alt';b.id='satbtn';
-  const lab=()=>{const ar=window.ODM_LANG==='ar';b.textContent=SAT?(ar?'خريطة عادية':'Plain map'):(ar?'صورة القمر الصناعي':'Satellite');};lab();foot.appendChild(b);
-  b.addEventListener('click',()=>{SAT=!SAT;try{localStorage.setItem('odm-map',SAT?'sat':'plain')}catch(e){}lab();draw();});}
+ const mkSat=()=>{if(!foot||!HASKEY||document.getElementById('satbtn'))return;const b=document.createElement('button');b.type='button';b.className='btn alt';b.id='satbtn';
+  const lab=()=>{const ar=window.ODM_LANG==='ar';b.textContent=satOn()?(ar?'خريطة عادية':'Plain map'):(ar?'صورة القمر الصناعي':'Satellite');};lab();foot.appendChild(b);window.ODM_satLab=lab;
+  b.addEventListener('click',()=>{const was=satOn();SATFAIL=false;PREF=was?'plain':'sat';try{localStorage.setItem('odm-map',PREF)}catch(e){}lab();draw();});
+  svg.addEventListener('error',e=>{if(!e.target||e.target.tagName.toLowerCase()!=='image'||SATFAIL)return;if(++SATERR>=3){SATFAIL=true;lab();try{draw();}catch(x){}}},true);setInterval(lab,2000);};mkSat();
+ /* trial copy only: read the published page's map key from its settings file, that one value and nothing else (the file is not run) */
+ if(window.ODM_TRIAL&&!HASKEY)fetch('../firebase-config.js',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/ODM_MAPTILER_KEY\s*=\s*["']([A-Za-z0-9_-]{16,})["']/.exec(t||'');if(!m||!okKey(m[1]))return;KEY=m[1];HASKEY=true;mkSat();try{draw();}catch(e){}}).catch(()=>{});
 
  /* automatic location from the phone's GPS */
  const box=document.getElementById('cmyloc')&&document.getElementById('cmyloc').closest('.ccard');
@@ -1945,7 +1960,7 @@ const A2Er=[[/^البطارية (\d+)%$/,'battery $1%'],[/^تتبع (.+) بتط�
   .replace(/حُدّد موقعه /g,'placed at ').replace(/كم ([\d.]+) ذهاب/g,'km $1 out').replace(/كم ([\d.]+) عودة/g,'km $1 back').replace(/كم ([\d.]+) الالتفاف/g,'km $1 turnaround')
   .replace(/نقطة الالتفاف/g,'turnaround').replace(/خط النهاية/g,'finish line').replace(/الانطلاق/g,'start').replace(/ \(مرور يساعد في تحديد موقعه\)/g,' (helps place the runner)').replace(/كم ([\d.]+)/g,'km $1').replace(/([\d.]+) كم/g,'$1 km');
  const CMe={'الحكام':'Judges','اللجنة التنظيمية':'Organising committee','الطاقم الطبي':'Medical team','الدعم اللوجستي':'Logistics','الجمعية العمانية لهواة اللاسلكي':'Oman radio amateurs'};
- const A2Em=[[/^نقطتك: (.+)$/,(m,a)=>'Your point: '+(A2E[a]||PLe(a))],[/^هل أنت عند (?:نقطة )?(.+)؟$/,(m,a)=>'Are you at '+(A2E[a]||PLe(a))+'?'],[/^([\d.]+) كم، (ذاهب|عائد|الالتفاف|خط النهاية)، (\S+)$/,(m,k,d,t)=>`${k} km, ${({'ذاهب':'out','عائد':'back','الالتفاف':'turnaround','خط النهاية':'finish'})[d]}, ${t}`],[/^تراجع عن (\S+)$/,'Undo $1'],[/^رقم (\S+): ذاهب أم عائد؟$/,'Number $1: going out or coming back?'],[/^لم تُرسل بعد\. اضغط مرة ثانية لإرسال حالة طارئة لرقم (\S+)\.$/,'Not sent yet. Press again to send an emergency for number $1.'],[/^لم يُسجَّل بعد\. اضغط «تأكيد الانسحاب؟» لتسجيل انسحاب رقم (\S+)\.$/,'Not recorded yet. Press «Confirm withdrawal?» to record the withdrawal of number $1.'],[/^اضغط «تأكيد الانسحاب؟» لتسجيل انسحاب رقم (\S+)\.$/,'Press «Confirm withdrawal?» to record the withdrawal of number $1.'],[/^اضغط «تأكيد الطارئ؟» لإرسال حالة طارئة لرقم (\S+)\.$/,'Press «Confirm emergency?» to send an emergency for number $1.'],[/^نقطتك (.+)، وهذا يسجّل النهاية لرقم (\S+)\.$/,(m,a,b)=>`Your point is ${A2E[a]||PLe(a)}, and this records the finish for number ${b}.`],[/ أبلغ الطاقم الطبي باللاسلكي الآن أيضاً\./,' Tell the medical team by radio now too.'],
+ const A2Em=[[/^لم يُسجَّل (\S+): لم تُجب عن السؤال$/,'$1 not recorded: the question was not answered'],[/^لا توجد شبكة، فلم يصل التنبيه لأحد بعد\. أبلغ الطاقم الطبي باللاسلكي الآن\. يُرسل وحده حين تعود الشبكة\.(.*)$/,(m,r)=>'No signal, so nobody has this alert yet. Tell the medical team by radio now. It is sent by itself when the signal is back.'+r],[/^نقطتك: (.+)$/,(m,a)=>'Your point: '+(A2E[a]||PLe(a))],[/^هل أنت عند (?:نقطة )?(.+)؟$/,(m,a)=>'Are you at '+(A2E[a]||PLe(a))+'?'],[/^([\d.]+) كم، (ذاهب|عائد|الالتفاف|خط النهاية)، (\S+)$/,(m,k,d,t)=>`${k} km, ${({'ذاهب':'out','عائد':'back','الالتفاف':'turnaround','خط النهاية':'finish'})[d]}, ${t}`],[/^تراجع عن (\S+)$/,'Undo $1'],[/^رقم (\S+): ذاهب أم عائد؟$/,'Number $1: going out or coming back?'],[/^لم تُرسل بعد\. اضغط مرة ثانية لإرسال حالة طارئة لرقم (\S+)\.$/,'Not sent yet. Press again to send an emergency for number $1.'],[/^لم يُسجَّل بعد\. اضغط «تأكيد الانسحاب؟» لتسجيل انسحاب رقم (\S+)\.$/,'Not recorded yet. Press «Confirm withdrawal?» to record the withdrawal of number $1.'],[/^اضغط «تأكيد الانسحاب؟» لتسجيل انسحاب رقم (\S+)\.$/,'Press «Confirm withdrawal?» to record the withdrawal of number $1.'],[/^اضغط «تأكيد الطارئ؟» لإرسال حالة طارئة لرقم (\S+)\.$/,'Press «Confirm emergency?» to send an emergency for number $1.'],[/^نقطتك (.+)، وهذا يسجّل النهاية لرقم (\S+)\.$/,(m,a,b)=>`Your point is ${A2E[a]||PLe(a)}, and this records the finish for number ${b}.`],[/ أبلغ الطاقم الطبي باللاسلكي الآن أيضاً\./,' Tell the medical team by radio now too.'],
   [/(\S+) (.+?)، ([\d.]+) كم: (.+?) عند (\d\d:\d\d(?::\d\d)?)/g,(m,b,n,k,pl,t)=>`${b} ${n}, ${k} km: ${PLe(pl)} at ${t}`],
   [/(\S+) (.+?): خط النهاية عند (\S+)/g,'$1 $2: finish line at $3'],
   [/ \(حدّده (.+?)\)/g,(m,n)=>' (set by '+(n==='أنت'?'you':n)+')'],

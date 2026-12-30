@@ -949,7 +949,7 @@ function whereFor(rn,st0,t0){
  }
  const st=STN.find(q=>q.id===P.id),ids=st.map[rn.race];
  if(!ids)return{err:`رقم ${rn.bib} في سباق ${kmA(r)}، ولا يُسجَّل عند هذه النقطة.`};
- const cp=ids.find(i=>x.sp[i]==null);if(!cp)return{err:`رقم ${rn.bib} مسجّل هنا مسبقاً. استخدم «تراجع» إن كان خطأ.`};
+ const cp=ids.find(i=>x.sp[i]==null);if(!cp){const k0=ids[ids.length-1],bw=staffList().find(s=>s.id===rn.by?.[k0]);return{dup:1,err:`رقم ${rn.bib} مسجّل هنا مسبقاً عند ${tm(x.sp[k0]).slice(0,5)}${bw?'، سجّله '+bw.name:''}. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`};}
  if((cp==='k10b'&&t-x.sp.k10o<30*60000)||(cp==='k15b'&&t-x.sp.k15o<30*60000))return{err:`رقم ${rn.bib} سُجّل هنا في طريق الذهاب قبل دقائق، فلم أسجّله مرة ثانية.`};
  return{cp};}
 const logRow=t=>{const li=document.createElement('li');li.textContent=t;const L=$('clog');L.prepend(li);while(L.children.length>8){const o=[...L.children].reverse().find(x=>!x.classList.contains('pend'));if(!o)break;o.remove();}return li;};
@@ -971,7 +971,7 @@ async function recPass(bib,out){if(!need('partial',out))return;bib=AD0(bib);if(!
  const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين. تأكد من الرقم.`);
  if(view(rn,now()).status){backOffer(rn,out,`رقم ${bib} ${rn.name} مسجّل منسحباً.`,out===cmsg?$('cmsg'):$('qkmsg'));return;}
  if(REC.pend.has(rn.bib))return out(`رقم ${bib} سُجّل قبل لحظات وينتظر الإرسال. لا تسجّله مرة ثانية.`);
- const w=whereFor(rn);if(w.err)return out(w.err);const t=now(),r=RB[rn.race],x=view(rn,t);
+ const w=whereFor(rn);if(w.err){out(w.err);return w.dup?'dup':undefined;}const t=now(),r=RB[rn.race],x=view(rn,t);
  if(w.cp==='fin'&&ST.id==='fin'&&x.sp.turn==null&&!((x.d??0)>r.turn)&&!arm('finq'+rn.bib))return out(`انتبه: رقم ${rn.bib} لم يُسجَّل عند نقطة الالتفاف، وهذه النقطة خط النهاية. إن كان يعبر خط النهاية الآن، فاضغط مرة ثانية خلال 5 ثوانٍ. وإن كان في بداية سباقه، فلا تسجّله.`);
  const key=w.cp||('s'+Math.round(t).toString(36)),patch=w.cp?{splits:{[w.cp]:t}}:{seen:{[key]:{t,d:w.d}}};
  const line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${w.cp?CPAR[w.cp]:kmAr(w.d,r)} عند ${tm(t)}`;
@@ -1107,7 +1107,7 @@ const showPt=()=>{$('cptrow').hidden=ST.id!=='pt';if(ST.id==='pt'&&ST.d0!=null)$
 $('cst').addEventListener('change',()=>{ST={id:$('cst').value,d0:ST.d0??null};saveST();showPt();renderMe();qkRender(true);cmsg('نقطتك الآن: '+stLabel()+'.');});
 $('ckm').addEventListener('change',()=>{const v=parseFloat(String($('ckm').value).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)));if(!(v>=0&&v<=LEN/1000)){cmsg(`اكتب مسافة بين 0 و ${(LEN/1000).toFixed(1)} كم.`);return;}ST={id:'pt',d0:Math.round(v*1000)};saveST();renderMe();cmsg('نقطتك الآن: '+stLabel()+'.');});
 $('cpick').addEventListener('click',()=>pickOnMap('المس مكانك على المسار في الخريطة.',p=>{endPick();const n=nearest(p.x,p.y);ST={id:'pt',d0:Math.round(n.d)};saveST();showPt();renderMe();cmsg('نقطتك الآن: '+stLabel()+(n.off>150?`. لمست مكاناً يبعد ${Math.round(n.off/10)*10} م عن المسار، فاعتمدت أقرب نقطة عليه.`:'.'));$('cbib').focus();}));
-$('crec').addEventListener('click',()=>{recPass($('cbib').value,cmsg).then(r=>{if(r==='ok'||r==='slow'){$('cbib').value='';}$('cbib').focus();});});
+$('crec').addEventListener('click',()=>{recPass($('cbib').value,cmsg).then(r=>{if(r==='ok'||r==='slow'||r==='dup'){$('cbib').value='';}$('cbib').focus();});});
 $('cbib').addEventListener('keydown',e=>{if(e.key==='Enter')$('crec').click();});
 $('cundo').addEventListener('click',()=>undo(cmsg));
 $('cdnf').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)return cmsg('اكتب رقم الصدر أولاً.');if(!arm('pdnf'+b)){$('cdnf').textContent='تأكيد الانسحاب؟';setTimeout(()=>$('cdnf').textContent='انسحاب',5000);return;}$('cdnf').textContent='انسحاب';flag(b,'DNF','station',$('cnote').value,cmsg).then(()=>{$('cnote').value='';});});
@@ -1160,7 +1160,7 @@ $('cmed').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)retur
   if(res==='ok'||res==='slow'){$('plbib').value='';SPOT=null;if(v==='map')sel.value='';}});
 })();
 /* colour the result: green saved, yellow waiting or warning, red not saved or refused */
-function msgKind(t){t=String(t||'');return /^(تم |تم\.|سُجّل|أُعيد|تم الحفظ)/.test(t)?'m-ok':/^(جارٍ|حُفظ في جوالك|انتبه|لا يوجد ما)/.test(t)||/مرة ثانية خلال 5 ثوانٍ|ينتظر الشبكة/.test(t)?'m-wait':t?'m-bad':'';}
+function msgKind(t){t=String(t||'');return /^(تم |تم\.|سُجّل|أُعيد|تم الحفظ)/.test(t)?'m-ok':/^(جارٍ|حُفظ في جوالك|انتبه|لا يوجد ما)/.test(t)||/مرة ثانية خلال 5 ثوانٍ|ينتظر الشبكة|مسجّل هنا مسبقاً|لا تحتاج أن تفعل شيئاً/.test(t)?'m-wait':t?'m-bad':'';}
 for(const id of['cmsg','qkmsg']){const el=$(id);if(!el)continue;new MutationObserver(()=>{const k=msgKind(el.textContent);if(!el.classList.contains(k||'_')||!k){el.classList.remove('m-ok','m-wait','m-bad');if(k)el.classList.add(k);}}).observe(el,{childList:true,characterData:true,subtree:true});}
 /* a judge lands on the recording card, not on the page header */
 let LANDED=false;function landRec(){if(LANDED||!can('partial')||window.ODM_SEC!=='rec'||$('ctrl').classList.contains('locked'))return;LANDED=true;setTimeout(()=>{const c=$('crecbox');if(c&&c.getBoundingClientRect().top>window.innerHeight*0.5)c.scrollIntoView({block:'start'});},300);}
@@ -1181,10 +1181,10 @@ function applyMode(){const box=$('crecbox'),l=REC.mode==='list';box.classList.to
 $('cmode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
 function qkRaces(){if(!ST.id)return[];if(ST.id==='pt')return ST.d0==null?[]:RACES.filter(r=>ST.d0<=r.turn+40).map(r=>r.id);const st=STN.find(x=>x.id===ST.id);return st&&st.map?RACES.map(r=>r.id).filter(id=>st.map[id]):[];}
 function qkNeed(rn){const r=RB[rn.race];if(ST.id==='pt')return(ST.d0<40||Math.abs(ST.d0-r.turn)<=40)?1:2;return(STN.find(x=>x.id===ST.id).map[rn.race]||[]).length;}
-function qkKeys(rn){const r=RB[rn.race],out=[];if(ST.id==='pt'){if(ST.d0==null)return out;const a=ST.d0,b=2*r.turn-ST.d0;
-  for(const k in rn.seen||{}){const q=rn.seen[k];if(Math.abs(q.d-a)<=60||Math.abs(q.d-b)<=60)out.push(k);}
-  for(const c of r.cps)if(rn.splits?.[c.id]!=null&&(Math.abs(c.d-a)<=60||Math.abs(c.d-b)<=60))out.push(c.id);return out;}
- return(STN.find(x=>x.id===ST.id).map[rn.race]||[]).filter(i=>rn.splits?.[i]!=null);}
+function qkKeys(rn){const r=RB[rn.race],out=[],T=now(),ok=v=>typeof v==='number'&&v<=T;if(ST.id==='pt'){if(ST.d0==null)return out;const a=ST.d0,b=2*r.turn-ST.d0;
+  for(const k in rn.seen||{}){const q=rn.seen[k];if(ok(q.t)&&(Math.abs(q.d-a)<=60||Math.abs(q.d-b)<=60))out.push(k);}
+  for(const c of r.cps)if(ok(rn.splits?.[c.id])&&(Math.abs(c.d-a)<=60||Math.abs(c.d-b)<=60))out.push(c.id);return out;}
+ return(STN.find(x=>x.id===ST.id).map[rn.race]||[]).filter(i=>ok(rn.splits?.[i]));}
 const qkT=(rn,k)=>rn.splits?.[k]??rn.seen?.[k]?.t??0;
 function qkState(rn){const t=now(),x=view(rn,t),ks=qkKeys(rn),need=qkNeed(rn),last=ks.slice().sort((a,b)=>qkT(rn,b)-qkT(rn,a))[0];
  const mine=ks.filter(k=>mineKey(rn,k)).sort((a,b)=>qkT(rn,b)-qkT(rn,a))[0];

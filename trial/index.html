@@ -1024,7 +1024,7 @@ $('cback').addEventListener('click',()=>{if(BACK.bib)putBack(BACK.bib,BACK.out||
 
 /* arm-to-confirm for buttons that are hard to take back */
 let ARM={k:'',t:0};const armed=k=>ARM.k===k&&Date.now()-ARM.t<5000;
-function arm(k){if(armed(k)){ARM={k:'',t:0};return true;}ARM={k,t:Date.now()};setTimeout(()=>{if(ARM.k===k&&!armed(k)){renderCtrl(true);}},5200);return false;}
+function arm(k){if(ARM.k===k&&Date.now()-ARM.t<600)return false;/* a double tap is not a confirmation */if(armed(k)){ARM={k:'',t:0};return true;}ARM={k,t:Date.now()};setTimeout(()=>{if(ARM.k===k&&!armed(k)){renderCtrl(true);}},5200);return false;}
 
 /* rendering */
 let lastFull=0;const cmsg=t=>{$('cmsg').textContent=t;},cstate=t=>{$('cstate').textContent=t;};

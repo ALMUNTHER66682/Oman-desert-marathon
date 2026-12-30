@@ -332,6 +332,8 @@ body.knoscroll{overflow:hidden}
 #crecbox.nopt #cmode{display:none}#cstats.jhide{display:none}
 #crecbox.ml #cbackrow{order:4}#cback{border:2px solid var(--navy);font-weight:800}#cback.arm{background:#b42318;color:#fff;border-color:#b42318}
 .plsum{font:800 17px Tajawal,sans-serif;cursor:pointer;padding:6px 0}#cplace.off{display:none}
+details.wipe{margin-top:18px;border-top:1px solid var(--line,#ddd);padding-top:10px}details.wipe>summary{cursor:pointer;font-weight:800;color:#b42318}
+.qksep{grid-column:1/-1;margin:10px 0 2px;font-weight:700}#cdirrow .cbtn{flex:1 1 40%;min-height:56px;font-size:18px}#cqk .hp{border-style:dashed}
 #cmsg,#qkmsg,#plmsg{font-size:17px;line-height:1.5;padding:0;border-radius:10px}
 #cmsg.m-ok,#qkmsg.m-ok,#plmsg.m-ok{background:light-dark(#e3f4ea,#163826);color:light-dark(#14532d,#bbf7d0);padding:10px 12px}
 #cmsg.m-wait,#qkmsg.m-wait,#plmsg.m-wait{background:light-dark(#fff3c4,#3b2f00);color:light-dark(#5c4300,#fde68a);padding:10px 12px}
@@ -395,6 +397,7 @@ body.knoscroll{overflow:hidden}
     <div class="row" id="cbibrow"><input id="cbib" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="اكتب الرقم" class="bigin"><button class="cbtn" id="crec" type="button">تسجيل مرور</button><button class="cbtn alt" id="cundo" type="button">تراجع</button></div>
     <p id="cmsg" class="msg" aria-live="polite"></p>
     <div class="row" id="cbackrow" hidden><button class="cbtn alt" type="button" id="cback"></button></div>
+    <div class="row dirrow" id="cdirrow" hidden><button class="cbtn" type="button" data-d="out">ذاهب</button><button class="cbtn" type="button" data-d="back">عائد</button></div>
     <div class="row" id="cnoterow"><input id="cnote" placeholder="ملاحظة للحالة الطارئة أو الانسحاب (اختياري)" aria-label="ملاحظة" style="flex:1 1 220px"><button class="cbtn bad" id="cmed" type="button">حالة طارئة</button><button class="cbtn bad alt" id="cdnf" type="button">انسحاب</button></div>
     <ol id="clog" class="small log"></ol>
     <p class="small" id="crechelp">يُؤخذ الوقت لحظة الضغط. التسجيل في أي نقطة على المسار يحدّث موقع المتسابق وسرعته التقديرية من النقطة السابقة.</p>
@@ -429,6 +432,7 @@ body.knoscroll{overflow:hidden}
    <label class="lbl" for="crst">نقطة الحكم</label>
    <div class="row"><select id="crst" style="flex:1 1 260px"></select><input id="crkm" inputmode="decimal" placeholder="المسافة بالكيلومتر" aria-label="المسافة من خط الانطلاق بالكيلومتر" style="flex:1 1 140px" hidden></div>
    <div class="row"><input id="crbib" inputmode="numeric" autocomplete="off" placeholder="رقم الصدر" aria-label="رقم الصدر" style="flex:1 1 120px"><input id="crtime" type="time" step="1" aria-label="وقت المرور كما قرأه الحكم" style="flex:1 1 140px"><input id="crwho" autocomplete="off" placeholder="من أبلغ (اسم الحكم)" aria-label="من أبلغ" style="flex:1 1 160px"></div>
+   <div class="chips" id="crdir" role="group" aria-label="الاتجاه إن سأل"><button type="button" data-rd="out" aria-pressed="false">ذاهب</button><button type="button" data-rd="back" aria-pressed="false">عائد</button></div>
    <div class="row"><button class="cbtn" id="crgo" type="button">أدخل المرور</button></div>
    <p id="crmsg" class="msg" aria-live="polite"></p>
   </div>
@@ -478,6 +482,12 @@ body.knoscroll{overflow:hidden}
    <textarea id="ccsv" dir="auto" placeholder="1001, سالم الحارثي, 42, M, OMN"></textarea>
    <div class="row"><button class="cbtn" id="cimp" type="button">تحميل المتسابقين</button></div>
    <p id="cimsg" class="msg" aria-live="polite"></p>
+   <details id="cwipe" class="wipe"><summary>مسح بيانات البروفة</summary>
+    <p class="small">يمسح كل المتسابقين وأوقاتهم، وإشارات الانطلاق، والتنبيهات، ورسائل الطاقم، ورسائل التشجيع، لتبدأ القائمة الحقيقية من الصفر. لا يمس حسابات الطاقم ولا رموز التتبع ولا الأدلة. يعمل قبل يوم السباق فقط.</p>
+    <label class="lbl" for="cwipein">للتأكيد اكتب كلمة: مسح</label>
+    <div class="row"><input id="cwipein" autocomplete="off" dir="auto" style="flex:1 1 120px"><button class="cbtn bad" id="cwipego" type="button">امسح بيانات البروفة</button></div>
+    <p id="cwipemsg" class="msg" aria-live="polite"></p>
+   </details>
   </div>
   <div class="ccard" id="cnames">
    <div class="chd"><h2>إرسال قوائم الأسماء للمنظمين</h2></div>
@@ -597,7 +607,9 @@ window.ODM_GH=true;
  var cfg=window.ODM_FIREBASE,owner=String(window.ODM_OWNER||'').trim().toLowerCase();
  var ok=!!(cfg&&cfg.apiKey&&cfg.projectId&&!/PASTE|xxxx/i.test(cfg.apiKey+cfg.projectId)&&window.firebase);
  var fs=null,auth=null,ready=Promise.resolve(null),signedIn=function(){return !!(auth&&auth.currentUser);};
- if(ok){try{firebase.initializeApp(cfg);fs=firebase.firestore();auth=firebase.auth();
+ if(ok){try{firebase.initializeApp(cfg);fs=firebase.firestore();
+    try{var wantP=/control/.test(location.hash)||localStorage.getItem('odm-staffdev')==='1';if(wantP&&fs.enablePersistence){window.ODM_PERSIST='try';fs.enablePersistence({synchronizeTabs:true}).then(function(){window.ODM_PERSIST='on';},function(){window.ODM_PERSIST='off';});}}catch(e){window.ODM_PERSIST='off';}
+    auth=firebase.auth();
    ready=new Promise(function(res){var un=auth.onAuthStateChanged(function(u){un();res(u);});});}catch(e){ok=false;console.error(e);}}
  var FV=function(){return firebase.firestore.FieldValue;},FP=function(p){return new (Function.prototype.bind.apply(firebase.firestore.FieldPath,[null].concat(p)))();};
  function conv(e){var c=e&&e.code;return{code:c==='permission-denied'?'invalid_argument':c==='resource-exhausted'?'quota_exceeded':c==='invalid-argument'?'invalid_argument':'unavailable',message:String(e&&e.message||e)};}
@@ -627,7 +639,7 @@ window.ODM_GH=true;
    var m=el('clmsg'),u=el('clu').value.trim(),p=el('clp').value;if(!ok){m.textContent='لم يُربط Firebase بعد. أكمل خطوات الإعداد في ملف firebase-config.js.';return;}
    if(!u||!p){m.textContent='اكتب اسم المستخدم والرقم السري.';return;}m.textContent='جارٍ الدخول…';
    auth.signInWithEmailAndPassword(u.indexOf('@')<0?u.toLowerCase()+'@'+String(cfg.authDomain||'staff.local').toLowerCase():u,p).then(function(){location.reload();},function(err){var c=err&&err.code||'';m.textContent=/wrong-password|invalid-credential|user-not-found|invalid-email|invalid-login/.test(c)?'اسم المستخدم أو الرقم السري غير صحيح.':/too-many-requests/.test(c)?'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.':'تعذّر الدخول. تأكد من الاتصال وحاول مرة أخرى.';});},true);}
-  var o=el('cout');if(o)o.addEventListener('click',function(e){if(!signedIn())return;e.stopImmediatePropagation();auth.signOut().then(function(){location.reload();});},true);
+  var o=el('cout');if(o)o.addEventListener('click',function(e){if(!signedIn())return;e.stopImmediatePropagation();auth.signOut().then(function(){var L=[];try{L=JSON.parse(localStorage.getItem('odm-pend')||'[]');}catch(e){}if(L.length||!fs.terminate)return;return fs.terminate().then(function(){return fs.clearPersistence();});}).catch(function(){}).then(function(){location.reload();});},true);
   if(el('clu')){el('clu').placeholder='اسم المستخدم';el('clu').setAttribute('aria-label','اسم المستخدم');el('clu').autocomplete='email';}
   if(el('clp')){el('clp').placeholder='كلمة المرور';el('clp').setAttribute('aria-label','كلمة المرور');}
   var lp=document.querySelector('#clogin p.small');if(lp)lp.textContent='ادخل باسم المستخدم والرقم السري اللذين أعطاك إياهما المنظم. مالك الصفحة يدخل ببريده. تظهر لك اللوحة بحسب صلاحيتك.';
@@ -703,7 +715,9 @@ const clockFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Muscat',hour:'2-d
 /* view of a runner at time t: only splits at or before t count */
 const DEFPACE={'2.5':480,'5':360,'10':390,'21':420,'42':450}; // assumed ms per metre (= s per km) until judges record anyone
 const med=a=>{if(!a.length)return null;a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;};
-function stats(r,t){const g=gun(r),c0=r.cps[0],first=[],ratio=[];
+/* pace figures for a race are the same for every runner at one moment: keep them a short while instead of working them out for each runner */
+const STC=new Map();function stats(r,t){const ck=r.id+'|'+Math.floor(t/1000),hit=STC.get(ck);if(hit&&Date.now()-hit.at<400)return hit.v;const v=stats0(r,t);if(STC.size>50)STC.clear();STC.set(ck,{at:Date.now(),v});return v;}
+function stats0(r,t){const g=gun(r),c0=r.cps[0],first=[],ratio=[];
  for(const rn of S.runners){if(rn.race!==r.id)continue;const sp=rn.splits||{},v=k=>typeof sp[k]==='number'&&sp[k]<=t?sp[k]:null;
   const a=v(c0.id);if(a!=null&&a>g)first.push((a-g)/c0.d);
   const tu=v('turn'),f=v('fin');if(tu!=null&&f!=null&&tu>g&&f>tu)ratio.push(((f-tu)/r.turn)/((tu-g)/r.turn));}
@@ -874,6 +888,24 @@ const STN=[
  {id:'k15',ar:'15 كم: الماراثون ذهاباً وعودة',map:{'42':['k15o','k15b']}},
  {id:'t5',ar:'21 كم: التفاف الماراثون',map:{'42':['turn']}},
  {id:'pt',ar:'نقطة أخرى على المسار (أحددها)'}];
+/* races that pass a judging point without it being one of their own judging points: recorded out and back, to help show the position */
+const PASSD={t1:'2.5',t2:'5',t3:'10'};
+const passD=id=>PASSD[id]?RB[PASSD[id]].turn:null;
+const passRaces=id=>{const d0=passD(id),st=STN.find(x=>x.id===id);if(d0==null||!st)return[];return RACES.filter(r=>!st.map[r.id]&&r.turn>d0+40).map(r=>r.id);};
+const passKeys=id=>['h'+id+'o','h'+id+'b'];
+/* out or back at one place: from the runner's own records and time. ask = not clear, the judge says. */
+function dirAt(rn,x,t,r,d0,ko,kb,get,force){const d1=2*r.turn-d0,to=get(ko),tb=get(kb),lastD=x.last?x.last.d:0;
+ const gap=Math.max(3*60000,(d1-d0)/1000*r.pace[0]*1000*0.8);
+ if(to!=null&&tb!=null)return{dup:1,k0:kb,err:`رقم ${rn.bib} مسجّل هنا ذهاباً وعودة مسبقاً. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`};
+ const tooSoon=()=>({err:`رقم ${rn.bib} سُجّل هنا في طريق الذهاب قبل دقائق، فلم أسجّله مرة ثانية.`,soon:1});
+ if(force==='out'){if(to!=null)return{dup:1,k0:ko,err:`رقم ${rn.bib} مسجّل هنا ذاهباً مسبقاً.`};if(tb!=null||lastD>d0+50)return{err:`رقم ${rn.bib} سُجّل بعد هذه النقطة، فلا يُسجَّل هنا ذاهباً.`};return{dir:'out',k:ko,d:d0};}
+ if(lastD>d1+50)return{err:`رقم ${rn.bib} سُجّل بعد هذه النقطة في طريق العودة (${ptAr(x.last,r)} عند ${tm(x.last.t).slice(0,5)}).`};
+ if(force==='back'){if(tb!=null)return{dup:1,k0:kb,err:`رقم ${rn.bib} مسجّل هنا عائداً مسبقاً.`};if(to!=null&&t-to<gap)return tooSoon();return{dir:'back',k:kb,d:d1};}
+ if(to!=null)return t-to<gap?tooSoon():{dir:'back',k:kb,d:d1};
+ if(tb!=null)return{dup:1,k0:kb,err:`رقم ${rn.bib} مسجّل هنا عائداً مسبقاً. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`};
+ if(lastD>d0+50)return{dir:'back',k:kb,d:d1};
+ if(t-x.g<d1/1000*r.pace[0]*1000*0.8)return{dir:'out',k:ko,d:d0};
+ return{ask:1,err:`هل رقم ${rn.bib} ${rn.name} ذاهب أم عائد؟ لم يُسجَّل قبل هذه النقطة ما يدل على اتجاهه. اضغط «ذاهب» أو «عائد».`};}
 let ST={id:''};try{const v=JSON.parse(localStorage.getItem('odm-st2')||'null');if(v&&STN.some(x=>x.id===v.id))ST={id:v.id,d0:typeof v.d0==='number'?v.d0:null};}catch(e){}
 const saveST=()=>{try{localStorage.setItem('odm-st2',JSON.stringify(ST))}catch(e){}};
 const stLabel=()=>!ST.id?'لم تختر نقطتك بعد':ST.id==='pt'?(ST.d0!=null?'نقطة على بعد '+(ST.d0/1000).toFixed(2)+' كم من خط الانطلاق':'نقطة لم تُحدَّد بعد'):STN.find(x=>x.id===ST.id).ar;
@@ -916,7 +948,33 @@ const AD0=s=>String(s??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(
 const meUid=()=>String(S.me.uid||myStaff()?.id||'');
 const NET={wait:0,on:navigator.onLine!==false};
 async function upRunner(bib,patch,extra){if(S.mode==='sample'){const rn=findRunner(bib);if(rn){merge(rn,patch);if(extra)for(const k of['by','dnfBy'])if(k in extra){if(k==='by'){rn.by=rn.by||{};for(const q in extra.by){if(extra.by[q]==null)delete rn.by[q];else rn.by[q]=extra.by[q];}}else rn[k]=extra[k]??'';}}return;}
- NET.wait++;renderNet();try{const pr=S.db.doc('runners/'+bib).update(extra?{...patch,...extra}:patch);if(window.ODM_sumRun)ODM_sumRun(bib,patch);await pr;}finally{NET.wait--;renderNet();}}
+ NET.wait++;renderNet();const lid=pendLog(bib,patch,extra);try{const pr=S.db.doc('runners/'+bib).update(extra?{...patch,...extra}:patch);if(window.ODM_sumRun)ODM_sumRun(bib,patch);await pr;}finally{pendDrop(lid);NET.wait--;renderNet();}}
+/* records waiting for the network are also noted on the phone, so that after the page was closed or reloaded the judge is told what was sent and what was not */
+function pendRead(){try{const L=JSON.parse(localStorage.getItem('odm-pend')||'[]');return Array.isArray(L)?L:[];}catch(e){return[];}}
+function pendWrite(L){try{if(L.length)localStorage.setItem('odm-pend',JSON.stringify(L.slice(-300)));else localStorage.removeItem('odm-pend');}catch(e){}}
+function pendLog(bib,patch,extra){if(S.mode!=='live')return '';const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const k=extra&&typeof extra.k==='string'?extra.k:'',st=patch&&'status' in patch?String(patch.status||''):null,t=k&&(patch.splits?.[k]??patch.seen?.[k]?.t);
+ const un=k&&((patch.splits&&patch.splits[k]===null)||(patch.seen&&patch.seen[k]===null));let L=pendRead();
+ if(un){const n0=L.length;L=L.filter(x=>!(x.b===String(bib)&&x.k===k&&x.st!=='undo'));if(L.length<n0){pendWrite(L);return '';}}
+ L.push({id,u:meUid(),b:String(bib),k,st:un?'undo':st,t:typeof t==='number'?t:Date.now()});pendWrite(L);return id;}
+function pendDrop(id){if(!id)return;pendWrite(pendRead().filter(x=>x.id!==id));}
+const PEND={done:false,mine:[],other:0};
+setInterval(()=>{if(!PEND.done&&S.mode==='live'&&meUid())renderNet();},2000);
+function pendDesc(x){const rn=findRunner(x.b),nm=rn?' '+rn.name:'';if(x.st==='undo')return `التراجع عن تسجيل رقم ${x.b}${nm}${CPAR[x.k]?' عند '+CPAR[x.k]:''}`;if(x.k)return `رقم ${x.b}${nm}${CPAR[x.k]?' عند '+CPAR[x.k]:''} (${tm(x.t)})`;return x.st==='DNF'?`انسحاب رقم ${x.b}${nm}`:`إعادة رقم ${x.b}${nm} إلى السباق`;}
+function pendCheck(){if(PEND.done||S.mode!=='live'||!meUid()||!S.runners.length)return;PEND.done=true;const me=meUid(),L=pendRead();
+ PEND.mine=L.filter(x=>x.u===me);PEND.other=L.filter(x=>x.u!==me).length;if(!PEND.mine.length&&!PEND.other)return;
+ if(PEND.mine.length){NET.wait+=PEND.mine.length;for(const x of PEND.mine)pendAdd(x.b,1);renderNet();
+  const raw=(()=>{try{return firebase.firestore();}catch(e){return null;}})();
+  const w=raw&&raw.waitForPendingWrites?raw.waitForPendingWrites():Promise.resolve();
+  w.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,1500))).then(()=>{const ids=new Set(PEND.mine.map(x=>x.id));pendWrite(pendRead().filter(x=>!ids.has(x.id)));
+   let sent=0;const bad=[];for(const x of PEND.mine){const rn=findRunner(x.b);pendAdd(x.b,-1);NET.wait--;
+    const ok=rn&&(x.st==='undo'?!(rn.by?.[x.k]===me):x.k?(rn.by?.[x.k]===me):(x.st!=null&&String(rn.status||'')===x.st));
+    if(ok){sent++;logRow(pendDesc(x)+' · أُرسل');if(window.ODM_sumRun)ODM_sumRun(x.b);continue;}
+    const ot=x.k&&rn&&x.st!=='undo'?(rn.splits?.[x.k]??rn.seen?.[x.k]?.t??null):null;
+    if(ot!=null){logRow('• '+pendDesc(x)+' · مسجّل مسبقاً عند '+tm(ot));bad.push(`${pendDesc(x)}: لم يُرسل لأنه مسجّل مسبقاً عند ${tm(ot)}، ويبقى المسجّل.`);}
+    else{const li=logRow('✗ لم يُحفظ: '+pendDesc(x));li.classList.add('bad');bad.push(`✗ لم يُحفظ ${pendDesc(x)}. أبلغ إدارة السباق بما كتبته على الورق.`);}}
+   renderNet();afterData();cmsg((sent?`أُرسل ${sent} تسجيل كان محفوظاً في جوالك.`:'')+(bad.length?(sent?' ':'')+bad.join(' '):''));});}
+ if(PEND.other)renderNet();}
 async function addAlert(a){const id='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(S.mode==='sample'){SALERTS.push({id,...a});return;}await S.db.doc('alerts/'+id).set(a);}
 async function upAlert(id,patch){if(S.mode==='sample'){const a=SALERTS.find(x=>x.id===id);if(a)merge(a,patch);return;}await S.db.doc('alerts/'+id).update(patch);}
 S.log=[];const SLOG=[];
@@ -933,7 +991,7 @@ async function guard(fn,out){const recs=[],mo=new MutationObserver(r=>recs.push(
 function need(l,out){if(can(l))return true;out(acc()==='none'?'لا تملك صلاحية بعد. اطلب من مالك الصفحة منحك صلاحية من قسم الطاقم.':l==='full'?'هذا الإجراء يحتاج صلاحية كاملة.':'هذا الإجراء يحتاج صلاحية تسجيل المرور.');return false;}
 
 /* recording */
-function whereFor(rn,st0,t0){
+function whereFor(rn,st0,t0,force){
  const P=st0||ST,r=RB[rn.race],t=t0??now(),x=view(rn,t);
  if(x.fin)return{err:`رقم ${rn.bib} أنهى السباق مسبقاً.`};
  if(t<x.g)return{err:`سباق ${kmA(r)} لم يبدأ بعد.`};
@@ -948,10 +1006,18 @@ function whereFor(rn,st0,t0){
   const e=x.d??0;c.sort((a,b)=>Math.abs(a-e)-Math.abs(b-e));return{d:Math.round(c[0])};
  }
  const st=STN.find(q=>q.id===P.id),ids=st.map[rn.race];
+ if(!ids&&passRaces(P.id).includes(rn.race)){const[ko,kb]=passKeys(P.id),T=t,g=k=>{const q=rn.seen?.[k];return q&&typeof q.t==='number'&&q.t<=T?q.t:null;};
+  const w=dirAt(rn,x,t,r,passD(P.id),ko,kb,g,force);if(w.err)return w;return{d:w.d,key:w.k,help:1,dir:w.dir};}
  if(!ids)return{err:`رقم ${rn.bib} في سباق ${kmA(r)}، ولا يُسجَّل عند هذه النقطة.`};
+ if(ids.length===2){const c0=r.cps.find(c=>c.id===ids[0]),T=t,g=k=>{const v=rn.splits?.[k];return typeof v==='number'&&v<=T?v:null;};
+  const w=dirAt(rn,x,t,r,c0.d,ids[0],ids[1],g,force);if(w.err){if(w.dup){const bw=staffList().find(q=>q.id===rn.by?.[w.k0]);w.err+=bw?` سجّله ${bw.name}.`:'';}return w;}return{cp:w.k};}
  const cp=ids.find(i=>x.sp[i]==null);if(!cp){const k0=ids[ids.length-1],bw=staffList().find(s=>s.id===rn.by?.[k0]);return{dup:1,err:`رقم ${rn.bib} مسجّل هنا مسبقاً عند ${tm(x.sp[k0]).slice(0,5)}${bw?'، سجّله '+bw.name:''}. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`};}
  if((cp==='k10b'&&t-x.sp.k10o<30*60000)||(cp==='k15b'&&t-x.sp.k15o<30*60000))return{err:`رقم ${rn.bib} سُجّل هنا في طريق الذهاب قبل دقائق، فلم أسجّله مرة ثانية.`};
  return{cp};}
+const DIRQ={bib:'',out:null};
+function dirHide(){const r=$('cdirrow');if(r)r.hidden=true;DIRQ.bib='';}
+function dirAsk(rn,at,out){const r=$('cdirrow');at.after(r);r.hidden=false;DIRQ.bib=rn.bib;DIRQ.out=out;r.querySelector('[data-d="out"]').textContent=`${rn.bib} ذاهب`;r.querySelector('[data-d="back"]').textContent=`${rn.bib} عائد`;}
+$('cdirrow').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b||!DIRQ.bib)return;const bib=DIRQ.bib,out=DIRQ.out;dirHide();await recPass(bib,out,b.dataset.d);if(typeof qkRender==='function')qkRender();});
 const logRow=t=>{const li=document.createElement('li');li.textContent=t;const L=$('clog');L.prepend(li);while(L.children.length>8){const o=[...L.children].reverse().find(x=>!x.classList.contains('pend'));if(!o)break;o.remove();}return li;};
 const REC={seq:0,pend:new Map()};
 const pendAdd=(b,d)=>{const v=(REC.pend.get(b)||0)+d;if(v>0)REC.pend.set(b,v);else REC.pend.delete(b);};
@@ -960,21 +1026,23 @@ async function saveRec(bib,patch,extra,u,line,out,tail){backHide();
  const seq=++REC.seq,li=logRow('⏳ '+line+' · ينتظر الإرسال');li.classList.add('pend');pendAdd(bib,1);
  const p=upRunner(bib,patch,extra);S.last.push(u);if(S.mode==='sample')afterData();else qkRender();out('جارٍ الحفظ: '+line);
  p.then(()=>{li.textContent=line;li.classList.remove('pend');pendAdd(bib,-1);if(seq===REC.seq)out('تم الحفظ. '+line+(tail||''));logAct('تم الحفظ. '+line);afterData();},
-  e=>{li.classList.remove('pend');pendAdd(bib,-1);S.last=S.last.filter(x=>x!==u);const rn2=findRunner(bib),k=u.key,ot=rn2&&(rn2.splits?.[k]??null),ob=rn2&&rn2.by?.[k];
+  async e=>{li.classList.remove('pend');pendAdd(bib,-1);S.last=S.last.filter(x=>x!==u);let rn2=findRunner(bib);const k=u.key;
+  if(e&&/permission|denied|invalid_argument/i.test(String(e.code||e.message))&&S.db){try{const sn=await S.db.doc('runners/'+bib).get(),dd=sn&&sn.data&&sn.data();if(dd)rn2={...dd};}catch(x){}}
+  const ot=rn2&&(rn2.splits?.[k]??rn2.seen?.[k]?.t??null),ob=rn2&&rn2.by?.[k];
   if(ot!=null&&ob&&ob!==meUid()){li.textContent='• '+line+' · أدخلته الإدارة مسبقاً';out(`لم يُرسل تسجيلك لرقم ${bib}، لأنه مسجّل مسبقاً عند ${tm(ot)}${rn2.rad?.[k]?' (من اللاسلكي)':''}. يبقى المسجّل، ولا تحتاج أن تفعل شيئاً.`);}
   else{li.textContent='✗ لم يُحفظ: '+line;li.classList.add('bad');out(errText(e)+' رقم '+bib+'.');}afterData();});
  const res=await Promise.race([p.then(()=>'ok',()=>'err'),new Promise(r=>setTimeout(()=>r('slow'),2500))]);
  if(res==='slow'&&seq===REC.seq)out('حُفظ في جوالك وينتظر الشبكة: '+line+'. سجّل التالي، ويُرسل وحده حين تعود الشبكة. لا تغلق الصفحة.');
  return res;}
-async function recPass(bib,out){if(!need('partial',out))return;bib=AD0(bib);if(!bib)return out('اكتب رقم الصدر أولاً.');
+async function recPass(bib,out,force){dirHide();if(!need('partial',out))return;bib=AD0(bib);if(!bib)return out('اكتب رقم الصدر أولاً.');
  if(!ST.id)return out('اختر نقطتك أولاً من خانة «نقطتي على المسار» في الأعلى، ثم سجّل.');
  const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين. تأكد من الرقم.`);
  if(view(rn,now()).status){backOffer(rn,out,`رقم ${bib} ${rn.name} مسجّل منسحباً.`,out===cmsg?$('cmsg'):$('qkmsg'));return;}
  if(REC.pend.has(rn.bib))return out(`رقم ${bib} سُجّل قبل لحظات وينتظر الإرسال. لا تسجّله مرة ثانية.`);
- const w=whereFor(rn);if(w.err){out(w.err);return w.dup?'dup':undefined;}const t=now(),r=RB[rn.race],x=view(rn,t);
+ const w=whereFor(rn,null,null,force);if(w.ask){out(w.err);dirAsk(rn,out===cmsg?$('cmsg'):$('qkmsg'),out);return;}if(w.err){out(w.err);return w.dup?'dup':undefined;}const t=now(),r=RB[rn.race],x=view(rn,t);
  if(w.cp==='fin'&&ST.id==='fin'&&x.sp.turn==null&&!((x.d??0)>r.turn)&&!arm('finq'+rn.bib))return out(`انتبه: رقم ${rn.bib} لم يُسجَّل عند نقطة الالتفاف، وهذه النقطة خط النهاية. إن كان يعبر خط النهاية الآن، فاضغط مرة ثانية خلال 5 ثوانٍ. وإن كان في بداية سباقه، فلا تسجّله.`);
- const key=w.cp||('s'+Math.round(t).toString(36)),patch=w.cp?{splits:{[w.cp]:t}}:{seen:{[key]:{t,d:w.d}}};
- const line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${w.cp?CPAR[w.cp]:kmAr(w.d,r)} عند ${tm(t)}`;
+ const key=w.cp||w.key||('s'+Math.round(t).toString(36)),patch=w.cp?{splits:{[w.cp]:t}}:{seen:{[key]:{t,d:w.d}}};
+ const line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${w.cp?CPAR[w.cp]:kmAr(w.d,r)}${w.help?' (مرور يساعد في تحديد موقعه)':''} عند ${tm(t)}`;
  return saveRec(rn.bib,patch,{by:{[key]:meUid()||null},k:key},{bib:rn.bib,cp:w.cp,key},line,out,S.mode==='live'&&!S.guns[r.id]?`. إشارة انطلاق سباق ${kmA(r)} لم تُسجَّل، فيُحسب الوقت من الموعد المخطط.`:'');}
 async function recFinish(bib,out){if(!need('partial',out))return;const rn=findRunner(bib);if(!rn)return;const x=view(rn,now());if(x.fin)return out(`رقم ${bib} أنهى السباق مسبقاً.`);if(x.status)return out(`رقم ${bib} مسجّل منسحباً.`);if(now()<x.g)return out('السباق لم يبدأ بعد.');
  if(REC.pend.has(rn.bib))return out(`رقم ${bib} سُجّل قبل لحظات وينتظر الإرسال.`);
@@ -983,9 +1051,12 @@ async function recFinish(bib,out){if(!need('partial',out))return;const rn=findRu
 function mineKey(rn,key){return!!key&&(can('full')||(rn.by&&rn.by[key]&&rn.by[key]===meUid()));}
 async function undoKey(bib,key,out){const rn=findRunner(bib);if(!rn)return;const isCp=rn.splits&&rn.splits[key]!=null||RB[rn.race]?.cps.some(c=>c.id===key);
  if(!mineKey(rn,key))return out(`تسجيل رقم ${bib} هذا من حساب آخر، فلا يُلغى من هنا. أبلغ إدارة السباق إن كان خطأ.`);
- await guard(async()=>{await upRunner(bib,isCp?{splits:{[key]:null}}:{seen:{[key]:null}},{by:{[key]:null},k:key});S.last=S.last.filter(l=>!(l.bib===bib&&l.key===key));
+ const p=upRunner(bib,isCp?{splits:{[key]:null}}:{seen:{[key]:null}},{by:{[key]:null},k:key});S.last=S.last.filter(l=>!(l.bib===bib&&l.key===key));
   for(const li of $('clog').children)if(li.textContent.startsWith(bib+' ')&&!li.classList.contains('undone')){li.classList.add('undone');li.textContent='↩ أُلغي: '+li.textContent;break;}
-  out('تم التراجع عن تسجيل رقم '+bib+' '+rn.name+'. سجّل الرقم الصحيح إن كان هناك خطأ.');},out);}
+  const msg='تم التراجع عن تسجيل رقم '+bib+' '+rn.name+'. سجّل الرقم الصحيح إن كان هناك خطأ.';out(msg);logAct(msg);if(S.mode==='sample')afterData();
+  const res=await Promise.race([p.then(()=>'ok',e=>({e})),new Promise(r=>setTimeout(()=>r('slow'),2500))]);
+  if(res&&res.e){out(errText(res.e)+' رقم '+bib+'.');afterData();return;}
+  if(res==='slow'){out(msg+' التراجع محفوظ في جوالك وينتظر الشبكة. لا تضغط «تراجع» مرة ثانية إلا لتسجيل آخر خاطئ.');p.catch(e=>out(errText(e)+' رقم '+bib+'.'));}}
 async function undo(out){if(!need('partial',out))return;const l=S.last[S.last.length-1];if(!l)return out('لا يوجد ما يُتراجع عنه. «تراجع» يلغي فقط ما سجّلته أنت من هذا الجوال منذ فتحت الصفحة.');
  S.last.pop();if(l.key)return undoKey(l.bib,l.key,out);
  await guard(async()=>{await upRunner(l.bib,l.cp?{splits:{[l.cp]:null}}:{seen:{[l.key]:null}});out('تم التراجع عن آخر تسجيل لرقم '+l.bib+'.');},out);}
@@ -1117,7 +1188,7 @@ $('cmed').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)retur
 (function(){const sel=$('crst'),km=$('crkm');sel.innerHTML=`<option value="" disabled selected>اختر نقطة الحكم ▾</option>`+STN.map(x=>`<option value="${x.id}">${x.ar}</option>`).join('');
  sel.addEventListener('change',()=>{km.hidden=sel.value!=='pt';});
  const out=t=>{$('crmsg').textContent=t;};
- const dayStart=t=>{const H=4*3600e3,D=86400e3;return Math.floor((t+H)/D)*D-H;};
+ let RDIR='';const dayStart=t=>{const H=4*3600e3,D=86400e3;return Math.floor((t+H)/D)*D-H;};
  $('crgo').addEventListener('click',async()=>{if(!need('full',out))return;
   const sid=sel.value;if(!sid)return out('اختر نقطة الحكم أولاً.');
   let P={id:sid,d0:null};if(sid==='pt'){const v=parseFloat(AD0(km.value));if(!(v>=0&&v<=LEN/1000))return out('اكتب مسافة نقطة الحكم بالكيلومتر.');P.d0=Math.round(v*1000);}
@@ -1127,7 +1198,7 @@ $('cmed').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)retur
   if(t>T+60e3)return out(`الوقت ${tv} لم يأتِ بعد. تأكد من الوقت.`);
   if(t<g)return out(`الوقت ${tv} قبل انطلاق سباق ${kmA(r)} (${tm(g)}). تأكد من الوقت.`);
   if(rn.status)return out(`رقم ${bib} مسجّل منسحباً. أعده إلى السباق من «التنبيهات» أولاً إن كان ذلك خطأ.`);
-  const w=whereFor(rn,P,t);if(w.err&&!/مسبقاً/.test(w.err))return out(w.err);
+  const w=whereFor(rn,P,t,RDIR||undefined);if(w.ask)return out(`هل رقم ${bib} كان ذاهباً أم عائداً عند هذه النقطة؟ اختر «ذاهب» أو «عائد» فوق الزر، ثم «أدخل المرور».`);if(w.err&&!/مسبقاً/.test(w.err))return out(w.err);
   let cp=w.cp,key,patch,line;
   if(!cp&&w.d==null){const st=STN.find(q=>q.id===sid),ids=st&&st.map&&st.map[rn.race];cp=ids&&ids.find(i=>rn.splits?.[i]==null)||ids&&ids[ids.length-1];if(!cp)return out(w.err||'لا يمكن إدخال هذا المرور.');}
   const ci=cp?r.cps.findIndex(q=>q.id===cp):-1,bad=cp&&r.cps.find((c,i)=>c.id!==cp&&rn.splits?.[c.id]!=null&&((i>ci&&rn.splits[c.id]<t)||(i<ci&&rn.splits[c.id]>t)));
@@ -1135,9 +1206,10 @@ $('cmed').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)retur
   const who=String($('crwho').value||'').trim().slice(0,40),me=meUid(),nm=(myStaff()?.name||(ownerIn()?'مالك الصفحة':''));
   if(cp){key=cp;patch={splits:{[cp]:t}};line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${CPAR[cp]} عند ${tm(t)}`;
    const old=rn.splits?.[cp];if(old!=null&&!arm('radio'+bib+cp)){const ob=staffList().find(s=>s.id===rn.by?.[cp]);return out(`رقم ${bib} مسجّل مسبقاً في ${CPAR[cp]} عند ${tm(old)}${ob?' من '+ob.name:''}. لتستبدل الوقت بـ ${tm(t)} اضغط «أدخل المرور» مرة ثانية خلال 5 ثوانٍ.`);}}
-  else{key='s'+Math.round(t).toString(36);patch={seen:{[key]:{t,d:w.d}}};line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${kmAr(w.d,r)} عند ${tm(t)}`;}
+  else{key=w.key||('s'+Math.round(t).toString(36));patch={seen:{[key]:{t,d:w.d}}};line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${kmAr(w.d,r)} عند ${tm(t)}`;}
   await guard(async()=>{await upRunner(rn.bib,patch,{by:{[key]:me||null},k:key,rad:{[key]:(who?'أبلغ '+who+'، ':'')+'أدخله '+(nm||'الإدارة')}});
-   out('تم الحفظ من اللاسلكي. '+line+(who?' · أبلغ '+who:'')+'.');$('crbib').value='';$('crtime').value='';$('crbib').focus();},out);});})();
+   out('تم الحفظ من اللاسلكي. '+line+(who?' · أبلغ '+who:'')+'.');$('crbib').value='';$('crtime').value='';RDIR='';for(const c of $('crdir').children)c.setAttribute('aria-pressed','false');$('crbib').focus();},out);});
+ $('crdir').addEventListener('click',e=>{const b=e.target.closest('[data-rd]');if(!b)return;RDIR=RDIR===b.dataset.rd?'':b.dataset.rd;for(const c of $('crdir').children)c.setAttribute('aria-pressed',String(c.dataset.rd===RDIR));});})();
 /* place a runner: any judge, any judging point or a touch on the map; the judge's own point stays as it is */
 (function(){const sel=$('plst'),out=t=>{$('plmsg').textContent=t;};let DIR='',SPOT=null;
  const SD=()=>({fin:0,t1:RB['2.5'].turn,t2:RB['5'].turn,t3:RB['10'].turn,t4:RB['21'].turn,k15:15000,t5:RB['42'].turn});
@@ -1161,17 +1233,19 @@ $('cmed').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)retur
   if(res==='ok'||res==='slow'){$('plbib').value='';SPOT=null;if(v==='map')sel.value='';DIR='';for(const x of $('pldir').children)x.setAttribute('aria-pressed','false');}});
 })();
 /* colour the result: green saved, yellow waiting or warning, red not saved or refused */
-function msgKind(t){t=String(t||'');return /^(تم |تم\.|سُجّل|أُعيد|تم الحفظ)/.test(t)?'m-ok':/^(جارٍ|حُفظ في جوالك|انتبه|لا يوجد ما)/.test(t)||/مرة ثانية خلال 5 ثوانٍ|ينتظر الشبكة|مسجّل هنا مسبقاً|لا تحتاج أن تفعل شيئاً/.test(t)?'m-wait':t?'m-bad':'';}
+function msgKind(t){t=String(t||'');return /^(تم |تم\.|سُجّل|أُعيد|تم الحفظ)/.test(t)?'m-ok':/^(جارٍ|حُفظ في جوالك|انتبه|لا يوجد ما|نقطتك الآن|اخترت مكاناً|هل رقم|لم يُرسل تسجيلك|أُرسل )/.test(t)||/مرة ثانية خلال 5 ثوانٍ|فلم أسجّله مرة ثانية|ينتظر الشبكة|مسجّل هنا مسبقاً|لا تحتاج أن تفعل شيئاً/.test(t)?'m-wait':t?'m-bad':'';}
 for(const id of['cmsg','qkmsg','plmsg']){const el=$(id);if(!el)continue;new MutationObserver(()=>{const k=msgKind(el.textContent);if(!el.classList.contains(k||'_')||!k){el.classList.remove('m-ok','m-wait','m-bad');if(k)el.classList.add(k);}}).observe(el,{childList:true,characterData:true,subtree:true});}
 /* a judge lands on the recording card, not on the page header */
 let LANDED=false;function landRec(){if(LANDED||!can('partial')||window.ODM_SEC!=='rec'||$('ctrl').classList.contains('locked'))return;LANDED=true;setTimeout(()=>{const c=$('crecbox');if(c&&c.getBoundingClientRect().top>window.innerHeight*0.5)c.scrollIntoView({block:'start'});},300);}
 /* network banner: shows when the phone has no network or saves are still waiting */
-function renderNet(){const b=$('cnet');if(!b)return;const w=NET.wait,on=navigator.onLine!==false;
+function renderNet(){if(S.mode==='live'&&meUid()){try{localStorage.setItem('odm-staffdev','1');}catch(e){}try{pendCheck();}catch(e){}}
+const b=$('cnet');if(!b)return;const w=NET.wait,on=navigator.onLine!==false;
  if(S.mode!=='live'||(!w&&on)){b.hidden=true;}else{b.hidden=false;b.classList.toggle('off',!on);
-  b.textContent=!on?`لا توجد شبكة الآن.${w?` ${w} تسجيل محفوظ في جوالك وينتظر الإرسال.`:''} سجّل كالمعتاد واكتب على الورق، ولا تغلق الصفحة ولا تضغط «خروج».`:`جارٍ إرسال ${w} تسجيل… لا تغلق الصفحة.`;}
+  b.textContent=!on?`لا توجد شبكة الآن.${w?` ${w} تسجيل محفوظ في جوالك وينتظر الإرسال.`:''} سجّل كالمعتاد واكتب على الورق، ${window.ODM_PERSIST==='on'?'':'ولا تغلق الصفحة '}ولا تضغط «خروج».`:`جارٍ إرسال ${w} تسجيل… ${window.ODM_PERSIST==='on'?'':'لا تغلق الصفحة ولا '}تضغط «خروج».`.replace('… تضغط','… لا تضغط');}
+ if(typeof PEND!=='undefined'&&PEND.other&&S.mode==='live'){b.hidden=false;b.classList.add('off');b.textContent=(w?b.textContent+' ':'')+`في هذا الجوال ${PEND.other} تسجيل لحساب آخر لم يُرسل بعد. يُرسل حين يدخل صاحبه من هذا الجوال والشبكة متاحة.`;}
  if(typeof qkStat==='function')qkStat();}
 addEventListener('online',()=>{NET.on=true;renderNet();});addEventListener('offline',()=>{NET.on=false;renderNet();});
-addEventListener('beforeunload',e=>{if(NET.wait>0){e.preventDefault();e.returnValue='';}});
+addEventListener('beforeunload',e=>{if(NET.wait>0&&window.ODM_PERSIST!=='on'){e.preventDefault();e.returnValue='';}});
 document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest('#cout');if(o&&NET.wait>0){e.stopImmediatePropagation();e.preventDefault();cmsg(`لم يُرسل ${NET.wait} تسجيل بعد. انتظر الشبكة قبل «خروج»، وإلا ضاعت.`);$('crecbox').scrollIntoView({block:'start'});}},true);
 
 /* quick list: one tap per runner at the chosen point */
@@ -1180,12 +1254,13 @@ REC.mode='type';try{if(localStorage.getItem('odm-recmode')==='list')REC.mode='li
 function setMode(m){REC.mode=m==='list'?'list':'type';try{localStorage.setItem('odm-recmode',REC.mode)}catch(e){}applyMode();qkRender(true);}
 function applyMode(){const box=$('crecbox'),l=REC.mode==='list';box.classList.toggle('ml',l);box.classList.toggle('nopt',!ST.id);for(const b of $('cmode').children)b.setAttribute('aria-pressed',String(b.dataset.mode===REC.mode));$('cbibl').textContent=l?'حالة طارئة أو انسحاب: اكتب رقم الصدر':'رقم الصدر';}
 $('cmode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
-function qkRaces(){if(!ST.id)return[];if(ST.id==='pt')return ST.d0==null?[]:RACES.filter(r=>ST.d0<=r.turn+40).map(r=>r.id);const st=STN.find(x=>x.id===ST.id);return st&&st.map?RACES.map(r=>r.id).filter(id=>st.map[id]):[];}
-function qkNeed(rn){const r=RB[rn.race];if(ST.id==='pt')return(ST.d0<40||Math.abs(ST.d0-r.turn)<=40)?1:2;return(STN.find(x=>x.id===ST.id).map[rn.race]||[]).length;}
+function qkRaces(){if(!ST.id)return[];if(ST.id==='pt')return ST.d0==null?[]:RACES.filter(r=>ST.d0<=r.turn+40).map(r=>r.id);const st=STN.find(x=>x.id===ST.id);return st&&st.map?[...RACES.map(r=>r.id).filter(id=>st.map[id]),...passRaces(ST.id)]:[];}
+function qkNeed(rn){const r=RB[rn.race];if(ST.id==='pt')return(ST.d0<40||Math.abs(ST.d0-r.turn)<=40)?1:2;const st=STN.find(x=>x.id===ST.id);return st.map[rn.race]?st.map[rn.race].length:passRaces(ST.id).includes(rn.race)?2:0;}
 function qkKeys(rn){const r=RB[rn.race],out=[],T=now(),ok=v=>typeof v==='number'&&v<=T;if(ST.id==='pt'){if(ST.d0==null)return out;const a=ST.d0,b=2*r.turn-ST.d0;
   for(const k in rn.seen||{}){const q=rn.seen[k];if(ok(q.t)&&(Math.abs(q.d-a)<=60||Math.abs(q.d-b)<=60))out.push(k);}
   for(const c of r.cps)if(ok(rn.splits?.[c.id])&&(Math.abs(c.d-a)<=60||Math.abs(c.d-b)<=60))out.push(c.id);return out;}
- return(STN.find(x=>x.id===ST.id).map[rn.race]||[]).filter(i=>ok(rn.splits?.[i]));}
+ const st=STN.find(x=>x.id===ST.id);if(!st.map[rn.race]&&passRaces(ST.id).includes(rn.race))return passKeys(ST.id).filter(k=>ok(rn.seen?.[k]?.t));
+ return(st.map[rn.race]||[]).filter(i=>ok(rn.splits?.[i]));}
 const qkT=(rn,k)=>rn.splits?.[k]??rn.seen?.[k]?.t??0;
 function qkState(rn){const t=now(),x=view(rn,t),ks=qkKeys(rn),need=qkNeed(rn),last=ks.slice().sort((a,b)=>qkT(rn,b)-qkT(rn,a))[0];
  const mine=ks.filter(k=>mineKey(rn,k)).sort((a,b)=>qkT(rn,b)-qkT(rn,a))[0];
@@ -1194,7 +1269,7 @@ function qkLabel(rn,q){if(q.pend)return['pend','ينتظر الشبكة'];if(q.d
  if(QK.arm.b===rn.bib&&Date.now()-QK.arm.t<5000)return['arm','إلغاء؟'];
  if(q.done)return['done','✓ '+tm(qkT(rn,q.last)).slice(0,5)];if(q.part)return['part','ذهاب ✓ '+tm(qkT(rn,q.last)).slice(0,5)];if(q.ns)return['ns','لم يبدأ'];return['',''];}
 function qkList(){const ids=qkRaces();if(!ids.length)return[];const race=ids.includes(QK.race)?QK.race:'';
- return S.runners.filter(rn=>ids.includes(rn.race)&&(!race||rn.race===race)&&(!QK.q||rn.bib.startsWith(QK.q))).sort((a,b)=>(+a.bib)-(+b.bib)||a.bib.localeCompare(b.bib));}
+ return S.runners.filter(rn=>ids.includes(rn.race)&&(!race||rn.race===race)&&(!QK.q||rn.bib.startsWith(QK.q))).sort((a,b)=>(ids.indexOf(a.race)>=ids.length-passRaces(ST.id).length)-(ids.indexOf(b.race)>=ids.length-passRaces(ST.id).length)||(+a.bib)-(+b.bib)||a.bib.localeCompare(b.bib));}
 function qkStat(){const st=$('qkst');if(!st||REC.mode!=='list')return;const L=qkList();let done=0;for(const rn of L)if(qkState(rn).done)done++;
  st.textContent=L.length?`سُجّل هنا: ${done} من ${L.length}${NET.wait?` · ينتظر الإرسال: ${NET.wait}`:''}`:'';}
 function qkRender(force){const box=$('cqk');if(typeof applyMode==='function')applyMode();if(!box||REC.mode!=='list')return;const pt=$('qkpt'),ids=qkRaces();
@@ -1204,9 +1279,9 @@ function qkRender(force){const box=$('cqk');if(typeof applyMode==='function')app
  const rr=$('qkr');const chips=ids.length>1?[['','الكل'],...ids.map(id=>[id,kmA(RB[id])])]:ids.map(id=>[id,kmA(RB[id])]);
  const csig=ids.join(',')+'|'+QK.race;if(rr.dataset.sig!==csig){rr.dataset.sig=csig;rr.innerHTML=chips.map(([id,l])=>`<button type="button" data-qr="${id}" aria-pressed="${(ids.includes(QK.race)?QK.race:'')===id||ids.length===1}">${esc(l)}</button>`).join('');}
  const L=qkList(),g=$('qkg'),sig=ST.id+'|'+ST.d0+'|'+L.map(r=>r.bib).join(',');
- if(force||sig!==QK.sig){QK.sig=sig;QK.btn.clear();g.innerHTML=L.length?L.map(rn=>`<button class="qkb" type="button" data-qb="${esc(rn.bib)}"><span>${esc(rn.bib)}</span><small></small></button>`).join(''):(ids.length?'<p class="small">لا يوجد رقم بهذه البداية.</p>':'');
+ if(force||sig!==QK.sig){QK.sig=sig;QK.btn.clear();const PR=passRaces(ST.id);let sep=false;g.innerHTML=L.length?L.map(rn=>{const h=PR.includes(rn.race);const pre=h&&!sep&&L.some(x=>!PR.includes(x.race))?(sep=true,'<p class="small qksep">يمرّون من هنا ذهاباً وعودة (يساعد في تحديد مواقعهم):</p>'):'';return pre+`<button class="qkb${h?' hp':''}" type="button" data-qb="${esc(rn.bib)}"><span>${esc(rn.bib)}</span><small></small></button>`;}).join(''):(ids.length?'<p class="small">لا يوجد رقم بهذه البداية.</p>':'');
   for(const b of g.querySelectorAll('[data-qb]'))QK.btn.set(b.dataset.qb,b);}
- for(const rn of L){const b=QK.btn.get(rn.bib);if(!b)continue;const[c,l]=qkLabel(rn,qkState(rn));const cls='qkb'+(c?' '+c:'');if(b.className.replace(' hit','')!==cls)b.className=cls+(b.classList.contains('hit')?' hit':'');const sm=b.lastElementChild;if(sm.textContent!==l)sm.textContent=l;b.title=rn.name;}
+ for(const rn of L){const b=QK.btn.get(rn.bib);if(!b)continue;const[c,l]=qkLabel(rn,qkState(rn));const cls='qkb'+(passRaces(ST.id).includes(rn.race)?' hp':'')+(c?' '+c:'');if(b.className.replace(' hit','')!==cls)b.className=cls+(b.classList.contains('hit')?' hit':'');const sm=b.lastElementChild;if(sm.textContent!==l)sm.textContent=l;b.title=rn.name;}
  qkStat();}
 applyMode();
 $('qkr').addEventListener('click',e=>{const b=e.target.closest('[data-qr]');if(!b)return;QK.race=b.dataset.qr;$('qkr').dataset.sig='';qkRender(true);});
@@ -1216,7 +1291,8 @@ $('qkg').addEventListener('click',async e=>{const b=e.target.closest('[data-qb]'
  if(!need('partial',out))return;const q=qkState(rn);
  if(q.pend)return out(`رقم ${bib} سُجّل وينتظر الشبكة. لا تلمسه مرة ثانية.`);
  if(q.dnf){backOffer(rn,out,`رقم ${bib} ${rn.name} مسجّل منسحباً.`,$('qkmsg'));return;}
- if(q.done||(q.part&&q.mine&&QK.arm.b===bib)){
+ const soon=q.part&&q.mine&&now()-qkT(rn,q.mine)<120000;
+ if(q.done||soon||(q.part&&q.mine&&QK.arm.b===bib)){
   if(!q.mine)return out(`رقم ${bib} ${rn.name} مسجّل هنا عند ${tm(qkT(rn,q.last)).slice(0,5)} من حساب آخر. لا يُلغى من هنا.`);
   const a=QK.arm,age=Date.now()-a.t;
   if(a.b===bib&&age>600&&age<5000){QK.arm={b:'',t:0};await undoKey(bib,q.mine,out);qkRender();return;}
@@ -1302,7 +1378,20 @@ function needDb(out){if(S.db)return true;out('النسخة التجريبية ل
 $('cbibr').addEventListener('input',()=>{const ex=S.mode==='live'&&findRunner($('cbibr').value);if(ex){$('cname').value=ex.name;$('crace').value=ex.race;$('cgen').value=ex.gender;$('ccty').value=ex.country;rmsg(`رقم ${ex.bib} موجود. عدّل البيانات واحفظ، أو احذفه.`);}else rmsg('');});
 $('csave').addEventListener('click',()=>{if(!need('full',rmsg)||!needDb(rmsg))return;const bib=AD($('cbibr').value),name=$('cname').value.trim().slice(0,80);if(!/^\d{1,6}$/.test(bib))return rmsg('اكتب رقم صدر من 1 إلى 6 أرقام.');if(!name)return rmsg('اكتب اسم المتسابق.');
  const o={bib,name,race:$('crace').value,gender:$('cgen').value,country:$('ccty').value.trim().slice(0,3).toUpperCase()};
- guard(async()=>{const ex=S.mode==='live'&&findRunner(bib);await S.db.doc('runners/'+bib).set({...o,status:ex?ex.status:'',splits:ex?ex.splits:{},seen:ex?ex.seen:{}});if(window.ODM_sumRun)ODM_sumRun(bib);rmsg(`${ex?'عُدّل':'أُضيف'} رقم ${bib} ${name}، سباق ${kmA(RB[o.race])}.`);for(const i of['cbibr','cname','ccty'])$(i).value='';$('cbibr').focus();},rmsg);});
+ guard(async()=>{const ex=S.mode==='live'&&findRunner(bib);await S.db.doc('runners/'+bib).set({...o,status:ex?ex.status:'',splits:ex?ex.splits:{},seen:ex?ex.seen:{},...(ex&&ex.by&&Object.keys(ex.by).length?{by:ex.by}:{}),...(ex&&ex.rad&&Object.keys(ex.rad).length?{rad:ex.rad}:{}),...(ex&&ex.dnfBy?{dnfBy:ex.dnfBy}:{})});if(window.ODM_sumRun)ODM_sumRun(bib);rmsg(`${ex?'عُدّل':'أُضيف'} رقم ${bib} ${name}، سباق ${kmA(RB[o.race])}.`);for(const i of['cbibr','cname','ccty'])$(i).value='';$('cbibr').focus();},rmsg);});
+/* rehearsal clear-up: full access, before race day, typed word, then a second press */
+{const out=t=>{$('cwipemsg').textContent=t;};
+ $('cwipego').addEventListener('click',()=>{if(!need('full',out))return;if(!S.db)return out('النسخة التجريبية لا تحفظ شيئاً، فلا يوجد ما يُمسح.');
+  if(Date.now()>=DAY(0,0))return out('لا يعمل المسح يوم السباق ولا بعده، حتى لا تضيع نتائج حقيقية. لحذف متسابق واحد استخدم «حذف المتسابق».');
+  if(AD($('cwipein').value).replace(/\s+/g,'')!=='مسح')return out('اكتب كلمة «مسح» في الخانة أولاً.');
+  const R=S.mode==='live'?S.runners.length:0,G=Object.keys(S.guns||{}).length,A=alertList().length;
+  if(!arm('wipe')){$('cwipego').textContent='اضغط مرة ثانية للمسح';out(`سيُمسح ${R} متسابق مع أوقاتهم، و${G} إشارة انطلاق، و${A} تنبيه، ورسائل الطاقم والتشجيع. لا يمكن التراجع عن هذا. اضغط مرة ثانية خلال 5 ثوانٍ.`);setTimeout(()=>{$('cwipego').textContent='امسح بيانات البروفة';},5100);return;}
+  $('cwipego').textContent='امسح بيانات البروفة';$('cwipein').value='';out('جارٍ المسح…');
+  guard(async()=>{const fs=firebase.firestore();let n=0;
+   const wipeCol=async(c,keep)=>{const q=await fs.collection(c).get();for(const d of q.docs){if(keep&&keep(d.id))continue;await fs.doc(c+'/'+d.id).delete();n++;}};
+   await wipeCol('runners',id=>id==='_sum');await wipeCol('races');await wipeCol('alerts');await wipeCol('chat');await wipeCol('cheers');
+   try{await fs.doc('runners/_sum').set({r:{},g:{},c:{},u:Date.now()});}catch(e){}
+   logAct('مسح بيانات البروفة: '+n+' سجل');out(`تم المسح: ${n} سجل. يمكنك الآن تحميل القائمة الحقيقية. سجلّ التعديلات يبقى لأصحاب الصلاحية الكاملة فقط، ولا يظهر للجمهور.`);afterData();},out);});}
 $('cdel').addEventListener('click',()=>{if(!need('full',rmsg)||!needDb(rmsg))return;const bib=AD($('cbibr').value),ex=S.mode==='live'&&findRunner(bib);if(!ex)return rmsg(`الرقم ${bib} غير موجود.`);
  if(!arm('rdel'+bib)){$('cdel').textContent='اضغط مرة ثانية للحذف';rmsg(`سيُحذف رقم ${bib} ${ex.name} مع كل أوقاته.`);setTimeout(()=>$('cdel').textContent='حذف المتسابق',5000);return;}
  $('cdel').textContent='حذف المتسابق';guard(async()=>{await S.db.doc('runners/'+bib).delete();if(window.ODM_sumRun)ODM_sumRun(bib);rmsg(`حُذف رقم ${bib}.`);for(const i of['cbibr','cname','ccty'])$(i).value='';},rmsg);});
@@ -1319,7 +1408,7 @@ $('cfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.
   const p=parseLines($('ccsv').value);imsg(`قرأت الملف. أسطر صالحة: ${p.ok.length}${p.bad.length?`، وأسطر ستُتخطى: ${p.bad.length} (مثل سطر العناوين)`:''}. راجعها ثم اضغط «تحميل المتسابقين».`);}
  catch(err){imsg('تعذّرت قراءة الملف. احفظه بصيغة CSV وحاول مرة أخرى.');}e.target.value='';});
 $('cimp').addEventListener('click',()=>{if(!need('full',imsg)||!needDb(imsg))return;const{ok,bad}=parseLines($('ccsv').value);if(!ok.length)return imsg('لم أجد سطراً صالحاً. الترتيب: رقم الصدر، الاسم، السباق، الجنس، الدولة.');
- guard(async()=>{let n=0;for(const o of ok){const ex=S.mode==='live'&&findRunner(o.bib);await S.db.doc('runners/'+o.bib).set({...o,status:ex?ex.status:'',splits:ex?ex.splits:{},seen:ex?ex.seen:{}});if(window.ODM_sumRun)ODM_sumRun(o.bib);n++;if(n%10===0)imsg(`جارٍ التحميل: ${n} من ${ok.length}…`);}
+ guard(async()=>{let n=0;for(const o of ok){const ex=S.mode==='live'&&findRunner(o.bib);await S.db.doc('runners/'+o.bib).set({...o,status:ex?ex.status:'',splits:ex?ex.splits:{},seen:ex?ex.seen:{},...(ex&&ex.by&&Object.keys(ex.by).length?{by:ex.by}:{}),...(ex&&ex.rad&&Object.keys(ex.rad).length?{rad:ex.rad}:{}),...(ex&&ex.dnfBy?{dnfBy:ex.dnfBy}:{})});if(window.ODM_sumRun)ODM_sumRun(o.bib);n++;if(n%10===0)imsg(`جارٍ التحميل: ${n} من ${ok.length}…`);}
   imsg(`تم تحميل المتسابقين: ${n}.`+(bad.length?` أسطر تم تخطيها: ${bad.length}، لأن رقم الصدر أو الاسم أو السباق ناقص أو مكرر، أو لأنها سطر العناوين.`:''));$('ccsv').value='';},imsg);});
 
 /* ---------- race pages and sending results ---------- */

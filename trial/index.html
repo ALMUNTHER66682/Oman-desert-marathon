@@ -1287,7 +1287,7 @@ async function initDb(){
  const timer=setTimeout(()=>cstate('تعذّر الوصول إلى قاعدة النتائج حتى الآن، فتظهر البيانات التجريبية.'),10000);
  let db=null;try{db=await window.claude?.use?.('db');}catch(e){}
  clearTimeout(timer);
- if(!db){cstate('هذه نسخة تجريبية ببيانات غير حقيقية. لم يُربط Firebase بعد، فاتبع خطوات الإعداد في ملف firebase-config.js.');afterData();return;}
+ if(!db){cstate(window.ODM_TRIAL?'نسخة للتجربة فقط: متسابقون غير حقيقيين، ولا يُحفظ شيء ولا يصل إلى صفحة السباق الحقيقية.':'هذه نسخة تجريبية ببيانات غير حقيقية. لم يُربط Firebase بعد، فاتبع خطوات الإعداد في ملف firebase-config.js.');afterData();return;}
  S.db=db;cstate('متصل. كل ما تسجله هنا يظهر فوراً لكل من يفتح الصفحة.');
  let u=null;try{u=await window.claude.use('user');}catch(e){}
  S.me.user=u;if(u){try{S.me.uid=await u.id();}catch(e){}try{S.me.owner=!!(await u.isOwner());}catch(e){}try{const c=await u.canEdit();S.me.edit=c==null?null:!!c;}catch(e){S.me.edit=null;}}

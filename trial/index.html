@@ -332,6 +332,11 @@ body.knoscroll{overflow:hidden}
 #crecbox.nopt #cmode{display:none}#cstats.jhide{display:none}
 #crecbox.ml #cbackrow{order:4}#cback{border:2px solid var(--navy);font-weight:800}#cback.arm{background:#b42318;color:#fff;border-color:#b42318}
 .plsum{font:800 17px Tajawal,sans-serif;cursor:pointer;padding:6px 0}#cplace.off{display:none}
+#cmsg,#qkmsg{font-size:17px;line-height:1.5;padding:0;border-radius:10px}
+#cmsg.m-ok,#qkmsg.m-ok{background:light-dark(#e3f4ea,#163826);color:light-dark(#14532d,#bbf7d0);padding:10px 12px}
+#cmsg.m-wait,#qkmsg.m-wait{background:light-dark(#fff3c4,#3b2f00);color:light-dark(#5c4300,#fde68a);padding:10px 12px}
+#cmsg.m-bad,#qkmsg.m-bad{background:light-dark(#fde2e1,#3d1414);color:light-dark(#8a1c12,#fecaca);padding:10px 12px}
+#crecbox .bigin::placeholder{color:var(--muted);opacity:.45;font-weight:600;font-size:22px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -387,10 +392,10 @@ body.knoscroll{overflow:hidden}
     <p id="cnet" class="netw" hidden></p>
     <div class="cmode" id="cmode" role="group" aria-label="طريقة التسجيل"><button type="button" data-mode="type" aria-pressed="true">⌨ بكتابة الرقم</button><button type="button" data-mode="list" aria-pressed="false">▦ من قائمة الأرقام</button></div>
     <label class="lbl" for="cbib" id="cbibl">رقم الصدر</label>
-    <div class="row" id="cbibrow"><input id="cbib" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="مثال 1001" class="bigin"><button class="cbtn" id="crec" type="button">تسجيل مرور</button><button class="cbtn alt" id="cundo" type="button">تراجع</button></div>
-    <div class="row" id="cnoterow"><input id="cnote" placeholder="ملاحظة للحالة الطارئة أو الانسحاب (اختياري)" aria-label="ملاحظة" style="flex:1 1 220px"><button class="cbtn bad" id="cmed" type="button">حالة طارئة</button><button class="cbtn bad alt" id="cdnf" type="button">انسحاب</button></div>
+    <div class="row" id="cbibrow"><input id="cbib" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="اكتب الرقم" class="bigin"><button class="cbtn" id="crec" type="button">تسجيل مرور</button><button class="cbtn alt" id="cundo" type="button">تراجع</button></div>
     <p id="cmsg" class="msg" aria-live="polite"></p>
     <div class="row" id="cbackrow" hidden><button class="cbtn alt" type="button" id="cback"></button></div>
+    <div class="row" id="cnoterow"><input id="cnote" placeholder="ملاحظة للحالة الطارئة أو الانسحاب (اختياري)" aria-label="ملاحظة" style="flex:1 1 220px"><button class="cbtn bad" id="cmed" type="button">حالة طارئة</button><button class="cbtn bad alt" id="cdnf" type="button">انسحاب</button></div>
     <ol id="clog" class="small log"></ol>
     <p class="small" id="crechelp">يُؤخذ الوقت لحظة الضغط. التسجيل في أي نقطة على المسار يحدّث موقع المتسابق وسرعته التقديرية من النقطة السابقة.</p>
     <details class="qk" id="cqk" open><summary>التسجيل السريع من قائمة الأرقام (عند الزحام)</summary>
@@ -1040,7 +1045,7 @@ function renderMe(){const m=myStaff(),a=acc();let h;
  else h=`${m?esc(m.name)+' · '+COMM[m.committee].one+' · ':S.me.owner?'مالك الصفحة · ':''}الصلاحية: ${ACC[a]}`;
  $('cme').innerHTML=(m?`<i class="dot" style="background:${COMM[m.committee].c}">${COMM[m.committee].l}</i>`:'')+h;
  const p=m?.pos;$('cmypos').textContent=!m?(S.db?'سجّل اسمك ولجنتك في قسم الطاقم أدناه ليظهر موقعك.':''):p?'موقعك على الخريطة: '+posText(p)+(S.db&&p.t?' · حُدِّث '+tm(p.t).slice(0,5):''):'لم تحدد موقعك بعد.';
- $('cstn').textContent=stLabel();$('cstn').classList.toggle('nopt',!ST.id);for(const id of['crecbox'])$(id).classList.toggle('off',!can('partial'));$('cstats').classList.toggle('jhide',!can('full'));$('cplace').classList.toggle('off',!can('partial'));{const a=acc(),n=$('cnorec');n.hidden=can('partial');n.textContent=a==='loc'?'حسابك يشارك موقعه على الخريطة فقط، ولا يسجّل مرور المتسابقين. إن كنت حكماً، فاطلب من إدارة السباق أن تجعل صلاحيتك «جزئية: تسجيل المرور» من قسم «الطاقم».':'لا تملك صلاحية التسجيل بعد. اطلب من إدارة السباق أن تمنحك صلاحية «جزئية: تسجيل المرور» من قسم «الطاقم».';}
+ $('cstn').textContent=stLabel();$('cstn').classList.toggle('nopt',!ST.id);for(const id of['crecbox'])$(id).classList.toggle('off',!can('partial'));$('cstats').classList.toggle('jhide',!can('full'));if(typeof landRec==='function')landRec();$('cplace').classList.toggle('off',!can('partial'));{const a=acc(),n=$('cnorec');n.hidden=can('partial');n.textContent=a==='loc'?'حسابك يشارك موقعه على الخريطة فقط، ولا يسجّل مرور المتسابقين. إن كنت حكماً، فاطلب من إدارة السباق أن تجعل صلاحيتك «جزئية: تسجيل المرور» من قسم «الطاقم».':'لا تملك صلاحية التسجيل بعد. اطلب من إدارة السباق أن تمنحك صلاحية «جزئية: تسجيل المرور» من قسم «الطاقم».';}
  $('crunbox').hidden=!can('full');$('cradio').hidden=!can('full');$('cstaffadd').hidden=!can('full');$('creg').hidden=!(ownerIn()&&S.me.uid&&!m);}
 function posText(p){const n=nearest(p.x,p.y);return'قرب '+(n.d/1000).toFixed(1)+' كم من خط الانطلاق'+(n.off>150?` (على بعد ${Math.round(n.off/10)*10} م من المسار)`:'');}
 function alertPoint(a){const rn=findRunner(a.bib);if(!rn)return null;const r=RB[rn.race];const x=view(rn,now());let d=a.d;if(a.open&&a.kind==='MED'&&x.d!=null&&!x.status)d=x.d;if(d==null&&x.last)d=x.last.d;if(d==null)return null;const dd=d>r.turn?2*r.turn-d:d;return{d,p:at(dd)};}
@@ -1154,6 +1159,11 @@ $('cmed').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)retur
   const res=await saveRec(rn.bib,{seen:{[key]:off?{t,d,off}:{t,d}}},{by:{[key]:meUid()||null},k:key},{bib:rn.bib,key},line,out);
   if(res==='ok'||res==='slow'){$('plbib').value='';SPOT=null;if(v==='map')sel.value='';}});
 })();
+/* colour the result: green saved, yellow waiting or warning, red not saved or refused */
+function msgKind(t){t=String(t||'');return /^(تم |تم\.|سُجّل|أُعيد|تم الحفظ)/.test(t)?'m-ok':/^(جارٍ|حُفظ في جوالك|انتبه|لا يوجد ما)/.test(t)||/مرة ثانية خلال 5 ثوانٍ|ينتظر الشبكة/.test(t)?'m-wait':t?'m-bad':'';}
+for(const id of['cmsg','qkmsg']){const el=$(id);if(!el)continue;new MutationObserver(()=>{const k=msgKind(el.textContent);if(!el.classList.contains(k||'_')||!k){el.classList.remove('m-ok','m-wait','m-bad');if(k)el.classList.add(k);}}).observe(el,{childList:true,characterData:true,subtree:true});}
+/* a judge lands on the recording card, not on the page header */
+let LANDED=false;function landRec(){if(LANDED||!can('partial')||window.ODM_SEC!=='rec'||$('ctrl').classList.contains('locked'))return;LANDED=true;setTimeout(()=>{const c=$('crecbox');if(c&&c.getBoundingClientRect().top>window.innerHeight*0.5)c.scrollIntoView({block:'start'});},300);}
 /* network banner: shows when the phone has no network or saves are still waiting */
 function renderNet(){const b=$('cnet');if(!b)return;const w=NET.wait,on=navigator.onLine!==false;
  if(S.mode!=='live'||(!w&&on)){b.hidden=true;}else{b.hidden=false;b.classList.toggle('off',!on);

@@ -396,9 +396,14 @@ body.tvhc.tv #map path{stroke-width:6px}
 #ctrl.locked #cnav{display:none!important}
 
 #crecbox.ml .dnfrow{order:4}#crecbox.ml .rechelp{display:none}
-#qkbarslot{display:contents}#crecbox.ml .qkg{max-height:46vh}
-#crecbox.ml .qkbar{position:sticky;bottom:0;z-index:5;background:var(--card,#fff);border-top:2px solid var(--cline,#ccc);padding:6px 4px;max-height:45vh;overflow:auto;box-shadow:0 -6px 12px rgba(0,0,0,.08)}
-#crecbox.ml .qkbar:not(:has(.msg:not(:empty))):not(:has(.cdone:not([hidden]))):not(:has(.dirrow:not([hidden]))):not(:has(.why-box:not([hidden]))){display:none}
+#crecbox.ml .qkbar{display:flex;flex-direction:column;gap:6px;height:132px;box-sizing:border-box;overflow:hidden;margin:6px 0;padding:6px;border:2px solid var(--cline,#d6d3cb);border-radius:12px;background:var(--card,#fff)}
+#crecbox.ml .qkbar #qkdone{display:none}
+#crecbox.ml .qkbar #qkmsg{flex:1 1 auto;min-height:0;overflow:auto;margin:0;font-size:15px;line-height:1.4}
+#crecbox.ml .qkbar #qkmsg:empty::before{content:'هنا تظهر نتيجة آخر رقم لمسته، وأي سؤال عنه.';color:var(--muted,#7a6f63);font-size:14px}
+html[lang="en"] #crecbox.ml .qkbar #qkmsg:empty::before{content:'The result of the last number you tapped, and any question about it, shows here.'}
+#crecbox.ml .qkbar .dirrow{flex:none;margin:0;gap:6px}#crecbox.ml .qkbar .dirrow .cbtn{min-height:44px;padding:6px 8px}
+#crecbox.ml .qkbar:has(.why-box:not([hidden])){height:auto}
+#crecbox.ml .qkg{max-height:max(190px,min(46vh,calc(100dvh - 430px)))}
 #qkg .qkb.qopen{outline:3px solid #b45309;position:relative}#qkg .qkb.qopen::after{content:'؟';position:absolute;top:-8px;inset-inline-end:-6px;background:#b45309;color:#fff;border-radius:50%;width:22px;height:22px;font-weight:800;line-height:22px;text-align:center}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -473,7 +478,7 @@ body.tvhc.tv #map path{stroke-width:6px}
      <p class="small" id="qkst"></p>
      <div id="qkbar" class="qkbar"><p class="cdone" id="qkdone" hidden></p><p id="qkmsg" class="msg" aria-live="polite"></p></div>
      <p class="small qkkey"><span class="k ok">أخضر: سُجّل.</span> <span class="k wait">أصفر: ينتظر الشبكة.</span></p>
-     <div class="qkg" id="qkg"></div><div id="qkbarslot"></div>
+     <div class="qkg" id="qkg"></div>
      <p class="small">المس رقم المتسابق لحظة مروره أمامك، فيُسجَّل عند نقطتك. الأخضر سُجّل، والأصفر ينتظر الشبكة، والباهت منسحب أو لم يبدأ سباقه. لمسته بالخطأ؟ المسه مرة ثانية، ثم «إلغاء؟» خلال 5 ثوانٍ.</p>
     </details>
    </div>
@@ -1503,7 +1508,7 @@ function qkList(){const ids=qkRaces();if(!ids.length)return[];const race=ids.inc
  return S.runners.filter(rn=>ids.includes(rn.race)&&(!race||rn.race===race)&&(!QK.q||rn.bib.startsWith(QK.q))).sort((a,b)=>(ids.indexOf(a.race)>=ids.length-passRaces(ST.id).length)-(ids.indexOf(b.race)>=ids.length-passRaces(ST.id).length)||(+a.bib)-(+b.bib)||a.bib.localeCompare(b.bib));}
 function qkStat(){const st=$('qkst');if(!st||REC.mode!=='list')return;const L=qkList();let done=0;for(const rn of L)if(qkState(rn).done)done++;
  st.textContent=L.length?`سُجّل هنا: ${done} من ${L.length}${NET.wait?` · ينتظر الإرسال: ${NET.wait}`:''}`:'';}
-function qkRender(force){const box=$('cqk');{const bar=$('qkbar'),slot=$('qkbarslot');if(bar&&slot&&bar.parentNode!==slot)slot.appendChild(bar);}if(typeof applyMode==='function')applyMode();if(!box||REC.mode!=='list')return;const pt=$('qkpt'),ids=qkRaces();
+function qkRender(force){const box=$('cqk');if(typeof applyMode==='function')applyMode();if(!box||REC.mode!=='list')return;const pt=$('qkpt'),ids=qkRaces();
  pt.className='qkpt'+(!ST.id||(ST.id==='pt'&&ST.d0==null)?' none':ST.id==='fin'?' fin':'');
  pt.innerHTML=!ST.id||(ST.id==='pt'&&ST.d0==null)?'لم تختر نقطتك بعد. اخترها من «نقطتي على المسار» في الأعلى، فتظهر هنا أرقام من يمرّون بها.':
   `نقطتك: <b>${esc(stLabel())}</b>${ST.id==='fin'?'<br>كل لمسة هنا تُحسب <b>وصولاً إلى خط النهاية</b>. لا تلمس أحداً عند الانطلاق.':''}`;

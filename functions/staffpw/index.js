@@ -1,6 +1,6 @@
 /* Oman Desert Marathon: staff passwords.
    POST with the caller's Firebase sign-in token (Authorization: Bearer ...) and a JSON body:
-   {action:'reset', uid, password}  the page owner, or a full-access organiser, gives a staff member a new temporary password
+   {action:'reset', uid, password}  only the page owner gives a staff member a new temporary password
    {action:'changed'}               the caller changed their own password on the page; clears the "temporary" mark */
 const admin = require('firebase-admin');
 const crypto = require('crypto');
@@ -38,12 +38,7 @@ exports.staffpw = async (req, res) => {
     if (body.action === 'reset') {
       const email = String(me.email || '').toLowerCase();
       const isOwner = !!email && crypto.createHash('sha256').update(email).digest('hex') === OWNER_HASH;
-      let full = isOwner;
-      if (!full) {
-        const c = await db.doc('staff/' + me.uid).get();
-        full = c.exists && c.get('access') === 'full';
-      }
-      if (!full) return res.status(403).json({ error: 'not-allowed' });
+      if (!isOwner) return res.status(403).json({ error: 'not-allowed' });
       const uid = String(body.uid || ''), pw = String(body.password || '');
       if (!/^[A-Za-z0-9]{10,64}$/.test(uid) || uid === me.uid) return res.status(400).json({ error: 'uid' });
       if (pw.length < 6 || pw.length > 64) return res.status(400).json({ error: 'weak' });
@@ -51,7 +46,6 @@ exports.staffpw = async (req, res) => {
       const s = await ref.get();
       if (!s.exists) return res.status(404).json({ error: 'no-staff' });
       if (s.get('access') === 'relay') return res.status(403).json({ error: 'not-allowed' });
-      if (s.get('access') === 'full' && !isOwner) return res.status(403).json({ error: 'not-allowed' });
       await admin.auth().updateUser(uid, { password: pw });
       await admin.auth().revokeRefreshTokens(uid);
       await ref.update({ pw: 'temp' });

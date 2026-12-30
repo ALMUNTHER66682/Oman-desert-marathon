@@ -1655,9 +1655,8 @@ Offline buffering: تشغيل
 
  /* owner: give a staff member a new temporary password */
  const resetOpen=new Set();let rmsg={};
- function rows(){const lst=$('cstafflist');if(!lst||!HAS||!can('full'))return;const me=myStaff()?.id;
+ function rows(){const lst=$('cstafflist');if(!lst||!HAS||!S.me.owner)return;const me=myStaff()?.id;
   lst.querySelectorAll('.srow[data-sid]').forEach(r=>{const id=r.dataset.sid,s=staffList().find(x=>x.id===id);if(!s||id===me||s.access==='relay')return;
-   if(s.access==='full'&&!S.me.owner)return;
    if(!r.querySelector('[data-pwr]')){const b=document.createElement('button');b.className='mini';b.type='button';b.dataset.pwr=id;b.textContent=T('رقم سري جديد','New password');r.appendChild(b);}
    let f=r.nextElementSibling&&r.nextElementSibling.classList.contains('pwrow')?r.nextElementSibling:null;
    if(resetOpen.has(id)&&!f){f=document.createElement('div');f.className='pwrow';f.dataset.for=id;
@@ -1675,7 +1674,7 @@ Offline buffering: تشغيل
    const m=$('csmsg');if(m)m.textContent=T(`تم. يدخل ${s?s.name:''} الآن بالرقم السري المؤقت الذي كتبته، ويُطلب منه تغييره بعد الدخول.`,`Done. ${s?s.name:''} now signs in with the temporary password you typed, and is asked to change it after signing in.`);
    if(typeof logAct==='function')logAct(`أعطى رقماً سرياً مؤقتاً لـ ${s?s.name:id}`);}
   catch(err){b.disabled=false;const c=String(err&&err.code||'');
-   say(c==='not-allowed'?T('هذا يحتاج صلاحية كاملة.','This needs full access.'):c==='weak'?T('اكتب 6 خانات على الأقل.','Use 6 or more characters.'):c==='no-staff'?T('هذا الشخص غير موجود في قائمة الطاقم.','This person is not on the staff list.'):T('لم يتغير. تأكد من الشبكة وحاول مرة أخرى.','It did not change. Check the signal and try again.'));}});
+   say(c==='not-allowed'?T('هذا لمالك الصفحة فقط.','Only the page owner can do this.'):c==='weak'?T('اكتب 6 خانات على الأقل.','Use 6 or more characters.'):c==='no-staff'?T('هذا الشخص غير موجود في قائمة الطاقم.','This person is not on the staff list.'):T('لم يتغير. تأكد من الشبكة وحاول مرة أخرى.','It did not change. Check the signal and try again.'));}});
  const baseA=afterData;afterData=function(){baseA();draw();rows();};
  setInterval(()=>{draw();},2000);
 }

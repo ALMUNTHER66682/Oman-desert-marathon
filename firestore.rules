@@ -11,11 +11,48 @@ service cloud.firestore {
     function judge() { return full() || (isStaff() && access() == 'partial'); }
     function team() { return isOwner() || (isStaff() && access() != 'relay'); }
 
-    // Public results: anyone can read, judges record times, full access edits the list
+    function partial() { return isStaff() && access() == 'partial'; }
+    function m(d, f) { return d.get(f, {}); }
+    // Public results: anyone can read. Only full access adds, deletes or edits runners.
+    // A partial account (judge) may only add one passage at a time and mark the passage with its own account
+    // (field k names it, by.<k> holds the account), undo a passage that its own account recorded, and record a withdrawal.
+    // It may put back in the race only a runner whose withdrawal its own account recorded.
+    function onePass(k) {
+      let a = request.resource.data; let b = resource.data;
+      let sp = m(a, 'splits').diff(m(b, 'splits')); let se = m(a, 'seen').diff(m(b, 'seen')); let by = m(a, 'by').diff(m(b, 'by'));
+      let none = sp.affectedKeys().size() == 0 && se.affectedKeys().size() == 0 && by.affectedKeys().size() == 0;
+      let add = sp.changedKeys().size() == 0 && se.changedKeys().size() == 0 && sp.removedKeys().size() == 0 && se.removedKeys().size() == 0
+        && sp.addedKeys().union(se.addedKeys()).hasOnly([k]) && sp.addedKeys().union(se.addedKeys()).size() == 1
+        && by.affectedKeys().hasOnly([k]) && m(a, 'by')[k] == request.auth.uid;
+      let undo = sp.changedKeys().size() == 0 && se.changedKeys().size() == 0 && sp.addedKeys().size() == 0 && se.addedKeys().size() == 0
+        && sp.removedKeys().union(se.removedKeys()).hasOnly([k]) && sp.removedKeys().union(se.removedKeys()).size() == 1
+        && m(b, 'by').get(k, '') == request.auth.uid && by.affectedKeys().hasOnly([k]) && !(k in m(a, 'by'));
+      return none || add || undo;
+    }
+    function okStatus() {
+      let was = resource.data.get('status', ''); let now = request.resource.data.get('status', '');
+      return now == was
+        || (was == '' && now == 'DNF' && request.resource.data.get('dnfBy', '') == request.auth.uid)
+        || (was == 'DNF' && now == '' && resource.data.get('dnfBy', '') == request.auth.uid);
+    }
+    function judgeEdit() {
+      let d = request.resource.data.diff(resource.data);
+      return partial() && d.affectedKeys().hasOnly(['splits', 'seen', 'by', 'k', 'status', 'dnfBy'])
+        && (!('k' in request.resource.data) || request.resource.data.k is string)
+        && onePass(request.resource.data.get('k', '')) && okStatus()
+        && (!d.affectedKeys().hasAny(['dnfBy']) || d.affectedKeys().hasAny(['status']));
+    }
+    // The public summary of all runners (one document, read once a minute by visitors). Judges' pages keep it up to date
+    // for the runners they record; they may not add or remove runners in it. Full access pages rebuild it.
+    function judgeSum() {
+      return partial() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r', 'u'])
+        && m(request.resource.data, 'r').diff(m(resource.data, 'r')).addedKeys().size() == 0
+        && m(request.resource.data, 'r').diff(m(resource.data, 'r')).removedKeys().size() == 0;
+    }
     match /runners/{bib} {
       allow read: if true;
       allow create, delete: if full();
-      allow update: if judge();
+      allow update: if full() || (bib == '_sum' ? judgeSum() : judgeEdit());
     }
     // Start guns
     match /races/{race} {
@@ -43,10 +80,15 @@ service cloud.firestore {
       allow read: if team();
       allow write: if full();
     }
-    // Emergencies and withdrawals: team only
+    // Emergencies and withdrawals: team only. Judges report them and close them; only full access deletes them,
+    // and a judge may put a withdrawn runner back only when the withdrawal was reported from the judge's own account.
     match /alerts/{id} {
       allow read: if team();
-      allow create, update: if judge();
+      allow create: if judge() && request.resource.data.open == true && request.resource.data.by == request.auth.uid;
+      allow update: if full() || (partial() && resource.data.open == true
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['open', 'outcome'])
+                      && request.resource.data.open == false && request.resource.data.outcome in ['back', 'DNF', 'close']
+                      && !(resource.data.kind == 'DNF' && request.resource.data.outcome == 'back' && resource.data.by != request.auth.uid));
       allow delete: if full();
     }
     // Change log: full access reads it, any signed-in team member adds to it
@@ -61,7 +103,7 @@ service cloud.firestore {
                     && request.resource.data.text is string && request.resource.data.text.size() <= 500;
       allow delete: if full();
     }
-    // Cheers from families: anyone may send a short one; it stays hidden until a judge or organiser approves it
+    // Cheers from families: anyone may send a short one; it stays hidden until someone with full access approves it
     match /cheers/{id} {
       allow read: if resource.data.ok == true || team();
       allow create: if request.resource.data.keys().hasOnly(['bib','from','text','t','ok'])
@@ -71,8 +113,8 @@ service cloud.firestore {
                     && request.resource.data.from is string && request.resource.data.from.size() > 0 && request.resource.data.from.size() <= 40
                     && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 200
                     && request.resource.data.t == request.time;
-      allow update: if judge() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']);
-      allow delete: if judge();
+      allow update: if full() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok']);
+      allow delete: if full();
     }
   }
 }

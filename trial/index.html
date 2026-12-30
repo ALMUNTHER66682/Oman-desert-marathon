@@ -234,6 +234,7 @@ body.home .clock b{font-size:clamp(34px,5vw,48px)}
 #mapcard{position:relative}
 .mpop{position:absolute;z-index:3;width:min(270px,calc(100% - 16px));background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:10px 12px 12px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:14px;line-height:1.6}
 .mpop[hidden]{display:none}
+.gfix{margin-top:10px}.gfix summary{cursor:pointer;font-weight:700}
 .mpop .poplist{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:240px;overflow:auto}
 .mpop .poplist button{min-height:44px;text-align:start;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font:600 14px Tajawal,Montserrat,sans-serif;padding:6px 10px;cursor:pointer}
 .mpop .poplist button small{color:var(--muted);margin-inline-start:4px}
@@ -384,7 +385,7 @@ details.wipe{margin-top:18px;border-top:1px solid var(--line,#ddd);padding-top:1
   <div class="stats" id="cstats" aria-live="polite"></div>
   <div class="ccard">
    <div class="chd"><h2>ساعات السباقات</h2><span class="small">اضغط على اسم السباق لعرضه على الخريطة</span></div>
-   <div class="watches" id="cwatch"></div>
+   <div class="watches" id="cwatch"></div>    <details class="gfix" id="gfixbox" hidden><summary>صحّح وقت انطلاق سباق</summary><p class="small">إن ضُغط «إطلاق الآن» متأخراً، اكتب وقت الانطلاق الحقيقي. تتغير معه أوقات كل متسابقي السباق.</p><div class="row"><select id="gfixr" aria-label="السباق"></select><input id="gfixt" type="time" step="1" aria-label="وقت الانطلاق الحقيقي"><button class="cbtn" id="gfixgo" type="button">حفظ وقت الانطلاق</button></div><p id="gfixmsg" class="msg" aria-live="polite"></p></details>
   </div>
   <div class="cgrid">
    <div class="ccard" id="crecbox">
@@ -918,25 +919,28 @@ const FAST=150;/* seconds per km: faster than any world record, so a time shorte
 /* before race day (rehearsals) nobody really runs, so only a quick second tap is stopped (1 minute) and speed is not checked */
 const raceOn=t=>(t??now())>=DAY(0,0);
 const minMs=(m,t)=>{const v=Math.max(0,m)/1000*FAST*1000;return raceOn(t)?v:Math.min(v,60000);};
-function tooFast(rn,x,t,dT,r){if(dT==null||!raceOn(t))return null;const L=x.last;
- if(L&&dT>L.d+50&&t-L.t<minMs(dT-L.d,t))return`رقم ${rn.bib} سُجّل عند ${ptAr(L,r)} الساعة ${tm(L.t).slice(0,5)}، ولا يمكن أن يصل إلى هنا بهذه السرعة. تأكد من الرقم. إن كان صحيحاً، فأبلغ إدارة السباق ليصحّحوا التسجيل السابق.`;
- if(!L&&t-x.g<minMs(dT,t))return`سباق ${kmA(r)} بدأ قبل ${Math.max(0,Math.round((t-x.g)/60000))} دقيقة فقط، ولا يمكن أن يصل رقم ${rn.bib} إلى هنا بعد. تأكد من الرقم.`;
+/* official records only: a placement on the map ('p' keys) never stops a judge's record */
+/* on race day a record that no runner could have made since the start (2 minutes allowed for a late start press or a phone clock) is taken as a mistake and not trusted either */
+const offLast=x=>{const a=(x.pp||[]).filter(p=>!(p.key&&p.key[0]==='p')&&!(raceOn(p.t)&&p.t-x.g<minMs(p.d,p.t)-2*60000));return a[a.length-1]||null;};
+const AGAIN=' إن كان يمر أمامك الآن، فاضغط مرة ثانية خلال 5 ثوانٍ لتسجيله.';
+function tooFast(rn,x,t,dT,r){if(dT==null||!raceOn(t))return null;const L=offLast(x);
+ if(L&&dT>L.d+50&&t-L.t<minMs(dT-L.d,t))return`انتبه: رقم ${rn.bib} سُجّل عند ${ptAr(L,r)} الساعة ${tm(L.t).slice(0,5)}، ولا يصل أحد عادةً إلى هنا بهذه السرعة. تأكد من الرقم.`+AGAIN;
+ if(!L&&t-x.g<minMs(dT,t))return`انتبه: سباق ${kmA(r)} انطلق حسب الصفحة الساعة ${tm(x.g).slice(0,5)}، ولا يصل أحد عادةً إلى هنا بهذه السرعة. تأكد من الرقم.`+AGAIN;
  return null;}
-function dirAt(rn,x,t,r,d0,ko,kb,get,force){const d1=2*r.turn-d0,to=get(ko),tb=get(kb),lastD=x.last?x.last.d:0;
+function dirAt(rn,x,t,r,d0,ko,kb,get,force){const d1=2*r.turn-d0,to=get(ko),tb=get(kb),L=offLast(x),lastD=L?L.d:0;
  if(to!=null&&tb!=null)return{dup:1,k0:kb,err:`رقم ${rn.bib} مسجّل هنا ذهاباً وعودة مسبقاً. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`};
- const tooSoon=()=>({err:`رقم ${rn.bib} سُجّل هنا في طريق الذهاب الساعة ${tm(to).slice(0,5)}، ولا يمكن أن يكون عاد إلى هنا بعد، فلم أسجّله مرة ثانية.`,soon:1});
- const back=()=>{const f=tooFast(rn,x,t,d1,r);return f?{err:f}:{dir:'back',k:kb,d:d1};};
- if(lastD>d1+50)return{err:`رقم ${rn.bib} سُجّل بعد هذه النقطة في طريق العودة (${ptAr(x.last,r)} عند ${tm(x.last.t).slice(0,5)}).`};
- if(force==='out'){if(to!=null)return{dup:1,k0:ko,err:`رقم ${rn.bib} مسجّل هنا ذاهباً مسبقاً.`};if(tb!=null||lastD>d0+50)return{err:`رقم ${rn.bib} سُجّل بعد هذه النقطة، فلا يُسجَّل هنا ذاهباً.`};const f=tooFast(rn,x,t,d0,r);return f?{err:f}:{dir:'out',k:ko,d:d0};}
+ const twice=()=>({err:`رقم ${rn.bib} سُجّل هنا ذاهباً قبل لحظات (${tm(to).slice(0,5)})، فلم أسجّله مرة ثانية.`,soon:1});
+ /* the judge's own answer is saved as given */
+ if(force==='out'){if(to!=null)return{dup:1,k0:ko,err:`رقم ${rn.bib} مسجّل هنا ذاهباً مسبقاً.`};return{dir:'out',k:ko,d:d0};}
+ if(force==='back'){if(tb!=null)return{dup:1,k0:kb,err:`رقم ${rn.bib} مسجّل هنا عائداً مسبقاً.`};if(to!=null&&t-to<60000)return twice();return{dir:'back',k:kb,d:d1};}
  if(tb!=null)return{dup:1,k0:kb,err:`رقم ${rn.bib} مسجّل هنا عائداً مسبقاً. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`};
- if(force==='back')return back();
- /* a later record past this place: on the way back */
- if(lastD>d0+50)return back();
- /* recorded here going out: back only when enough time has passed to reach the turn and come back */
- if(to!=null)return t-to<minMs(d1-d0,t)?tooSoon():back();
- /* nothing past here: out while coming back is not yet possible, otherwise ask */
- const ref=x.last?{d:x.last.d,t:x.last.t}:{d:0,t:x.g};
- if(t-ref.t<minMs(d1-ref.d,DAY(12,0))){const f=tooFast(rn,x,t,d0,r);return f?{err:f}:{dir:'out',k:ko,d:d0};}
+ /* a record past the way back here: something earlier is off, so the judge says the direction */
+ if(lastD>d1+50)return{ask:1,err:`رقم ${rn.bib} ${rn.name} (${kmA(r)}) سُجّل بعد هذه النقطة (${ptAr(L,r)} عند ${tm(L.t).slice(0,5)}). إن كان يمر أمامك الآن، فهل هو ذاهب أم عائد؟ اضغط «ذاهب» أو «عائد».`};
+ if(to!=null){if(t-to<60000)return twice();const w=t-to<minMs(d1-d0,t)?`انتبه: رقم ${rn.bib} سُجّل هنا ذاهباً الساعة ${tm(to).slice(0,5)}، ولا يعود أحد عادةً بهذه السرعة. تأكد من الرقم.`+AGAIN:null;return{dir:'back',k:kb,d:d1,warn:w};}
+ if(lastD>d0+50)return{dir:'back',k:kb,d:d1,warn:tooFast(rn,x,t,d1,r)};
+ /* nothing past here: out while coming back is not yet possible at 2:50 per km, faster than anyone in these races (2 minutes kept for a late start press or a phone clock), otherwise ask */
+ const ref=L?{d:L.d,t:L.t}:{d:0,t:x.g};
+ if(t-ref.t<(d1-ref.d)/1000*170*1000-2*60000)return{dir:'out',k:ko,d:d0,warn:tooFast(rn,x,t,d0,r)};
  return{ask:1,err:`هل رقم ${rn.bib} ${rn.name} (${kmA(r)}) ذاهب أم عائد؟ لم يُسجَّل قبل هذه النقطة ما يدل على اتجاهه. اضغط «ذاهب» أو «عائد».`};}
 let ST={id:''};try{const v=JSON.parse(localStorage.getItem('odm-st2')||'null');if(v&&STN.some(x=>x.id===v.id))ST={id:v.id,d0:typeof v.d0==='number'?v.d0:null};}catch(e){}
 const saveST=()=>{try{localStorage.setItem('odm-st2',JSON.stringify(ST))}catch(e){}};
@@ -1026,29 +1030,29 @@ async function guard(fn,out){const recs=[],mo=new MutationObserver(r=>recs.push(
 function need(l,out){if(can(l))return true;out(acc()==='none'?'لا تملك صلاحية بعد. اطلب من مالك الصفحة منحك صلاحية من قسم الطاقم.':l==='full'?'هذا الإجراء يحتاج صلاحية كاملة.':'هذا الإجراء يحتاج صلاحية تسجيل المرور.');return false;}
 
 /* recording */
-function whereFor(rn,st0,t0,force){
+function whereFor(rn,st0,t0,force){const t=t0??now(),x=view(rn,t),r=RB[rn.race];
+ if(!x.fin&&t<x.g&&raceOn(t)){const w=whereFor0(rn,st0,t0,force,1);if(w.err||w.ask)return w;return{...w,warn:`انتبه: سباق ${kmA(r)} لم ينطلق بعد حسب الصفحة (${S.guns[r.id]?'سُجّل انطلاقه':'موعده'} ${tm(x.g).slice(0,5)}). إن كان رقم ${rn.bib} يمر أمامك الآن، فاضغط مرة ثانية خلال 5 ثوانٍ لتسجيله، وأبلغ إدارة السباق لتصحيح وقت الانطلاق.`};}
+ return whereFor0(rn,st0,t0,force);}
+function whereFor0(rn,st0,t0,force,early){
  const P=st0||ST,r=RB[rn.race],t=t0??now(),x=view(rn,t);
  if(x.fin)return{err:`رقم ${rn.bib} أنهى السباق مسبقاً.`};
- if(t<x.g)return{err:`سباق ${kmA(r)} لم يبدأ بعد.`};
+ if(t<x.g&&!early)return{err:`سباق ${kmA(r)} لم يبدأ بعد.`};
  if(P.id==='pt'){
   if(P.d0==null)return{err:'حدّد نقطتك على المسار أولاً من الخريطة أو بكتابة المسافة.'};
   const d0=P.d0;
   if(d0>r.turn+40)return{err:`رقم ${rn.bib} في سباق ${kmA(r)}، وهذا السباق لا يصل إلى نقطتك.`};
   if(Math.abs(d0-r.turn)<=40)return x.sp.turn!=null?{err:`رقم ${rn.bib} مسجّل عند نقطة الالتفاف مسبقاً.`}:{cp:'turn'};
   if(d0<40)return x.sp.turn!=null||(x.d??0)>r.turn?{cp:'fin'}:{err:'هذه النقطة عند خط الانطلاق، ولا يُسجَّل فيها إلا الوصول بعد الالتفاف.'};
-  const lastD=x.last?x.last.d:0,c=[d0,2*r.turn-d0].filter(d=>d>lastD+50);
-  if(!c.length)return{err:`رقم ${rn.bib} سُجّل بعد هذه النقطة مسبقاً.`};
-  const e=x.d??0;c.sort((a,b)=>Math.abs(a-e)-Math.abs(b-e));return{d:Math.round(c[0])};
+  const L0=offLast(x),lastD=L0?L0.d:0,c=[d0,2*r.turn-d0].filter(d=>d>lastD+50); if(!c.length){const d1=Math.round(2*r.turn-d0);return{d:d1,warn:`انتبه: رقم ${rn.bib} سُجّل بعد هذه النقطة (${ptAr(L0,r)} عند ${tm(L0.t).slice(0,5)}). تأكد من الرقم.`+AGAIN};} const e=x.d??0;c.sort((a,b)=>Math.abs(a-e)-Math.abs(b-e));return{d:Math.round(c[0]),warn:tooFast(rn,x,t,c[0],r)};
  }
  const st=STN.find(q=>q.id===P.id),ids=st.map[rn.race];
  if(!ids&&passRaces(P.id).includes(rn.race)){const[ko,kb]=passKeys(P.id),T=t,g=k=>{const q=rn.seen?.[k];return q&&typeof q.t==='number'&&q.t<=T?q.t:null;};
-  const w=dirAt(rn,x,t,r,passD(P.id),ko,kb,g,force);if(w.err)return w;return{d:w.d,key:w.k,help:1,dir:w.dir};}
+  const w=dirAt(rn,x,t,r,passD(P.id),ko,kb,g,force);if(w.err)return w;return{d:w.d,key:w.k,help:1,dir:w.dir,warn:w.warn};}
  if(!ids)return{err:`رقم ${rn.bib} في سباق ${kmA(r)}، ولا يُسجَّل عند هذه النقطة.`};
  if(ids.length===2){const c0=r.cps.find(c=>c.id===ids[0]),T=t,g=k=>{const v=rn.splits?.[k];return typeof v==='number'&&v<=T?v:null;};
-  const w=dirAt(rn,x,t,r,c0.d,ids[0],ids[1],g,force);if(w.err){if(w.dup){const bw=staffList().find(q=>q.id===rn.by?.[w.k0]);w.err+=bw?` سجّله ${bw.name}.`:'';}return w;}return{cp:w.k};}
+  const w=dirAt(rn,x,t,r,c0.d,ids[0],ids[1],g,force);if(w.err){if(w.dup){const bw=staffList().find(q=>q.id===rn.by?.[w.k0]);w.err+=bw?` سجّله ${bw.name}.`:'';}return w;}return{cp:w.k,warn:w.warn};}
  const cp=ids.find(i=>x.sp[i]==null);if(!cp){const k0=ids[ids.length-1],bw=staffList().find(s=>s.id===rn.by?.[k0]);return{dup:1,err:`رقم ${rn.bib} مسجّل هنا مسبقاً عند ${tm(x.sp[k0]).slice(0,5)}${bw?'، سجّله '+bw.name:''}. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`};}
- {const c=r.cps.find(q=>q.id===cp),f=c&&tooFast(rn,x,t,c.d,r);if(f)return{err:f};}
- return{cp};}
+ {const c=r.cps.find(q=>q.id===cp),f=c&&tooFast(rn,x,t,c.d,r);if(f)return{cp,warn:f};} return{cp};}
 const DIRQ={bib:'',out:null,st:null,t:0};
 function dirHide(){const r=$('cdirrow');if(r)r.hidden=true;DIRQ.bib='';}
 function dirAsk(rn,at,out,t0){const r=$('cdirrow');at.after(r);r.hidden=false;DIRQ.bib=rn.bib;DIRQ.out=out;DIRQ.st={...ST};DIRQ.t=t0;r.querySelector('[data-d="out"]').textContent=`${rn.bib} ذاهب`;r.querySelector('[data-d="back"]').textContent=`${rn.bib} عائد`;}
@@ -1076,10 +1080,13 @@ async function recPass(bib,out,force,t0){dirHide();if(!need('partial',out))retur
  const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين. تأكد من الرقم.`);
  if(view(rn,now()).status){backOffer(rn,out,`رقم ${bib} ${rn.name} مسجّل منسحباً.`,out===cmsg?$('cmsg'):$('qkmsg'));return;}
  if(REC.pend.has(rn.bib))return out(`رقم ${bib} سُجّل قبل لحظات وينتظر الإرسال. لا تسجّله مرة ثانية.`);
- const tP=t0??now();const w=whereFor(rn,null,tP,force);if(w.ask){out(w.err);dirAsk(rn,out===cmsg?$('cmsg'):$('qkmsg'),out,tP);return;}if(w.err){out(w.err);return w.dup?'dup':undefined;}const t=tP,r=RB[rn.race],x=view(rn,t);
+ const tP=t0??now();const w=whereFor(rn,null,tP,force);if(w.ask){out(w.err);dirAsk(rn,out===cmsg?$('cmsg'):$('qkmsg'),out,tP);return;}if(w.err){out(w.err);return w.dup?'dup':undefined;}
+ if(w.warn&&!arm('wr'+rn.bib+ST.id+(ST.d0??''))){out(w.warn);return 'warn';}
+ const t=tP,r=RB[rn.race],x=view(rn,t);
  if(w.cp==='fin'&&ST.id==='fin'&&x.sp.turn==null&&!((x.d??0)>r.turn)&&!arm('finq'+rn.bib))return out(`انتبه: رقم ${rn.bib} لم يُسجَّل عند نقطة الالتفاف، وهذه النقطة خط النهاية. إن كان يعبر خط النهاية الآن، فاضغط مرة ثانية خلال 5 ثوانٍ. وإن كان في بداية سباقه، فلا تسجّله.`);
  const key=w.cp||w.key||('s'+Math.round(t).toString(36)),patch=w.cp?{splits:{[w.cp]:t}}:{seen:{[key]:{t,d:w.d}}};
  const line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${w.cp?CPAR[w.cp]:kmAr(w.d,r)}${w.help?' (مرور يساعد في تحديد موقعه)':''} عند ${tm(t)}`;
+  if(w.warn)logAct('⚠ سُجّل رغم التنبيه: '+line+'. التنبيه كان: '+w.warn.replace(AGAIN,'').replace(/^انتبه: /,''));
  return saveRec(rn.bib,patch,{by:{[key]:meUid()||null},k:key},{bib:rn.bib,cp:w.cp,key},line,out,S.mode==='live'&&!S.guns[r.id]?`. إشارة انطلاق سباق ${kmA(r)} لم تُسجَّل، فيُحسب الوقت من الموعد المخطط.`:'');}
 async function recFinish(bib,out){if(!need('partial',out))return;const rn=findRunner(bib);if(!rn)return;const x=view(rn,now());if(x.fin)return out(`رقم ${bib} أنهى السباق مسبقاً.`);if(x.status)return out(`رقم ${bib} مسجّل منسحباً.`);if(now()<x.g)return out('السباق لم يبدأ بعد.');
  if(REC.pend.has(rn.bib))return out(`رقم ${bib} سُجّل قبل لحظات وينتظر الإرسال.`);
@@ -1146,7 +1153,7 @@ const CF={q:'',race:'',g:'',st:'',more:false};
 function renderStats(V,meds){const tot=V.length,run=V.filter(x=>x.d!=null&&!x.fin&&!x.status).length,fin=V.filter(x=>x.fin).length,dnf=V.filter(x=>x.status==='DNF').length;
  const box=$('cstats');const cards=[['المسجلون',tot,'في السباقات الخمسة',''],['على المسار الآن',run,'حسب آخر تسجيل وسرعة كل متسابق','run'],['وصلوا خط النهاية',fin,tot?Math.round(fin/tot*100)+'% من المسجلين':'','fin'],['انسحاب وطوارئ',dnf+meds,`انسحاب: ${dnf} · طوارئ مفتوحة: ${meds}`,meds||dnf?'bad on':'bad']];
  box.innerHTML=cards.map(([a,n,s,k])=>`<div class="stat ${k}"><span>${a}</span><b>${n}</b><small>${s}</small></div>`).join('');}
-function renderWatch(force){const box=$('cwatch'),t=now(),full=can('full');
+function renderWatch(force){const box=$('cwatch'),t=now(),full=can('full');if($('gfixbox'))$('gfixbox').hidden=!full||!S.db;
  if(force||!box.children.length){box.innerHTML=RACES.map(r=>`<div class="watch" style="--c:${r.c}" data-r="${r.id}" aria-pressed="${r.id===S.race}"><button class="wsel" type="button" data-r="${r.id}"><span class="ar">${r.ar}</span><b>${kmA(r)}</b></button><div class="swd" dir="ltr" id="sw-${r.id.replace('.','_')}">0:00:00</div><div class="sws" id="ss-${r.id.replace('.','_')}"></div>${full?`<div class="row"><button class="cbtn" type="button" data-gun="${r.id}">${armed('gun'+r.id)?'تأكيد الإطلاق؟':'إطلاق الآن'}</button><button class="cbtn alt" type="button" data-ungun="${r.id}">${armed('ungun'+r.id)?'تأكيد الإلغاء؟':'إلغاء الإطلاق'}</button></div>`:''}</div>`).join('');}
  for(const r of RACES){const k=r.id.replace('.','_'),g=gun(r),el=$('sw-'+k),ss=$('ss-'+k);if(!el)continue;el.textContent=t<g?'−'+hms(g-t):hms(t-g);
   const v=S.runners.filter(x=>x.race===r.id).map(x=>view(x,t)),on=v.filter(x=>x&&x.d!=null&&!x.fin&&!x.status).length,fin=v.filter(x=>x&&x.fin).length;
@@ -1277,7 +1284,7 @@ $('cmed').addEventListener('click',()=>{const b=AD0($('cbib').value);if(!b)retur
   if(res==='ok'||res==='slow'){$('plbib').value='';SPOT=null;if(v==='map')sel.value='';DIR='';for(const x of $('pldir').children)x.setAttribute('aria-pressed','false');}});
 })();
 /* colour the result: green saved, yellow waiting or warning, red not saved or refused */
-function msgKind(t){t=String(t||'');return /^(تم |تم\.|سُجّل|أُعيد|تم الحفظ)/.test(t)?'m-ok':/^(جارٍ|حُفظ في جوالك|انتبه|لا يوجد ما|نقطتك الآن|Your point is now|اخترت مكاناً|هل رقم|لم يُرسل تسجيلك|أُرسل )/.test(t)||/مرة ثانية خلال 5 ثوانٍ|فلم أسجّله مرة ثانية|ينتظر الشبكة|مسجّل هنا مسبقاً|لا تحتاج أن تفعل شيئاً/.test(t)?'m-wait':t?'m-bad':'';}
+function msgKind(t){t=String(t||'');return /^(تم |تم\.|سُجّل|أُعيد|تم الحفظ)/.test(t)?'m-ok':/^(جارٍ|حُفظ في جوالك|انتبه|لا يوجد ما|نقطتك الآن|Your point is now|اخترت مكاناً|إن كان يمر أمامك الآن|هل رقم|لم يُرسل تسجيلك|أُرسل )/.test(t)||/مرة ثانية خلال 5 ثوانٍ|فلم أسجّله مرة ثانية|ينتظر الشبكة|مسجّل هنا مسبقاً|لا تحتاج أن تفعل شيئاً/.test(t)?'m-wait':t?'m-bad':'';}
 for(const id of['cmsg','qkmsg','plmsg']){const el=$(id);if(!el)continue;new MutationObserver(()=>{const k=msgKind(el.textContent);if(!el.classList.contains(k||'_')||!k){el.classList.remove('m-ok','m-wait','m-bad');if(k)el.classList.add(k);}}).observe(el,{childList:true,characterData:true,subtree:true});}
 /* a judge lands on the recording card, not on the page header */
 let LANDED=false;function landRec(){if(LANDED||!can('partial')||window.ODM_SEC!=='rec'||$('ctrl').classList.contains('locked'))return;LANDED=true;setTimeout(()=>{const c=$('crecbox');if(c&&c.getBoundingClientRect().top>window.innerHeight*0.5)c.scrollIntoView({block:'start'});},300);}
@@ -1360,6 +1367,14 @@ $('cwatch').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.ungun&&!S.guns[id]){cmsg(`لم تُسجَّل إشارة انطلاق لسباق ${kmA(RB[id])}، فلا يوجد ما يُلغى.`);return;}
   const k=(b.dataset.gun?'gun':'ungun')+id;if(!arm(k)){renderWatch(true);return;}
  guard(async()=>{if(b.dataset.gun){await S.db.doc('races/'+id).set({gun:Date.now()});if(window.ODM_sumGun)ODM_sumGun(id);cmsg(`سُجّلت إشارة انطلاق سباق ${kmA(RB[id])} عند ${tm(Date.now())}.`);}else{await S.db.doc('races/'+id).delete();if(window.ODM_sumGun)ODM_sumGun(id);cmsg(`أُلغيت إشارة انطلاق سباق ${kmA(RB[id])}، ويعود الوقت إلى الموعد المخطط.`);}},cmsg);});
+{const sel=$('gfixr');if(sel)sel.innerHTML=RACES.map(r=>`<option value="${r.id}">${kmA(r)} · ${r.ar}</option>`).join('');
+ const gout=t=>{$('gfixmsg').textContent=t;};
+ $('gfixgo')&&$('gfixgo').addEventListener('click',()=>{if(!need('full',gout))return;if(!S.db)return gout('النسخة التجريبية لا تحفظ شيئاً.');const id=sel.value,r=RB[id];
+  const m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(AD0($('gfixt').value));if(!m)return gout('اكتب وقت الانطلاق: الساعة والدقيقة والثانية.');
+  const T=Date.now(),D=86400e3,H4=4*3600e3,day=Math.floor((T+H4)/D)*D-H4,t=day+(+m[1])*3600e3+(+m[2])*60e3+(+(m[3]||0))*1e3;
+  if(t>T+60e3)return gout(`الوقت ${tm(t)} لم يأتِ بعد. تأكد من الوقت.`);
+  const old=S.guns[id];if(!arm('gfix'+id+t))return gout(`سيصبح وقت انطلاق سباق ${kmA(r)} الساعة ${tm(t)}${old?` بدل ${tm(old)}`:''}، وتتغير معه أوقات كل متسابقيه. اضغط «حفظ وقت الانطلاق» مرة ثانية خلال 5 ثوانٍ.`);
+  guard(async()=>{await S.db.doc('races/'+id).set({gun:t});if(window.ODM_sumGun)ODM_sumGun(id);gout(`تم. وقت انطلاق سباق ${kmA(r)} الآن ${tm(t)}.`);logAct(`صُحّح وقت انطلاق سباق ${kmA(r)} إلى ${tm(t)}${old?` (كان ${tm(old)})`:''}`);},gout);});}
 $('calist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.show){const rn=findRunner(b.dataset.show);if(rn){S.sel=rn.bib;S.race=rn.race;S.whole=false;renderAll();zoomTo();$('map').scrollIntoView({behavior:'smooth',block:'center'});}return;}
  const id=b.dataset.res,o=b.dataset.o;if(!id||!need('partial',amsg2))return;

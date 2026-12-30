@@ -396,14 +396,16 @@ body.tvhc.tv #map path{stroke-width:6px}
 #ctrl.locked #cnav{display:none!important}
 
 #crecbox.ml .dnfrow{order:4}#crecbox.ml .rechelp{display:none}
-#crecbox.ml .qkbar{display:flex;flex-direction:column;gap:6px;height:132px;box-sizing:border-box;overflow:hidden;margin:6px 0;padding:6px;border:2px solid var(--cline,#d6d3cb);border-radius:12px;background:var(--card,#fff)}
+#crecbox.ml .qkbar{position:sticky;top:var(--navh,0px);z-index:4;display:flex;flex-direction:column;gap:6px;height:132px;box-sizing:border-box;overflow:hidden;margin:6px 0;padding:6px;border:2px solid var(--cline,#d6d3cb);border-radius:12px;background:var(--card,#fff)}
 #crecbox.ml .qkbar #qkdone{display:none}
 #crecbox.ml .qkbar #qkmsg{flex:1 1 auto;min-height:0;overflow:auto;margin:0;font-size:15px;line-height:1.4}
 #crecbox.ml .qkbar #qkmsg:empty::before{content:'هنا تظهر نتيجة آخر رقم لمسته، وأي سؤال عنه.';color:var(--muted,#7a6f63);font-size:14px}
 html[lang="en"] #crecbox.ml .qkbar #qkmsg:empty::before{content:'The result of the last number you tapped, and any question about it, shows here.'}
 #crecbox.ml .qkbar .dirrow{flex:none;margin:0;gap:6px}#crecbox.ml .qkbar .dirrow .cbtn{min-height:44px;padding:6px 8px}
 #crecbox.ml .qkbar:has(.why-box:not([hidden])){height:auto}
-#crecbox.ml .qkg{max-height:max(190px,min(46vh,calc(100dvh - 430px)))}
+#crecbox.ml .qkg{max-height:max(150px,calc(100dvh - var(--navh,118px) - 150px))}
+@media (max-height:520px){#crecbox.ml .qkbar{height:104px}#crecbox.ml .qkg{max-height:max(140px,calc(100dvh - var(--navh,118px) - 120px))}}
+#crecbox.ml #cbibinfo{order:4}
 #qkg .qkb.qopen{outline:3px solid #b45309;position:relative}#qkg .qkb.qopen::after{content:'؟';position:absolute;top:-8px;inset-inline-end:-6px;background:#b45309;color:#fff;border-radius:50%;width:22px;height:22px;font-weight:800;line-height:22px;text-align:center}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -1193,7 +1195,7 @@ function clearFirst(rn,k,out){const v=rawAt(rn,k);if(v==null||can('full'))return
  if(rn.by?.[k]&&rn.by[k]===meUid()){upRunner(rn.bib,typeof rn.splits?.[k]==='number'?{splits:{[k]:null}}:{seen:{[k]:null}},{by:{[k]:null},k});return true;}
  const bw=staffList().find(q=>q.id===rn.by?.[k]);out(`رقم ${rn.bib} سجّله ${bw?bw.name:'حساب آخر'} هنا الساعة ${tm(v).slice(0,5)}${v<view(rn,now()).g?'، قبل انطلاق السباق':''}، فلا يُستبدل من هنا. أبلغ إدارة السباق باللاسلكي أنه مرّ الساعة ${tm(now()).slice(0,5)}.`);return false;}
 async function fixRec(rn,k,t,out,ot){const r=RB[rn.race],isCp=typeof rn.splits?.[k]==='number',old=rn.seen?.[k];if(!clearFirst(rn,k,out))return;
- const patch=isCp?{splits:{[k]:t}}:{seen:{[k]:{t,d:old.d}}},line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${isCp?CPAR[k]:kmAr(old.d,r)} عند ${tm(t)}`;
+ const patch=isCp?{splits:{[k]:t}}:{seen:{[k]:{t,d:old.d}}},line=`${rn.bib} ${'\u2068'+rn.name+'\u2069'}، ${kmA(r)}: ${isCp?CPAR[k]:kmAr(old.d,r)} عند ${tm(t)}`;
  logAct(`صُحّح وقت ${line} (كان ${tm(ot)})`);return saveRec(rn.bib,patch,{by:{[k]:meUid()||null},k},{bib:rn.bib,cp:isCp?k:undefined,key:k},line,out,` (صُحّح من ${tm(ot).slice(0,5)})`);}
 async function recPass(bib,out,force,t0,opt){opt=opt||{};{const ob=QQ.bib||DIRQ.bib;if(ob&&ob!==AD0(bib)&&!opt.waitOk)logRow(`لم يُسجَّل ${ob}: لم تُجب عن السؤال`);}hideDone(out);dirHide();if(!need('partial',out))return;bib=AD0(bib);if(!bib)return out('اكتب رقم الصدر أولاً.');
  if(!ST.id)return out('اختر نقطتك أولاً من خانة «نقطتي على المسار» في الأعلى، ثم سجّل.');
@@ -1210,7 +1212,7 @@ async function recPass(bib,out,force,t0,opt){opt=opt||{};{const ob=QQ.bib||DIRQ.
  const t=tP,r=RB[rn.race],x=view(rn,t);
  if(w.cp==='fin'&&ST.id==='fin'&&x.sp.turn==null&&!((x.d??0)>r.turn)&&!opt.ok){qAsk(rn,out,tP,force,`هل رقم ${rn.bib} يعبر خط النهاية الآن؟`,'warn');return 'warn';}
  const key=w.cp||w.key||('s'+Math.round(t).toString(36)),patch=w.cp?{splits:{[w.cp]:t}}:{seen:{[key]:{t,d:w.d}}};
- const line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${w.cp?CPAR[w.cp]:kmAr(w.d,r)}${w.help?' (مرور يساعد في تحديد موقعه)':''} عند ${tm(t)}`;
+ const line=`${rn.bib} ${'\u2068'+rn.name+'\u2069'}، ${kmA(r)}: ${w.cp?CPAR[w.cp]:kmAr(w.d,r)}${w.help?' (مرور يساعد في تحديد موقعه)':''} عند ${tm(t)}`;
   if(w.warn)logAct('⚠ سُجّل رغم التنبيه: '+line+'. السؤال كان: '+w.warn);
  {const rv=rawAt(rn,key);if(rv!=null){if(rv>=x.g&&!opt.fix){const bw=staffList().find(q=>q.id===rn.by?.[key]);out(`رقم ${rn.bib} مسجّل هنا مسبقاً عند ${tm(rv).slice(0,5)}${bw?'، سجّله '+bw.name:''}. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`);return 'dup';}if(!clearFirst(rn,key,out))return;}}
  if(w.early)return saveRec(rn.bib,patch,{by:{[key]:meUid()||null},k:key},{bib:rn.bib,cp:w.cp,key,warn:1},line,out,`. سباق ${kmA(r)} لم ينطلق بعد حسب الصفحة، فأبلغ إدارة السباق لتصحيح وقت الانطلاق.`);
@@ -1218,7 +1220,7 @@ async function recPass(bib,out,force,t0,opt){opt=opt||{};{const ob=QQ.bib||DIRQ.
  return saveRec(rn.bib,patch,{by:{[key]:meUid()||null},k:key},{bib:rn.bib,cp:w.cp,key,warn:!!w.warn||!!opt.ok,big:{bib:rn.bib,sub:`${kmA(r)}، ${dw}، ${tm(t).slice(0,5)}`}},line,out,S.mode==='live'&&!S.guns[r.id]?`. إشارة انطلاق سباق ${kmA(r)} لم تُسجَّل، فيُحسب الوقت من الموعد المخطط.`:'');}
 async function recFinish(bib,out){if(!need('partial',out))return;const rn=findRunner(bib);if(!rn)return;const x=view(rn,now());if(x.fin)return out(`رقم ${bib} أنهى السباق مسبقاً.`);if(x.status)return out(`رقم ${bib} مسجّل منسحباً.`);if(now()<x.g)return out('السباق لم يبدأ بعد.');
  if(REC.pend.has(rn.bib))return out(`رقم ${bib} سُجّل قبل لحظات وينتظر الإرسال.`);
- {const rv=rawAt(rn,'fin');if(rv!=null){if(rv>=x.g)return out(`رقم ${bib} أنهى السباق مسبقاً.`);if(!clearFirst(rn,'fin',out))return;}}const t=now();return saveRec(rn.bib,{splits:{fin:t}},{by:{fin:meUid()||null},k:'fin'},{bib:rn.bib,cp:'fin',key:'fin'},`${rn.bib} ${rn.name}: خط النهاية عند ${tm(t)}`,out);}
+ {const rv=rawAt(rn,'fin');if(rv!=null){if(rv>=x.g)return out(`رقم ${bib} أنهى السباق مسبقاً.`);if(!clearFirst(rn,'fin',out))return;}}const t=now();return saveRec(rn.bib,{splits:{fin:t}},{by:{fin:meUid()||null},k:'fin'},{bib:rn.bib,cp:'fin',key:'fin'},`${rn.bib} ${'\u2068'+rn.name+'\u2069'}: خط النهاية عند ${tm(t)}`,out);}
 /* undo one passage. A partial account may undo only what its own account recorded */
 function mineKey(rn,key){return!!key&&(can('full')||(rn.by&&rn.by[key]&&rn.by[key]===meUid()));}
 async function undoKey(bib,key,out,l1){const rn=findRunner(bib);if(!rn)return;const isCp=rn.splits&&rn.splits[key]!=null||RB[rn.race]?.cps.some(c=>c.id===key);
@@ -1440,9 +1442,9 @@ $('cmed').addEventListener('click',()=>{dirHide();const b=AD0($('cbib').value);i
   const ci=cp?r.cps.findIndex(q=>q.id===cp):-1,bad=cp&&r.cps.find((c,i)=>c.id!==cp&&rn.splits?.[c.id]!=null&&((i>ci&&rn.splits[c.id]<t)||(i<ci&&rn.splits[c.id]>t)));
   if(bad)return out(`الوقت ${tv} لا يتفق مع تسجيله في ${CPAR[bad.id]} عند ${tm(rn.splits[bad.id])}. تأكد من الوقت والنقطة.`);
   const who=String($('crwho').value||'').trim().slice(0,40),me=meUid(),nm=(myStaff()?.name||(ownerIn()?'مالك الصفحة':''));
-  if(cp){key=cp;patch={splits:{[cp]:t}};line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${CPAR[cp]} عند ${tm(t)}`;
+  if(cp){key=cp;patch={splits:{[cp]:t}};line=`${rn.bib} ${'\u2068'+rn.name+'\u2069'}، ${kmA(r)}: ${CPAR[cp]} عند ${tm(t)}`;
    const old=rn.splits?.[cp];if(old!=null&&!arm('radio'+bib+cp)){const ob=staffList().find(s=>s.id===rn.by?.[cp]);return out(`رقم ${bib} مسجّل مسبقاً في ${CPAR[cp]} عند ${tm(old)}${ob?' من '+ob.name:''}. لتستبدل الوقت بـ ${tm(t)} اضغط «أدخل المرور» مرة ثانية خلال 5 ثوانٍ.`);}}
-  else{key=w.key||('s'+Math.round(t).toString(36));patch={seen:{[key]:{t,d:w.d}}};line=`${rn.bib} ${rn.name}، ${kmA(r)}: ${kmAr(w.d,r)} عند ${tm(t)}`;}
+  else{key=w.key||('s'+Math.round(t).toString(36));patch={seen:{[key]:{t,d:w.d}}};line=`${rn.bib} ${'\u2068'+rn.name+'\u2069'}، ${kmA(r)}: ${kmAr(w.d,r)} عند ${tm(t)}`;}
   await guard(async()=>{await upRunner(rn.bib,patch,{by:{[key]:me||null},k:key,rad:{[key]:'r'}});logAct('من اللاسلكي: '+line+(who?' · أبلغ '+who:'')+' · أدخله '+(nm||'الإدارة'));
    out('تم الحفظ من اللاسلكي. '+line+(who?' · أبلغ '+who:'')+'.');$('crbib').value='';$('crtime').value='';RDIR='';for(const c of $('crdir').children)c.setAttribute('aria-pressed','false');$('crbib').focus();},out);});
  $('crdir').addEventListener('click',e=>{const b=e.target.closest('[data-rd]');if(!b)return;RDIR=RDIR===b.dataset.rd?'':b.dataset.rd;for(const c of $('crdir').children)c.setAttribute('aria-pressed',String(c.dataset.rd===RDIR));});})();
@@ -1461,10 +1463,10 @@ $('cmed').addEventListener('click',()=>{dirHide();const b=AD0($('cbib').value);i
   let d=atTurn?r.turn:DIR==='back'?2*r.turn-p0:p0;
   if(d<40)return out('هذا خط الانطلاق. اختر «عائد» إن كان يصل خط النهاية.');
   if(d>2*r.turn-40){if(!arm('plfin'+bib))return out(`انتبه: هذا خط النهاية، فيُسجَّل رقم ${bib} واصلاً. إن كان يعبر خط النهاية الآن، فاضغط «حفظ الموقع» مرة ثانية خلال 5 ثوانٍ.`);
-   const line=`${rn.bib} ${rn.name}، ${kmA(r)}: خط النهاية عند ${tm(t)} (حدّده ${myStaff()?.name||'أنت'})`;await saveRec(rn.bib,{splits:{fin:t}},{by:{fin:meUid()||null},k:'fin'},{bib:rn.bib,cp:'fin',key:'fin'},line,out);return;}
+   const line=`${rn.bib} ${'\u2068'+rn.name+'\u2069'}، ${kmA(r)}: خط النهاية عند ${tm(t)} (حدّده ${myStaff()?.name||'أنت'})`;await saveRec(rn.bib,{splits:{fin:t}},{by:{fin:meUid()||null},k:'fin'},{bib:rn.bib,cp:'fin',key:'fin'},line,out);return;}
   const lastD=x.last?x.last.d:0;if(x.last&&d<=lastD+20)return out(`رقم ${bib} سُجّل بعد هذا المكان (${ptAr(x.last,r)} عند ${tm(x.last.t).slice(0,5)}). لا يُرجَع إلى الخلف من هنا. أبلغ إدارة السباق إن كان ذلك خطأ.`);
   const key='p'+Math.round(t).toString(36),off=v==='map'&&SPOT.off>150?SPOT.off:0;
-  const line=`${rn.bib} ${rn.name}، ${kmA(r)}: حُدّد موقعه ${kmAr(d,r)} عند ${tm(t)}${off?` (يبعد نحو ${Math.round(off/10)*10} م عن المسار)`:''}`;
+  const line=`${rn.bib} ${'\u2068'+rn.name+'\u2069'}، ${kmA(r)}: حُدّد موقعه ${kmAr(d,r)} عند ${tm(t)}${off?` (يبعد نحو ${Math.round(off/10)*10} م عن المسار)`:''}`;
   const res=await saveRec(rn.bib,{seen:{[key]:off?{t,d,off}:{t,d}}},{by:{[key]:meUid()||null},k:key},{bib:rn.bib,key},line,out);
   if(res==='ok'||res==='slow'){$('plbib').value='';bibInfo('plbib');SPOT=null;if(v==='map')sel.value='';DIR='';for(const x of $('pldir').children)x.setAttribute('aria-pressed','false');}});
 })();
@@ -1508,7 +1510,7 @@ function qkList(){const ids=qkRaces();if(!ids.length)return[];const race=ids.inc
  return S.runners.filter(rn=>ids.includes(rn.race)&&(!race||rn.race===race)&&(!QK.q||rn.bib.startsWith(QK.q))).sort((a,b)=>(ids.indexOf(a.race)>=ids.length-passRaces(ST.id).length)-(ids.indexOf(b.race)>=ids.length-passRaces(ST.id).length)||(+a.bib)-(+b.bib)||a.bib.localeCompare(b.bib));}
 function qkStat(){const st=$('qkst');if(!st||REC.mode!=='list')return;const L=qkList();let done=0;for(const rn of L)if(qkState(rn).done)done++;
  st.textContent=L.length?`سُجّل هنا: ${done} من ${L.length}${NET.wait?` · ينتظر الإرسال: ${NET.wait}`:''}`:'';}
-function qkRender(force){const box=$('cqk');if(typeof applyMode==='function')applyMode();if(!box||REC.mode!=='list')return;const pt=$('qkpt'),ids=qkRaces();
+function qkRender(force){const box=$('cqk');{const sig=ST.id+'|'+(ST.d0??'');if(qkRender._st!==undefined&&qkRender._st!==sig){const m=$('qkmsg');if(m){m.textContent='';m.className='msg';}}qkRender._st=sig;}if(typeof applyMode==='function')applyMode();if(!box||REC.mode!=='list')return;const pt=$('qkpt'),ids=qkRaces();
  pt.className='qkpt'+(!ST.id||(ST.id==='pt'&&ST.d0==null)?' none':ST.id==='fin'?' fin':'');
  pt.innerHTML=!ST.id||(ST.id==='pt'&&ST.d0==null)?'لم تختر نقطتك بعد. اخترها من «نقطتي على المسار» في الأعلى، فتظهر هنا أرقام من يمرّون بها.':
   `نقطتك: <b>${esc(stLabel())}</b>${ST.id==='fin'?'<br>كل لمسة هنا تُحسب <b>وصولاً إلى خط النهاية</b>. لا تلمس أحداً عند الانطلاق.':''}`;
@@ -2382,5 +2384,12 @@ renderAll();zoomTo();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#q,#cnphone,#cq,#cnote,#ckm,#ccsv,#cbibr,#cname,#ccty,#csname,#cregname').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>
+(function(){var nav=document.querySelector('.cnav');function setH(){var h=nav&&nav.offsetParent!==null?nav.getBoundingClientRect().height:0;document.documentElement.style.setProperty('--navh',Math.round(h)+'px');}
+ if(nav&&window.ResizeObserver)new ResizeObserver(setH).observe(nav);addEventListener('resize',setH);setInterval(setH,2000);setH();
+ function bring(){var r=document.getElementById('qkr'),box=document.getElementById('crecbox');if(!r||!box||!box.classList.contains('ml'))return;var h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh'))||0;var y=r.getBoundingClientRect().top+scrollY-h-8;if(Math.abs(y-scrollY)>4)scrollTo({top:y,behavior:'smooth'});}
+ var m=document.getElementById('cmode');if(m)m.addEventListener('click',function(e){var b=e.target.closest('[data-mode="list"]');if(b)setTimeout(bring,60);});
+ var q=document.getElementById('qkr');if(q)q.addEventListener('click',function(e){if(e.target.closest('button'))setTimeout(bring,60);});})();
+</script>
 </body>
 </html>

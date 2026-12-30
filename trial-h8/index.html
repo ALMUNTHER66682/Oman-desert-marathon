@@ -443,7 +443,7 @@ body.tv.tvbx #mapcard{grid-template-columns:minmax(0,1fr);grid-template-rows:aut
 body.tv .tvlead.bx{align-self:end;padding:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;overflow:visible;max-height:none;cursor:default}
 body.tv .tvlead.bx.paged{cursor:pointer}
 body.tv .tvlead .bxs{display:grid;grid-template-columns:repeat(var(--bxc,5),minmax(0,1fr));gap:.6em}
-body.tv .tvlead .box{min-width:0;padding:.35em .5em .45em;border-radius:.6em;border-top:.4em solid var(--c);background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.25);color:#1f2937}
+body.tv .tvlead .box{min-width:0;font-size:.9em;padding:.35em .5em .45em;border-radius:.6em;border-top:.4em solid var(--c);background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.25);color:#1f2937}
 body.tv .tvlead .box.off{display:none}
 body.tv .tvlead .box h4{margin:0 0 .3em;font-size:1em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.tv .tvlead .box h4 b{color:var(--c);filter:brightness(.7);font-size:1.1em}
@@ -905,7 +905,7 @@ function zoomTo(){const t=target();if(!cur){cur=t;draw();return;}const from=cur.
 let W=0,H=0,sc=1,ox=0,oy=0;
 let FR=null;function tvFree(k){const Rr=svg.getBoundingClientRect(),vis=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none'?e.getBoundingClientRect():null,mx=Rr.width*.05,my=Rr.height*.02;let l=Rr.left+mx,r=Rr.right-mx,t=Rr.top+my,b=Rr.bottom-my;for(const e of[document.querySelector('#mapcard .cardhd'),document.getElementById('tvbar'),document.getElementById('tvoff')]){const q=vis(e);if(q&&q.height)t=Math.max(t,q.bottom+8);}const L=vis(document.getElementById('tvlead'));if(L&&L.height){if(L.width>Rr.width*.6)b=Math.min(b,L.top-8);else if(L.left+L.width/2<Rr.left+Rr.width/2)l=Math.max(l,L.right+8);else r=Math.min(r,L.left-8);}if(r-l<120){l=Rr.left+mx;r=Rr.right-mx;}if(b-t<100){t=Rr.top+my;b=Rr.bottom-my;}document.documentElement.style.setProperty('--tvft',Math.round(t-Rr.top)+'px');return{l:(l-Rr.left)/k,r:(r-Rr.left)/k,t:(t-Rr.top)/k,b:(b-Rr.top)/k};}
 function fit(){FR=null;if(document.body.classList.contains('tv')){const cw=svg.clientWidth||1280,ch=svg.clientHeight||720,k=Math.max(1,Math.min(5,Math.min(cw/640,ch/330)));window.ODM_TVK=k;W=Math.round(cw/k);H=Math.round(ch/k);svg.removeAttribute('height');try{FR=tvFree(k);}catch(e){FR=null;}}else{W=svg.clientWidth||600;H=Math.round(Math.max(300,Math.min(560,W*.58)));svg.setAttribute('height',H);}svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- const[x0,x1,y0,y1]=cur;if(FR){const fw=FR.r-FR.l,fh=FR.b-FR.t;sc=Math.min(fw/(x1-x0),fh/(y1-y0));ox=FR.l+(fw-(x1-x0)*sc)/2-x0*sc;oy=FR.t+(fh-(y1-y0)*sc)/2-y0*sc;return;}sc=Math.min(W/(x1-x0),H/(y1-y0));ox=(W-(x1-x0)*sc)/2-x0*sc;oy=(H-(y1-y0)*sc)/2-y0*sc;}
+ const[x0,x1,y0,y1]=cur;if(FR){const fw=FR.r-FR.l,fh=Math.max(40,FR.b-FR.t-30);sc=Math.min(fw/(x1-x0),fh/(y1-y0));ox=FR.l+(fw-(x1-x0)*sc)/2-x0*sc;oy=FR.t+(fh-(y1-y0)*sc)/2-y0*sc;return;}sc=Math.min(W/(x1-x0),H/(y1-y0));ox=(W-(x1-x0)*sc)/2-x0*sc;oy=(H-(y1-y0)*sc)/2-y0*sc;}
 const px=p=>[p.x*sc+ox,p.y*sc+oy];
 function draw(){if(!cur)return;fit();const r=RB[S.race];let h='';
  h+=`<defs><pattern id="dn" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><rect width="26" height="26" fill="var(--sand)"/><path d="M0 18 Q13 10 26 18" fill="none" stroke="var(--dune)" stroke-width="5"/></pattern></defs>`;

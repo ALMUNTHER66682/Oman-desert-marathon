@@ -396,15 +396,19 @@ body.tvhc.tv #map path{stroke-width:6px}
 #ctrl.locked #cnav{display:none!important}
 
 #crecbox.ml .dnfrow{order:4}#crecbox.ml .rechelp{display:none}
-#crecbox.ml .qkbar{position:sticky;top:var(--navh,0px);z-index:4;display:flex;flex-direction:column;gap:6px;height:132px;box-sizing:border-box;overflow:hidden;margin:6px 0;padding:6px;border:2px solid var(--cline,#d6d3cb);border-radius:12px;background:var(--card,#fff)}
+#crecbox.ml .qkbar{position:sticky;top:var(--navh,0px);z-index:4;display:flex;flex-direction:column;gap:6px;height:156px;box-sizing:border-box;overflow:hidden;margin:6px 0;padding:6px;border:2px solid var(--cline,#d6d3cb);border-radius:12px;background:var(--card,#fff)}
 #crecbox.ml .qkbar #qkdone{display:none}
 #crecbox.ml .qkbar #qkmsg{flex:1 1 auto;min-height:0;overflow:auto;margin:0;font-size:15px;line-height:1.4}
 #crecbox.ml .qkbar #qkmsg:empty::before{content:'هنا تظهر نتيجة آخر رقم لمسته، وأي سؤال عنه.';color:var(--muted,#7a6f63);font-size:14px}
 html[lang="en"] #crecbox.ml .qkbar #qkmsg:empty::before{content:'The result of the last number you tapped, and any question about it, shows here.'}
 #crecbox.ml .qkbar .dirrow{flex:none;margin:0;gap:6px}#crecbox.ml .qkbar .dirrow .cbtn{min-height:44px;padding:6px 8px}
 #crecbox.ml .qkbar:has(.why-box:not([hidden])){height:auto}
-#crecbox.ml .qkg{max-height:max(150px,calc(100dvh - var(--navh,118px) - 150px))}
-@media (max-height:520px){#crecbox.ml .qkkey{display:none}#crecbox.ml .qkbar{height:104px}#crecbox.ml .qkg{max-height:max(140px,calc(100dvh - var(--navh,118px) - 120px))}}
+#crecbox.ml .qkg{max-height:max(150px,calc(100dvh - var(--navh,118px) - 174px))}
+#crecbox.ml .qkbar #qkst{flex:none;margin:0;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#crecbox.ml .qkbar .qkmiss{flex:none;margin:0;display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;font-weight:700;color:light-dark(#9a1b13,#fecaca)}#crecbox.ml .qkbar .qkmiss span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#crecbox.ml .qkbar .qkmiss .mini{min-height:28px;padding:0 10px;font-size:13px}
+#crecbox.ml .qkbar:has(#qkmiss:not([hidden])) #qkst{display:none}
+#qkg .qkb.qmiss{outline:3px dashed #b91c1c}#qkg .qkb.qmiss small{color:#b91c1c;font-weight:800}
+@media (max-height:520px){#crecbox.ml .qkkey{display:none}#crecbox.ml .qkbar{height:126px}#crecbox.ml .qkg{max-height:max(140px,calc(100dvh - var(--navh,118px) - 142px))}}
 #crecbox.ml #cbibinfo{order:4}
 #qkg .qkb.qopen{outline:3px solid #b45309;position:relative}#qkg .qkb.qopen::after{content:'؟';position:absolute;top:-8px;inset-inline-end:-6px;background:#b45309;color:#fff;border-radius:50%;width:22px;height:22px;font-weight:800;line-height:22px;text-align:center}
 </style>
@@ -478,7 +482,7 @@ html[lang="en"] #crecbox.ml .qkbar #qkmsg:empty::before{content:'The result of t
      <div class="chips" id="qkr" role="group" aria-label="السباق"></div>
      <div class="row"><input id="qkq" inputmode="numeric" autocomplete="off" placeholder="اكتب أول أرقام الصدر للوصول إليه" aria-label="اكتب أول أرقام الصدر" style="flex:1 1 220px"></div>
      <p class="small" id="qkst"></p>
-     <div id="qkbar" class="qkbar"><p class="cdone" id="qkdone" hidden></p><p id="qkmsg" class="msg" aria-live="polite"></p></div>
+     <div id="qkbar" class="qkbar"><p class="qkmiss" id="qkmiss" hidden><span></span> <button type="button" class="mini" id="qkmissx">تجاهل</button></p><p class="cdone" id="qkdone" hidden></p><p id="qkmsg" class="msg" aria-live="polite"></p></div>
      <p class="small qkkey"><span class="k ok">أخضر: سُجّل.</span> <span class="k wait">أصفر: ينتظر الشبكة.</span></p>
      <div class="qkg" id="qkg"></div>
      <p class="small">المس رقم المتسابق لحظة مروره أمامك، فيُسجَّل عند نقطتك. الأخضر سُجّل، والأصفر ينتظر الشبكة، والباهت منسحب أو لم يبدأ سباقه. لمسته بالخطأ؟ المسه مرة ثانية، ثم «إلغاء؟» خلال 5 ثوانٍ.</p>
@@ -1156,21 +1160,23 @@ function whereFor0(rn,st0,t0,force,early){
   if(!force&&ids.some(k=>{const v=rn.splits?.[k];return typeof v==='number'&&v<x.g;}))return{ask:1,err:`رقم ${rn.bib}: ذاهب أم عائد؟`};const w=dirAt(rn,x,t,r,c0.d,ids[0],ids[1],g,force);if(w.err){if(w.dup){const bw=staffList().find(q=>q.id===rn.by?.[w.k0]);w.err+=bw?` سجّله ${bw.name}.`:'';}return w;}return{cp:w.k,warn:w.warn};}
  const cp=ids.find(i=>x.sp[i]==null||x.sp[i]<x.g);if(!cp){const k0=ids[ids.length-1],bw=staffList().find(s=>s.id===rn.by?.[k0]);return{dup:1,k0,err:`رقم ${rn.bib} مسجّل هنا مسبقاً عند ${tm(x.sp[k0]).slice(0,5)}${bw?'، سجّله '+bw.name:''}. لا تحتاج أن تفعل شيئاً، وسجّل التالي.`};}
  {const c=r.cps.find(q=>q.id===cp),f=c&&tooFast(rn,x,t,c.d,r);if(f)return{cp,warn:f};} return{cp};}
-const DIRQ={bib:'',out:null,st:null,t:0};
-function dirHide(){const r=$('cdirrow');if(r)r.hidden=true;DIRQ.bib='';qHide();}
+const DIRQ={bib:'',out:null,st:null,t:0};const MISS=new Map();
+function dirHide(){const r=$('cdirrow');if(r&&!r.hidden&&DIRQ.bib&&!Q_QUIET)missAdd(DIRQ.bib,DIRQ.tn||now());if(r)r.hidden=true;DIRQ.bib='';qHide();}
+/* a question that closes without an answer (another number touched or typed, the point changed, list mode left, emergency or withdrawal pressed): the number is not recorded, so it keeps a mark and a line until it is recorded or answered «لا» */
+let Q_QUIET=0;function missAdd(b,t){if(!b)return;logRow(`لم يُسجَّل ${b} (لُمس ${tm(t)}): لم تُجب عن السؤال`);if(!MISS.has(b))MISS.set(b,t);setTimeout(()=>{if(typeof qkRender==='function')qkRender();},0);}
 function qMark(bib){for(const b of document.querySelectorAll('#qkg .qopen'))b.classList.remove('qopen');if(bib&&typeof QK!=='undefined'){const b=QK.btn.get(bib);if(b)b.classList.add('qopen');}}
-function dirAsk(rn,at,out,t0){const r=$('cdirrow');at.after(r);r.hidden=false;DIRQ.bib=rn.bib;DIRQ.out=out;DIRQ.st={...ST};DIRQ.t=t0;DIRQ.at=Date.now();qMark(rn.bib);r.querySelector('[data-d="out"] span').textContent=`${rn.bib} ذاهب`;r.querySelector('[data-d="back"] span').textContent=`${rn.bib} عائد`;r.classList.add('qwait');setTimeout(()=>{if(DIRQ.bib===rn.bib)r.classList.remove('qwait');},700);}
+function dirAsk(rn,at,out,t0){const r=$('cdirrow');at.after(r);r.hidden=false;DIRQ.bib=rn.bib;DIRQ.out=out;DIRQ.st={...ST};DIRQ.t=t0;DIRQ.at=Date.now();DIRQ.tn=now();qMark(rn.bib);r.querySelector('[data-d="out"] span').textContent=`${rn.bib} ذاهب`;r.querySelector('[data-d="back"] span').textContent=`${rn.bib} عائد`;r.classList.add('qwait');setTimeout(()=>{if(DIRQ.bib===rn.bib)r.classList.remove('qwait');},700);}
 /* a yes or no question in two big buttons: no time limit, gone when another number is typed. They wait 0.7 s, so a finger still tapping does not answer */
 const QQ={bib:'',at:0};
-function qHide(){const r=$('cqrow');if(r)r.hidden=true;QQ.bib='';if(typeof qMark==='function'&&!DIRQ.bib)qMark('');}
-function qAsk(rn,out,t0,force,text,kind){const r=$('cqrow');out(text);elOf(out).after(r);Object.assign(QQ,{bib:rn.bib,out,st:{...ST},t:t0,force,kind,at:Date.now()});
+function qHide(){const r=$('cqrow');if(r&&!r.hidden&&QQ.bib&&!Q_QUIET)missAdd(QQ.bib,QQ.tn||now());if(r)r.hidden=true;QQ.bib='';if(typeof qMark==='function'&&!DIRQ.bib)qMark('');}
+function qAsk(rn,out,t0,force,text,kind){const r=$('cqrow');out(text);elOf(out).after(r);Object.assign(QQ,{bib:rn.bib,out,st:{...ST},t:t0,force,kind,at:Date.now(),tn:now()});
  r.querySelector('[data-q="yes"]').textContent=kind==='fix'?'نعم، صحّح الوقت':'نعم، سجّله';r.querySelector('[data-q="no"]').textContent=kind==='fix'?'لا':'لا، الرقم خطأ';
  r.hidden=false;r.classList.add('qwait');qMark(rn.bib);setTimeout(()=>{if(QQ.bib===rn.bib)r.classList.remove('qwait');},700);}
-$('cqrow').addEventListener('click',async e=>{const b=e.target.closest('[data-q]');if(!b||!QQ.bib||Date.now()-QQ.at<700)return;const{bib,out,st,t,force,kind}=QQ;qHide();
+$('cqrow').addEventListener('click',async e=>{const b=e.target.closest('[data-q]');if(!b||!QQ.bib||Date.now()-QQ.at<700)return;const{bib,out,st,t,force,kind}=QQ;Q_QUIET++;qHide();Q_QUIET--;if(b.dataset.q==='no')MISS.delete(bib);
  if(!st||st.id!==ST.id||st.d0!==ST.d0)return out('غيّرت نقطتك قبل الإجابة، فلم أسجّل رقم '+bib+'. سجّله من جديد.');
  if(b.dataset.q==='no')return out(kind==='fix'?`بقي تسجيل رقم ${bib} كما هو.`:`لم يُسجَّل رقم ${bib}. اكتب الرقم الصحيح.`);
  const r=await recPass(bib,out,force,t,{ok:1,fix:kind==='fix'});if(out===cmsg&&(r==='ok'||r==='slow')&&AD0($('cbib').value)===bib){$('cbib').value='';bibInfo('cbib');}if(typeof qkRender==='function')qkRender();});
-$('cdirrow').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b||!DIRQ.bib||Date.now()-(DIRQ.at||0)<700)return;const bib=DIRQ.bib,out=DIRQ.out,st=DIRQ.st,t0=DIRQ.t;dirHide();
+$('cdirrow').addEventListener('click',async e=>{const b=e.target.closest('[data-d]');if(!b||!DIRQ.bib||Date.now()-(DIRQ.at||0)<700)return;const bib=DIRQ.bib,out=DIRQ.out,st=DIRQ.st,t0=DIRQ.t;Q_QUIET++;dirHide();Q_QUIET--;
  if(!st||st.id!==ST.id||st.d0!==ST.d0)return out('غيّرت نقطتك قبل الإجابة، فلم أسجّل رقم '+bib+'. سجّله من جديد.');
  const r=await recPass(bib,out,b.dataset.d,t0);if(out===cmsg&&(r==='ok'||r==='slow'||r==='dup')&&AD0($('cbib').value)===bib){$('cbib').value='';bibInfo('cbib');}if(typeof qkRender==='function')qkRender();});
 const logRow=t=>{const li=document.createElement('li');li.textContent=t;const L=$('clog');L.prepend(li);while(L.children.length>8){const o=[...L.children].reverse().find(x=>!x.classList.contains('pend'));if(!o)break;o.remove();}return li;};
@@ -1197,7 +1203,7 @@ function clearFirst(rn,k,out){const v=rawAt(rn,k);if(v==null||can('full'))return
 async function fixRec(rn,k,t,out,ot){const r=RB[rn.race],isCp=typeof rn.splits?.[k]==='number',old=rn.seen?.[k];if(!clearFirst(rn,k,out))return;
  const patch=isCp?{splits:{[k]:t}}:{seen:{[k]:{t,d:old.d}}},line=`${rn.bib} ${'\u2068'+rn.name+'\u2069'}، ${kmA(r)}: ${isCp?CPAR[k]:kmAr(old.d,r)} عند ${tm(t)}`;
  logAct(`صُحّح وقت ${line} (كان ${tm(ot)})`);return saveRec(rn.bib,patch,{by:{[k]:meUid()||null},k},{bib:rn.bib,cp:isCp?k:undefined,key:k},line,out,` (صُحّح من ${tm(ot).slice(0,5)})`);}
-async function recPass(bib,out,force,t0,opt){opt=opt||{};{const ob=QQ.bib||DIRQ.bib;if(ob&&ob!==AD0(bib)&&!opt.waitOk)logRow(`لم يُسجَّل ${ob}: لم تُجب عن السؤال`);}hideDone(out);dirHide();if(!need('partial',out))return;bib=AD0(bib);if(!bib)return out('اكتب رقم الصدر أولاً.');
+async function recPass(bib,out,force,t0,opt){opt=opt||{};{const ob=QQ.bib||DIRQ.bib,qt=(ob&&ob===AD0(bib))||opt.waitOk||opt.ok;if(qt)Q_QUIET++;try{hideDone(out);dirHide();}finally{if(qt)Q_QUIET--;}}if(!need('partial',out))return;bib=AD0(bib);if(!bib)return out('اكتب رقم الصدر أولاً.');
  if(!ST.id)return out('اختر نقطتك أولاً من خانة «نقطتي على المسار» في الأعلى، ثم سجّل.');
  const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين. تأكد من الرقم.`);
  if(view(rn,now()).status){backOffer(rn,out,`رقم ${bib} ${rn.name} مسجّل منسحباً.`,elOf(out));return;}
@@ -1489,7 +1495,7 @@ document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest
 /* quick list: one tap per runner at the chosen point */
 const QK={race:'',q:'',arm:{b:'',t:0},btn:new Map(),sig:''};
 REC.mode='type';try{if(localStorage.getItem('odm-recmode')==='list')REC.mode='list';}catch(e){}
-function setMode(m){REC.mode=m==='list'?'list':'type';try{localStorage.setItem('odm-recmode',REC.mode)}catch(e){}applyMode();qkRender(true);}
+function setMode(m){if((m==='list'?'list':'type')!==REC.mode)dirHide();REC.mode=m==='list'?'list':'type';try{localStorage.setItem('odm-recmode',REC.mode)}catch(e){}applyMode();qkRender(true);}
 function applyMode(){const box=$('crecbox'),l=REC.mode==='list';box.classList.toggle('ml',l);box.classList.toggle('nopt',!ST.id);for(const b of $('cmode').children)b.setAttribute('aria-pressed',String(b.dataset.mode===REC.mode));$('cbibl').textContent=l?'حالة طارئة أو انسحاب: اكتب رقم الصدر':'رقم الصدر';}
 $('cmode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode);});
 function qkRaces(){if(!ST.id)return[];if(ST.id==='pt')return ST.d0==null?[]:RACES.filter(r=>ST.d0<=r.turn+40).map(r=>r.id);const st=STN.find(x=>x.id===ST.id);return st&&st.map?[...RACES.map(r=>r.id).filter(id=>st.map[id]),...passRaces(ST.id)]:[];}
@@ -1519,9 +1525,14 @@ function qkRender(force){const box=$('cqk');{const sig=ST.id+'|'+(ST.d0??'');if(
  const L=qkList(),g=$('qkg'),sig=ST.id+'|'+ST.d0+'|'+L.map(r=>r.bib).join(',');
  if(force||sig!==QK.sig){QK.sig=sig;QK.btn.clear();const PR=passRaces(ST.id);let sep=false;g.innerHTML=L.length?L.map(rn=>{const h=PR.includes(rn.race);const pre=h&&!sep&&L.some(x=>!PR.includes(x.race))?(sep=true,'<p class="small qksep">يمرّون من هنا ذهاباً وعودة (يساعد في تحديد مواقعهم):</p>'):'';const rr=RB[rn.race];return pre+`<button class="qkb${h?' hp':''}" type="button" data-qb="${esc(rn.bib)}"><span>${esc(rn.bib)}</span><em class="qkd" style="--rc:${rr.c}">${kmA(rr)}</em><small></small></button>`;}).join(''):(ids.length?'<p class="small">لا يوجد رقم بهذه البداية.</p>':'');
   for(const b of g.querySelectorAll('[data-qb]'))QK.btn.set(b.dataset.qb,b);}
- for(const rn of L){const b=QK.btn.get(rn.bib);if(!b)continue;const[c,l]=qkLabel(rn,qkState(rn));const cls='qkb'+(passRaces(ST.id).includes(rn.race)?' hp':'')+(c?' '+c:'')+((QQ.bib||DIRQ.bib)===rn.bib?' qopen':'');if(b.className.replace(' hit','')!==cls)b.className=cls+(b.classList.contains('hit')?' hit':'');const sm=b.lastElementChild;if(sm.textContent!==l)sm.textContent=l;b.title=rn.name;}
- qkStat();}
+ for(const rn of L){const b=QK.btn.get(rn.bib);if(!b)continue;const[c,l]=qkLabel(rn,qkState(rn));const ms=MISS.has(rn.bib)&&(QQ.bib||DIRQ.bib)!==rn.bib;const cls='qkb'+(passRaces(ST.id).includes(rn.race)?' hp':'')+(c?' '+c:'')+((QQ.bib||DIRQ.bib)===rn.bib?' qopen':'')+(ms?' qmiss':'');if(b.className.replace(' hit','')!==cls)b.className=cls+(b.classList.contains('hit')?' hit':'');const sm=b.lastElementChild,l2=ms&&!c?(document.documentElement.lang==='en'?'not recorded':'لم يُسجَّل'):l;if(sm.textContent!==l2)sm.textContent=l2;b.title=rn.name;}
+ qkStat();if(typeof missRender==='function')missRender();}
 applyMode();
+function missClean(){for(const[b,t]of MISS){const rn=findRunner(b);if(!rn){MISS.delete(b);continue;}const x=view(rn,now());if(x.status){MISS.delete(b);continue;}if(qkKeys(rn).some(k=>{const v=qkT(rn,k);return v!=null&&v>=t-1000;}))MISS.delete(b);}}
+function missRender(){missClean();const el=$('qkmiss');if(!el)return;const bar=$('qkbar'),st=$('qkst');if(st&&bar&&st.parentNode!==bar)bar.prepend(st);if(bar&&el.parentNode===bar&&st&&el.previousSibling!==st)st.after(el);
+ const L=[...MISS.keys()].filter(b=>b!==(QQ.bib||DIRQ.bib));el.hidden=!L.length;if(!L.length)return;const en=document.documentElement.lang==='en';
+ const t=en?`Not recorded yet: ${L.join(', ')}. Touch ${L.length>1?'each':'it'} again.`:`لم يُسجَّل بعد: ${L.join('، ')}. المسه مرة ثانية.`;const sp=el.firstElementChild;if(sp.textContent!==t)sp.textContent=t;$('qkmissx').textContent=en?'Dismiss':'تجاهل';}
+$('qkmissx').addEventListener('click',()=>{MISS.clear();qkRender(true);});setInterval(()=>{if(MISS.size)qkRender();},2000);
 $('qkr').addEventListener('click',e=>{const b=e.target.closest('[data-qr]');if(!b)return;QK.race=b.dataset.qr;$('qkr').dataset.sig='';qkRender(true);});
 $('qkq').addEventListener('input',()=>{QK.q=AD0($('qkq').value);qkRender(true);});
 $('qkg').addEventListener('click',async e=>{const b=e.target.closest('[data-qb]');if(!b)return;const bib=b.dataset.qb,rn=findRunner(bib),out=t=>{$('qkmsg').textContent=t;};if(!rn)return;
@@ -1967,7 +1978,7 @@ const A2Er=[[/^البطارية (\d+)%$/,'battery $1%'],[/^تتبع (.+) بتط�
   .replace(/حُدّد موقعه /g,'placed at ').replace(/كم ([\d.]+) ذهاب/g,'km $1 out').replace(/كم ([\d.]+) عودة/g,'km $1 back').replace(/كم ([\d.]+) الالتفاف/g,'km $1 turnaround')
   .replace(/نقطة الالتفاف/g,'turnaround').replace(/خط النهاية/g,'finish line').replace(/الانطلاق/g,'start').replace(/ \(مرور يساعد في تحديد موقعه\)/g,' (helps place the runner)').replace(/كم ([\d.]+)/g,'km $1').replace(/([\d.]+) كم/g,'$1 km');
  const CMe={'الحكام':'Judges','اللجنة التنظيمية':'Organising committee','الطاقم الطبي':'Medical team','الدعم اللوجستي':'Logistics','الجمعية العمانية لهواة اللاسلكي':'Oman radio amateurs'};
- const A2Em=[[/^لم يُسجَّل (\S+): لم تُجب عن السؤال$/,'$1 not recorded: the question was not answered'],[/^لا توجد شبكة، فلم يصل التنبيه لأحد بعد\. أبلغ الطاقم الطبي باللاسلكي الآن\. يُرسل وحده حين تعود الشبكة\.(.*)$/,(m,r)=>'No signal, so nobody has this alert yet. Tell the medical team by radio now. It is sent by itself when the signal is back.'+r],[/^نقطتك: (.+)$/,(m,a)=>'Your point: '+(A2E[a]||PLe(a))],[/^هل أنت عند (?:نقطة )?(.+)؟$/,(m,a)=>'Are you at '+(A2E[a]||PLe(a))+'?'],[/^([\d.]+) كم، (ذاهب|عائد|الالتفاف|خط النهاية)، (\S+)$/,(m,k,d,t)=>`${k} km, ${({'ذاهب':'out','عائد':'back','الالتفاف':'turnaround','خط النهاية':'finish'})[d]}, ${t}`],[/^تراجع عن (\S+)$/,'Undo $1'],[/^رقم (\S+): ذاهب أم عائد؟$/,'Number $1: going out or coming back?'],[/^لم تُرسل بعد\. اضغط مرة ثانية لإرسال حالة طارئة لرقم (\S+)\.$/,'Not sent yet. Press again to send an emergency for number $1.'],[/^لم يُسجَّل بعد\. اضغط «تأكيد الانسحاب؟» لتسجيل انسحاب رقم (\S+)\.$/,'Not recorded yet. Press «Confirm withdrawal?» to record the withdrawal of number $1.'],[/^اضغط «تأكيد الانسحاب؟» لتسجيل انسحاب رقم (\S+)\.$/,'Press «Confirm withdrawal?» to record the withdrawal of number $1.'],[/^اضغط «تأكيد الطارئ؟» لإرسال حالة طارئة لرقم (\S+)\.$/,'Press «Confirm emergency?» to send an emergency for number $1.'],[/^نقطتك (.+)، وهذا يسجّل النهاية لرقم (\S+)\.$/,(m,a,b)=>`Your point is ${A2E[a]||PLe(a)}, and this records the finish for number ${b}.`],[/ أبلغ الطاقم الطبي باللاسلكي الآن أيضاً\./,' Tell the medical team by radio now too.'],
+ const A2Em=[[/^لم يُسجَّل (\S+): لم تُجب عن السؤال$/,'$1 not recorded: the question was not answered'],[/^لم يُسجَّل (\S+) \(لُمس ([\d:]+)\): لم تُجب عن السؤال$/,'$1 not recorded (touched $2): the question was not answered'],[/^لا توجد شبكة، فلم يصل التنبيه لأحد بعد\. أبلغ الطاقم الطبي باللاسلكي الآن\. يُرسل وحده حين تعود الشبكة\.(.*)$/,(m,r)=>'No signal, so nobody has this alert yet. Tell the medical team by radio now. It is sent by itself when the signal is back.'+r],[/^نقطتك: (.+)$/,(m,a)=>'Your point: '+(A2E[a]||PLe(a))],[/^هل أنت عند (?:نقطة )?(.+)؟$/,(m,a)=>'Are you at '+(A2E[a]||PLe(a))+'?'],[/^([\d.]+) كم، (ذاهب|عائد|الالتفاف|خط النهاية)، (\S+)$/,(m,k,d,t)=>`${k} km, ${({'ذاهب':'out','عائد':'back','الالتفاف':'turnaround','خط النهاية':'finish'})[d]}, ${t}`],[/^تراجع عن (\S+)$/,'Undo $1'],[/^رقم (\S+): ذاهب أم عائد؟$/,'Number $1: going out or coming back?'],[/^لم تُرسل بعد\. اضغط مرة ثانية لإرسال حالة طارئة لرقم (\S+)\.$/,'Not sent yet. Press again to send an emergency for number $1.'],[/^لم يُسجَّل بعد\. اضغط «تأكيد الانسحاب؟» لتسجيل انسحاب رقم (\S+)\.$/,'Not recorded yet. Press «Confirm withdrawal?» to record the withdrawal of number $1.'],[/^اضغط «تأكيد الانسحاب؟» لتسجيل انسحاب رقم (\S+)\.$/,'Press «Confirm withdrawal?» to record the withdrawal of number $1.'],[/^اضغط «تأكيد الطارئ؟» لإرسال حالة طارئة لرقم (\S+)\.$/,'Press «Confirm emergency?» to send an emergency for number $1.'],[/^نقطتك (.+)، وهذا يسجّل النهاية لرقم (\S+)\.$/,(m,a,b)=>`Your point is ${A2E[a]||PLe(a)}, and this records the finish for number ${b}.`],[/ أبلغ الطاقم الطبي باللاسلكي الآن أيضاً\./,' Tell the medical team by radio now too.'],
   [/(\S+) (.+?)، ([\d.]+) كم: (.+?) عند (\d\d:\d\d(?::\d\d)?)/g,(m,b,n,k,pl,t)=>`${b} ${n}, ${k} km: ${PLe(pl)} at ${t}`],
   [/(\S+) (.+?): خط النهاية عند (\S+)/g,'$1 $2: finish line at $3'],
   [/ \(حدّده (.+?)\)/g,(m,n)=>' (set by '+(n==='أنت'?'you':n)+')'],

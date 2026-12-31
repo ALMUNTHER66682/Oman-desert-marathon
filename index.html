@@ -437,6 +437,68 @@ body.tv .tvlead .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow
 body.tv .mapzoom{top:var(--tvft,20vh)!important;inset-inline-end:calc(env(safe-area-inset-right,0px) + 4vw)!important;z-index:1}
 body.tvhc.tv #mapcard .cardhd,body.tvhc.tv .tvlead{background:#fff;border:2px solid #000;-webkit-backdrop-filter:none;backdrop-filter:none;color:#000}
 body.tvhc.tv .tvlead li{background:#fff}
+
+/* h8: a box per race with its first three */
+body.tv.tvbx #mapcard{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:'hd' 'bar' 'off' 'free' 'lead'}
+body.tv .tvlead.bx{align-self:end;padding:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;overflow:visible;max-height:none;cursor:default}
+body.tv .tvlead.bx.paged{cursor:pointer}
+@media (max-width:900px){body.tv .tvlead.bx{font-size:1.25em}}
+@media (max-height:500px){body.tv .tvlead.bx{font-size:1.1em}body.tv .tvlead .box li{min-height:2.45em}body.tv .tvlead .box h4{margin-bottom:.15em}}
+body.tv .tvlead .bxs{display:grid;grid-template-columns:repeat(var(--bxc,5),minmax(0,1fr));gap:.6em}
+body.tv .tvlead .box{min-width:0;font-size:.9em;padding:.35em .5em .45em;border-radius:.6em;border-top:.4em solid var(--c);background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.25);color:#1f2937}
+body.tv .tvlead .box.off{display:none}
+body.tv .tvlead .box h4{margin:0 0 .3em;font-size:1em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.tv .tvlead .box h4 b{color:var(--c);filter:brightness(.7);font-size:1.1em}
+body.tv .tvlead .box h4 small{font-size:.8em;font-weight:600;color:#4b5563}
+body.tv .tvlead .box ol{list-style:none;margin:0;padding:0;display:grid;gap:.25em}
+body.tv .tvlead .box li{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:'p bib tm' 'p nm nm';column-gap:.45em;row-gap:0;align-items:center;min-height:2.7em;padding:.15em .4em;background:rgba(255,255,255,.75);border:0;border-radius:.35em;line-height:1.25}
+body.tv .tvlead .box .p{grid-area:p;font-size:1.5em;min-width:1em;text-align:center;color:var(--c);filter:brightness(.7);font-weight:800}
+body.tv .tvlead .box .bib{grid-area:bib;font-size:1.1em;font-weight:800;white-space:nowrap}
+body.tv .tvlead .box .tm{grid-area:tm;justify-self:end;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:1}
+body.tv .tvlead .box .nm{grid-area:nm;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+body.tv .tvlead .box li.none{display:flex;align-items:center;font-size:.9em;color:#4b5563}
+body.tv .tvlead .box li.gap{visibility:hidden}
+body.tv .tvlead .bxdots{display:none}
+body.tv .tvlead.paged .bxdots{display:flex;justify-content:center;gap:.5em;margin-top:.4em}
+body.tv .tvlead .bxdots i{width:.6em;height:.6em;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+body.tv .tvlead .bxdots i.on{background:#1f2937}
+body.tvhc.tv .tvlead.bx{background:transparent;border:0}
+body.tvhc.tv .tvlead .box{background:#fff;border:2px solid #000;border-top:.45em solid var(--c);-webkit-backdrop-filter:none;backdrop-filter:none;color:#000}
+body.tvhc.tv .tvlead .box li{background:#fff;border:0}
+body.tvhc.tv .tvlead .box h4 small,body.tvhc.tv .tvlead .box li.none{color:#000}
+body.tv #mapcard .mapzoom{inset-inline-start:auto!important;inset-inline-end:auto!important;left:auto!important;right:var(--tvfx,4vw)!important}
+#herosw.pre{font-size:clamp(17px,2.2vw,24px)}#mapsw.pre{font-size:15px}body.tv #mapsw.pre{font-size:1em}
+body.tv .tvlead .nm{text-align:start;unicode-bidi:plaintext}
+
+/* h9: where each time was taken */
+body.tv .tvlead .box li{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'p bib tm' 'p nm pt'}
+body.tv .tvlead .box .bib{justify-self:start}
+body.tv .tvlead .pt{grid-area:pt;justify-self:end;max-width:7.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.78em;font-weight:600;color:#4b5563}
+body.tv .tvlead:not(.bx) li{grid-template-columns:auto auto auto auto minmax(0,1fr);grid-template-areas:'p bib tm pt nm'}
+body.tvhc.tv .tvlead .pt{color:#000}
+
+/* h10: point beside the time, name across the whole second line, in wide boxes */
+body.tv .tvlead .box{container-type:inline-size}
+@container (min-width:300px){
+ body.tv .tvlead .box li{grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:'p bib . pt tm' 'p nm nm nm nm';column-gap:.45em}
+ body.tv .tvlead .box .pt{justify-self:end;max-width:none}
+ body.tv .tvlead .box .nm{font-size:1.05em}
+}
+
+/* h11: the connecting card shows while the live page is locked */
+#ctrl.locked>#cwaitc:not([hidden]){display:block!important}
+
+/* h11: phone sideways, one box at a time at the side */
+body.tv.tvbx.tvbxs #mapcard{grid-template-columns:minmax(0,1fr) minmax(0,min(34vw,30em));grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:'hd hd' 'bar bar' 'off off' 'free lead'}
+body.tv.tvbxs .tvlead.bx{align-self:start}
+/* h11: a gap before the point label in wide boxes; the label gives way first */
+@container (min-width:300px){
+ body.tv .tvlead .box li{grid-template-columns:max-content max-content minmax(.6em,1fr) minmax(0,max-content) max-content}
+ body.tv .tvlead .box .pt{justify-self:stretch;text-align:end;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body.tv .tvlead .box.pt2 li{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'p bib tm' 'p nm pt'}
+ body.tv .tvlead .box.pt2 .pt{justify-self:end;max-width:7.5em;overflow:visible;text-overflow:clip}
+ body.tv .tvlead .box.pt2 .nm{font-size:1em}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -468,6 +530,7 @@ body.tvhc.tv .tvlead li{background:#fff}
   <div class="cbar"><p id="cme" class="cme"></p><button class="cbtn alt" id="cguides" type="button" hidden>الأدلة</button><p id="cstate" class="small">جارٍ الاتصال بقاعدة النتائج…</p><button class="cbtn alt" id="cout" type="button" hidden>خروج</button></div>
   <div class="ccard kit" id="ckit" hidden></div>
   <div class="ccard kit" id="cpw" hidden></div>
+  <div class="ccard" id="cwaitc" hidden><div class="chd"><h2>جارٍ الاتصال…</h2></div><p class="small"></p></div>
   <div class="ccard" id="clogin" hidden>
    <div class="chd"><h2>الدخول إلى لوحة التحكم</h2></div>
    <p class="small">ادخل باسم المستخدم والرقم السري اللذين أعطاك إياهما المنظم. تظهر لك اللوحة بحسب صلاحيتك.</p>
@@ -706,6 +769,15 @@ body.tvhc.tv .tvlead li{background:#fff}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
+/* h11: separate storage for the practice copy and the live page on the same phone */
+(function(){var T=!!window.ODM_TRIAL,L=!T&&!!window.ODM_FIREBASE;if(!T&&!L)return;
+ try{var P=Storage.prototype,g=P.getItem,st=P.setItem,rm=P.removeItem,LK={'odm-st2':'odm-live-st2','odm-stday':'odm-live-stday'};
+  var k=function(x){x=String(x);if(x.indexOf('odm-')!==0)return x;if(x==='odm-lang'||x==='odm-slang')return x;return T?'odm-trial-'+x.slice(4):(LK[x]||x);};
+  P.getItem=function(x){return g.call(this,k(x));};P.setItem=function(x,v){return st.call(this,k(x),v);};P.removeItem=function(x){return rm.call(this,k(x));};
+  if(L)rm.call(window.localStorage,'odm-ses');
+ }catch(e){}})();
+</script>
+<script>
 /* GitHub Pages version: connects the page to Firebase in place of Claude's built-in store. */
 window.ODM_GH=true;
 (function(){
@@ -876,9 +948,9 @@ function target(){const r=RB[S.race],dmax=S.whole||S.view==='home'?LEN:r.turn;le
 function zoomTo(){const t=target();if(!cur){cur=t;draw();return;}const from=cur.slice(),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:650;cancelAnimationFrame(anim);
  const step=n=>{const k=dur?Math.min(1,(n-t0)/dur):1,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cur=from.map((v,i)=>v+(t[i]-v)*e);draw();if(k<1)anim=requestAnimationFrame(step);};anim=requestAnimationFrame(step);}
 let W=0,H=0,sc=1,ox=0,oy=0;
-let FR=null;function tvFree(k){const Rr=svg.getBoundingClientRect(),vis=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none'?e.getBoundingClientRect():null,mx=Rr.width*.05,my=Rr.height*.02;let l=Rr.left+mx,r=Rr.right-mx,t=Rr.top+my,b=Rr.bottom-my;for(const e of[document.querySelector('#mapcard .cardhd'),document.getElementById('tvbar'),document.getElementById('tvoff')]){const q=vis(e);if(q&&q.height)t=Math.max(t,q.bottom+8);}const L=vis(document.getElementById('tvlead'));if(L&&L.height){if(L.width>Rr.width*.6)b=Math.min(b,L.top-8);else if(L.left+L.width/2<Rr.left+Rr.width/2)l=Math.max(l,L.right+8);else r=Math.min(r,L.left-8);}if(r-l<120){l=Rr.left+mx;r=Rr.right-mx;}if(b-t<100){t=Rr.top+my;b=Rr.bottom-my;}document.documentElement.style.setProperty('--tvft',Math.round(t-Rr.top)+'px');return{l:(l-Rr.left)/k,r:(r-Rr.left)/k,t:(t-Rr.top)/k,b:(b-Rr.top)/k};}
+let FR=null;function tvFree(k){const Rr=svg.getBoundingClientRect(),vis=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none'?e.getBoundingClientRect():null,mx=Rr.width*.05,my=Rr.height*.02;let l=Rr.left+mx,r=Rr.right-mx,t=Rr.top+my,b=Rr.bottom-my;for(const e of[document.querySelector('#mapcard .cardhd'),document.getElementById('tvbar'),document.getElementById('tvoff')]){const q=vis(e);if(q&&q.height)t=Math.max(t,q.bottom+8);}const L=vis(document.getElementById('tvlead'));if(L&&L.height){if(L.width>Rr.width*.6)b=Math.min(b,L.top-8);else if(L.left+L.width/2<Rr.left+Rr.width/2)l=Math.max(l,L.right+8+Rr.width*.05);else r=Math.min(r,L.left-8-Rr.width*.05);}if(r-l<120){l=Rr.left+mx;r=Rr.right-mx;}if(b-t<100){t=Rr.top+my;b=Rr.bottom-my;}document.documentElement.style.setProperty('--tvft',Math.round(t-Rr.top)+'px');document.documentElement.style.setProperty('--tvfx',Math.round(Rr.right-r)+'px');return{l:(l-Rr.left)/k,r:(r-Rr.left)/k,t:(t-Rr.top)/k,b:(b-Rr.top)/k};}
 function fit(){FR=null;if(document.body.classList.contains('tv')){const cw=svg.clientWidth||1280,ch=svg.clientHeight||720,k=Math.max(1,Math.min(5,Math.min(cw/640,ch/330)));window.ODM_TVK=k;W=Math.round(cw/k);H=Math.round(ch/k);svg.removeAttribute('height');try{FR=tvFree(k);}catch(e){FR=null;}}else{W=svg.clientWidth||600;H=Math.round(Math.max(300,Math.min(560,W*.58)));svg.setAttribute('height',H);}svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- const[x0,x1,y0,y1]=cur;if(FR){const fw=FR.r-FR.l,fh=FR.b-FR.t;sc=Math.min(fw/(x1-x0),fh/(y1-y0));ox=FR.l+(fw-(x1-x0)*sc)/2-x0*sc;oy=FR.t+(fh-(y1-y0)*sc)/2-y0*sc;return;}sc=Math.min(W/(x1-x0),H/(y1-y0));ox=(W-(x1-x0)*sc)/2-x0*sc;oy=(H-(y1-y0)*sc)/2-y0*sc;}
+ const[x0,x1,y0,y1]=cur;if(FR){const fw=FR.r-FR.l,fh=Math.max(40,FR.b-FR.t-30);sc=Math.min(fw/(x1-x0),fh/(y1-y0));ox=FR.l+(fw-(x1-x0)*sc)/2-x0*sc;oy=FR.t+(fh-(y1-y0)*sc)/2-y0*sc;return;}sc=Math.min(W/(x1-x0),H/(y1-y0));ox=(W-(x1-x0)*sc)/2-x0*sc;oy=(H-(y1-y0)*sc)/2-y0*sc;}
 const px=p=>[p.x*sc+ox,p.y*sc+oy];
 function draw(){if(!cur)return;fit();const r=RB[S.race];let h='';
  h+=`<defs><pattern id="dn" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><rect width="26" height="26" fill="var(--sand)"/><path d="M0 18 Q13 10 26 18" fill="none" stroke="var(--dune)" stroke-width="5"/></pattern></defs>`;
@@ -1005,7 +1077,7 @@ function renderMode(){renderNoList();const live=S.mode==='live',ar=window.ODM_LA
  $('mode').className='pill'+(S.offline?' off':live&&started&&!S.noList?' live':'');
  $('mode').innerHTML=S.offline?(ar?'لا يوجد اتصال':'No connection'):S.loading?(ar?'جارٍ التحميل':'Loading'):S.noList?(ar?'السباق 9 يناير':'Race day 9 Jan'):live?(started?(ar?'<i></i>مباشر':'<i></i>Live'):(ar?'قبل الانطلاق':'Before the start')):'Sample data';
  {const o=$('offnote');if(o){const sh=!!S.offline&&S.view!=='ctrl';o.hidden=!sh;if(sh){const tt=S.lastOk?clockFmt.format(S.lastOk).slice(0,5):'';o.textContent=ar?`لا يوجد اتصال.${tt?' آخر تحديث '+tt+'.':''} تتحدث النتائج وحدها حين يعود.`:`No connection.${tt?' Last update '+tt+'.':''} Results update by themselves when it's back.`;}}}if($('homenote'))$('homenote').hidden=live;$('demo').hidden=live||S.view!=='ctrl';$('samplenote').hidden=live;$('clocklbl').textContent=live?'Muscat time':'Sample replay, Muscat time';}
-function renderHero(){const r=S.view==='home'?RACES[HI]:RB[S.race];if($('heroimg').getAttribute('src')!==r.img)$('heroimg').setAttribute('src',r.img);$('heroar').textContent=r.ar;$('herokm').textContent=r.km.replace(' ','').toUpperCase();const g=gun(r),t=now();$('heroen').textContent=r.name+(t<g?' · starts '+clockFmt.format(g).slice(0,5):' · race clock');$('herosw').textContent=t<g?'−'+hms(g-t):hms(t-g);const rr=RB[S.race],gg=gun(rr);$('mapsw').textContent=t<gg?'−'+hms(gg-t):hms(t-gg);}
+function renderHero(){const r=S.view==='home'?RACES[HI]:RB[S.race];if($('heroimg').getAttribute('src')!==r.img)$('heroimg').setAttribute('src',r.img);$('heroar').textContent=r.ar;$('herokm').textContent=r.km.replace(' ','').toUpperCase();const g=gun(r),t=now();$('heroen').textContent=r.name+(t<g?' · starts '+clockFmt.format(g).slice(0,5):' · race clock');const A=window.ODM_LANG==='ar',pre=x=>{let d='';try{d=new Intl.DateTimeFormat(A?'ar-u-nu-latn':'en-GB',{timeZone:'Asia/Muscat',weekday:'short',day:'numeric',month:'short'}).format(x);}catch(e){}return d+(A?' ':', ')+clockFmt.format(x).slice(0,5);},g0=Math.min(...RACES.map(x=>gun(x)).filter(x=>isFinite(x))),early=isFinite(g0)&&t<g0,hs=$('herosw'),ms=$('mapsw'),rr=RB[S.race],gg=gun(rr),home=S.view==='home';const hpre=t<g;hs.textContent=hpre?pre(g):hms(t-g);hs.classList.toggle('pre',hpre);hs.dir=hpre?'auto':'ltr';const mpre=home?early:t<gg;ms.textContent=home?(early?(A?'أول انطلاق ':'First start ')+pre(g0):hms(t-g0)):(mpre?(A?'ينطلق ':'Starts ')+pre(gg):hms(t-gg));ms.classList.toggle('pre',mpre);ms.dir=mpre?'auto':'ltr';}
 function renderAll(){renderHero();renderMode();renderClock();renderTabs();if(S.view==='home')renderHome();if(S.view==='race'){renderLB();renderTable();renderRunner();renderShare();}drawDots();drawStaff();renderCtrl();}
 $('play').addEventListener('click',()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play';});
 $('speed').addEventListener('click',()=>{S.speed=S.speed===30?120:S.speed===120?5:30;$('speed').textContent='Speed '+S.speed+'×';});
@@ -1082,6 +1154,7 @@ const stLabel=()=>!ST.id?'لم تختر نقطتك بعد':ST.id==='pt'?(ST.d0!=
 
 /* sample staff and alerts (made up) */
 const sAt=(d,o)=>{const p=at(d);return{x:Math.round(p.x+p.nx*o),y:Math.round(p.y+p.ny*o),t:0};};
+const LIVEP=!!(window.ODM_FIREBASE&&!window.ODM_TRIAL);
 const SSTAFF=[
  {id:'s1',name:'سالم الحارثي',committee:'judge',access:'full',pos:sAt(10561,-70)},
  {id:'s2',name:'مريم البلوشية',committee:'judge',access:'partial',pos:sAt(21037,-70)},
@@ -1092,15 +1165,17 @@ const SSTAFF=[
  {id:'s7',name:'أحمد البوسعيدي',committee:'med',access:'loc',pos:sAt(2400,110)},
  {id:'s8',name:'عائشة الريامية',committee:'judge',access:'partial',pos:sAt(1249,-70)}];
 const SALERTS=SAMPLE.filter(x=>x._alert).map(x=>({id:'sa'+x.bib,bib:x.bib,...x._alert,by:'s1',open:true,d:null}));
-const staffList=()=>S.db?S.staff:SSTAFF;
+const staffList=()=>S.db?S.staff:LIVEP?[]:SSTAFF;
 const alertList=()=>S.mode==='sample'?SALERTS.filter(a=>a.t<=now()):S.alerts;
 let SES=null;try{SES=JSON.parse(localStorage.getItem('odm-ses')||'null');}catch(e){}
 const saveSES=()=>{try{SES?localStorage.setItem('odm-ses',JSON.stringify(SES)):localStorage.removeItem('odm-ses')}catch(e){}};
-function sesStaff(){if(!SES)return null;const s=staffList().find(x=>x.id===SES.id);return s&&s.login&&s.login.h&&s.login.h===SES.h?s:null;}
-const ownerIn=()=>!!S.db&&(!S.me.user||S.me.owner);
-const unlocked=()=>ownerIn()||!!sesStaff()||(window.ODM_GH&&!!S.me.uid);
+function sesStaff(){if(!SES||LIVEP)return null;const s=staffList().find(x=>x.id===SES.id);return s&&s.login&&s.login.h&&s.login.h===SES.h?s:null;}
+const ownerIn=()=>!!S.db&&(!LIVEP||!!S.ready)&&(!S.me.user||S.me.owner);
+const LDL=()=>LIVEP&&S.loading&&!S.runners.length?'قائمة المتسابقين ما زالت تُحمَّل، فلم يُسجَّل شيء. انتظر لحظة، ثم سجّل الرقم مرة ثانية.':'';
+const WAITP=()=>LIVEP&&(!S.ready||(!!S.me.uid&&!S.me.owner&&!S.staffOk));
+const unlocked=()=>!WAITP()&&(ownerIn()||!!sesStaff()||(window.ODM_GH&&!!S.me.uid));
 function myStaff(){const s=sesStaff();if(s)return s;const id=S.db?S.me.uid:null;return id?staffList().find(x=>x.id===id)||null:null;}
-function acc(){if(ownerIn())return'full';if(S.db&&S.me.edit===false)return'none';const m=sesStaff()||(window.ODM_GH?myStaff():null);return m&&ACC[m.access]?m.access:'none';}
+function acc(){if(LIVEP&&!S.ready)return'none';if(ownerIn())return'full';if(S.db&&S.me.edit===false)return'none';const m=sesStaff()||(window.ODM_GH?myStaff():null);return m&&ACC[m.access]?m.access:'none';}
 async function hashPw(pw,salt){const te=new TextEncoder(),k=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:te.encode(salt),iterations:100000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 const newSalt=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 for(const[id,u]of[['s1','salem'],['s2','maryam'],['s4','huda']]){const s=SSTAFF.find(x=>x.id===id);s.login={u,salt:'demo-'+id,h:''};hashPw('1234',s.login.salt).then(h=>{s.login.h=h;afterData();}).catch(()=>{});}
@@ -1161,7 +1236,7 @@ function renderLog(){const box=$('clogbox');box.hidden=!can('full');if(box.hidde
  $('clogt').tBodies[0].innerHTML=rows.slice(0,300).map(e=>`<tr><td>${ltr(dfmt.format(e.t)+' '+tm(e.t))}</td><td>${esc(e.who)}</td><td>${esc(e.act)}</td></tr>`).join('')||'<tr><td colspan="3" class="small">لا توجد تغييرات مسجّلة بعد.</td></tr>';}
 const errText=e=>e&&e.code==='invalid_argument'?'لم يُحفظ: حسابك لا يملك صلاحية هذا التعديل. اطلب من صاحب صلاحية كاملة أن يفعله.':e&&e.code==='quota_exceeded'?'لم يُحفظ: امتلأت مساحة الحفظ في الصفحة. أبلغ مالك الصفحة.':'لم يُحفظ. تأكد من الشبكة ثم حاول مرة أخرى.';
 async function guard(fn,out){const recs=[],mo=new MutationObserver(r=>recs.push(...r));mo.observe($('ctrl'),{childList:true,subtree:true,characterData:true});let ok=false;try{await fn();ok=true;}catch(e){out(errText(e));}recs.push(...mo.takeRecords());mo.disconnect();if(ok)logFrom(recs);afterData();}
-function need(l,out){if(can(l))return true;out(acc()==='none'?'لا تملك صلاحية بعد. اطلب من مالك الصفحة منحك صلاحية من قسم الطاقم.':l==='full'?'هذا الإجراء يحتاج صلاحية كاملة.':'هذا الإجراء يحتاج صلاحية تسجيل المرور.');return false;}
+function need(l,out){if(WAITP()){out(S.dbFail?'لا يوجد اتصال بقاعدة النتائج، فلم يُسجَّل شيء. اكتب الرقم والوقت في ورقة التسجيل، وأعد تحميل الصفحة حين تعود الشبكة.':'الصفحة ما زالت تتصل، فلم يُسجَّل شيء. انتظر حتى يظهر اسمك ونقطتك، ثم سجّل.');return false;}if(can(l))return true;out(acc()==='none'?'لا تملك صلاحية بعد. اطلب من مالك الصفحة منحك صلاحية من قسم الطاقم.':l==='full'?'هذا الإجراء يحتاج صلاحية كاملة.':'هذا الإجراء يحتاج صلاحية تسجيل المرور.');return false;}
 
 /* recording */
 function whereFor(rn,st0,t0,force){const t=t0??now(),x=view(rn,t),r=RB[rn.race];
@@ -1232,7 +1307,7 @@ async function fixRec(rn,k,t,out,ot){const r=RB[rn.race],isCp=typeof rn.splits?.
  logAct(`صُحّح وقت ${line} (كان ${tm(ot)})`);return saveRec(rn.bib,patch,{by:{[k]:meUid()||null},k},{bib:rn.bib,cp:isCp?k:undefined,key:k},line,out,` (صُحّح من ${tm(ot).slice(0,5)})`);}
 async function recPass(bib,out,force,t0,opt){opt=opt||{};{const ob=QQ.bib||DIRQ.bib,qt=(ob&&ob===AD0(bib))||opt.waitOk||opt.ok;if(qt)Q_QUIET++;try{hideDone(out);dirHide();}finally{if(qt)Q_QUIET--;}}if(!need('partial',out))return;bib=AD0(bib);if(!bib)return out('اكتب رقم الصدر أولاً.');
  if(!ST.id)return out('اختر نقطتك أولاً من خانة «نقطتي على المسار» في الأعلى، ثم سجّل.');
- const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين. تأكد من الرقم.`);
+ const rn=findRunner(bib);if(!rn)return out(LDL()||`الرقم ${bib} غير موجود في قائمة المتسابقين. تأكد من الرقم.`);
  if(view(rn,now()).status){backOffer(rn,out,`رقم ${bib} ${rn.name} مسجّل منسحباً.`,elOf(out));return;}
  if(REC.pend.has(rn.bib))return out(`رقم ${bib} سُجّل قبل لحظات وينتظر الإرسال. لا تسجّله مرة ثانية.`);
  const tP=t0??now();const w=whereFor(rn,null,tP,force);if(w.ask){out(w.err);dirAsk(rn,elOf(out),out,tP);return 'ask';}
@@ -1258,7 +1333,7 @@ async function recFinish(bib,out){if(!need('partial',out))return;const rn=findRu
 function mineKey(rn,key){return!!key&&(can('full')||(rn.by&&rn.by[key]&&rn.by[key]===meUid()));}
 async function undoKey(bib,key,out,l1){const rn=findRunner(bib);if(!rn)return;const isCp=rn.splits&&rn.splits[key]!=null||RB[rn.race]?.cps.some(c=>c.id===key);
  if(!mineKey(rn,key))return out(`تسجيل رقم ${bib} هذا من حساب آخر، فلا يُلغى من هنا. أبلغ إدارة السباق إن كان خطأ.`);
- const L0=S.last.filter(l=>l.bib===bib&&l.key===key);if(l1&&!L0.includes(l1))L0.push(l1);const p=upRunner(bib,isCp?{splits:{[key]:null}}:{seen:{[key]:null}},{by:{[key]:null},k:key});S.last=S.last.filter(l=>!(l.bib===bib&&l.key===key));
+ const L0=S.last.filter(l=>l.bib===bib&&l.key===key);if(l1&&!L0.includes(l1))L0.push(l1);const p=upRunner(bib,isCp?{splits:{[key]:null}}:{seen:{[key]:null}},{by:{[key]:null},k:key});S.last=S.last.filter(l=>!(l.bib===bib&&l.key===key));undoLbl();
   let li0=null;for(const l of L0){l.undone=true;if(l.li)li0=l.li;}
   if(!li0)for(const li of $('clog').children)if(li.textContent.startsWith(bib+' ')&&!li.classList.contains('undone')){li0=li;break;}
   if(li0&&!li0.classList.contains('pend')){li0.classList.add('undone');li0.textContent='↩ أُلغي: '+li0.textContent;}
@@ -1270,7 +1345,7 @@ async function undoKey(bib,key,out,l1){const rn=findRunner(bib);if(!rn)return;co
 let UNDOT=0;async function undo(out){if(!need('partial',out))return;if(Date.now()-UNDOT<600)return;UNDOT=Date.now();const l=S.last[S.last.length-1];if(!l)return out('لا يوجد ما يُتراجع عنه. «تراجع» يلغي فقط ما سجّلته أنت من هذا الجوال منذ فتحت الصفحة.');
  S.last.pop();undoLbl();hideDone(out);if(l.key)return undoKey(l.bib,l.key,out,l);
  await guard(async()=>{await upRunner(l.bib,l.cp?{splits:{[l.cp]:null}}:{seen:{[l.key]:null}});out('تم التراجع عن آخر تسجيل لرقم '+l.bib+'.');},out);}
-async function flag(bib,kind,src,note,out){if(!need('partial',out))return;bib=AD0(bib);const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين.`);
+async function flag(bib,kind,src,note,out){if(!need('partial',out))return;bib=AD0(bib);const rn=findRunner(bib);if(!rn)return out(LDL()||`الرقم ${bib} غير موجود في قائمة المتسابقين.`);
  const t=now(),x=view(rn,t),r=RB[rn.race];
  if(kind==='DNF'&&x.status){backOffer(rn,out,`رقم ${bib} مسجّل منسحباً مسبقاً.`,elOf(out));return;}
  if(kind==='DNF'&&x.fin)return out(`رقم ${bib} ${rn.name} أنهى السباق مسبقاً عند ${tm(x.sp.fin)}، فلا يُسجَّل منسحباً. تأكد من الرقم.`);
@@ -1324,7 +1399,8 @@ function renderWatch(force){const box=$('cwatch'),t=now(),full=can('full');if($(
   ss.textContent=t<g?`ينطلق ${tm(g).slice(0,5)}${S.mode==='live'&&!S.guns[r.id]?' (مخطط)':''}`:`${S.mode==='live'&&S.guns[r.id]?'انطلق ':'الانطلاق '}${tm(g)} · على المسار: ${on} · وصلوا: ${fin}`;
   el.closest('.watch').setAttribute('aria-pressed',r.id===S.race);}}
 function renderMe(){const m=myStaff(),a=acc();let h;
- if(!S.db)h=(m?esc(m.name)+' · '+COMM[m.committee].one+' · الصلاحية: '+ACC[a]+' · ':'')+'نسخة تجريبية ببيانات غير حقيقية، ولا يُحفظ شيء.';
+ if(WAITP())h=S.dbFail?'لا يوجد اتصال بقاعدة النتائج.':'جارٍ الاتصال…';
+ else if(!S.db)h=(m?esc(m.name)+' · '+COMM[m.committee].one+' · الصلاحية: '+ACC[a]+' · ':'')+'نسخة تجريبية ببيانات غير حقيقية، ولا يُحفظ شيء.';
  else h=m&&a!=='full'?`${esc(m.name)} · ${COMM[m.committee].one}`:`${m?esc(m.name)+' · '+COMM[m.committee].one+' · ':S.me.owner?'مالك الصفحة · ':''}الصلاحية: ${ACC[a]}`;
  $('cme').innerHTML=(m?`<i class="dot" style="background:${COMM[m.committee].c}">${COMM[m.committee].l}</i>`:'')+h;
  const p=m?.pos;$('cmypos').textContent=!m?(S.db?'سجّل اسمك ولجنتك في قسم الطاقم أدناه ليظهر موقعك.':''):p?'موقعك على الخريطة: '+posText(p)+(S.db&&p.t?' · حُدِّث '+tm(p.t).slice(0,5):''):'لم تحدد موقعك بعد.';
@@ -1393,7 +1469,11 @@ addEventListener('hashchange',route);
  async function realFS(){try{if(FSel())return;const f=mc.requestFullscreen||mc.webkitRequestFullscreen;if(f)await f.call(mc,{navigationUI:'hide'});}catch(e){}}
  function exitFS(){try{if(FSel())(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){}}
  function legend(){const L=$t('tvleg');if(!L)return;const on=S.tv&&S.view==='home';L.hidden=!on;if(!on)return;const h=RACES.map(r=>`<span style="--c:${r.c}"><i></i>${ar()?esc(r.ar)+' · '+kmA(r):esc(r.name)+' · '+esc(r.km)}</span>`).join('');if(L.dataset.h!==h){L.dataset.h=h;L.innerHTML=h;}}
- function leaders(){const L=$t('tvlead');if(!L)return;L.hidden=!S.tv;if(!S.tv)return;let h='';try{const row=(r,lead,x)=>`<li style="--c:${r.c}"><b class="p">${lead}</b><span class="bib">${esc(x.rn.bib)}</span><span class="tm" dir="ltr">${esc(lastText(x)[0])}</span><span class="nm"><bdi>${esc(x.rn.name)}</bdi></span></li>`;
+ function tvPt(x){const A=window.ODM_LANG==='ar',r=x.r||RB[x.rn.race];if(x.fin)return A?'النهاية':'Finish';if(!x.last)return'';try{if(A)return typeof ptAr==='function'?String(ptAr(x.last,r)).replace('نقطة الالتفاف','الالتفاف'):'كم '+(x.last.d/1000).toFixed(1);return typeof ptEn==='function'?ptEn(x.last,r):'km '+(x.last.d/1000).toFixed(1);}catch(e){return'';}}
+ let BXP=0,BXC=0,BXL=Date.now();function bxCols(L){const em=parseFloat(getComputedStyle(L).fontSize)||14,w=L.clientWidth||innerWidth;return Math.max(1,Math.min(RACES.length,Math.floor(w/(14*em))));}function bxLay(L){const n=RACES.length,vw=innerWidth,vh=innerHeight,side=vw>vh&&vh<=500;document.body.classList.toggle('tvbxs',side);if(side)return{cols:1,per:1};const em=parseFloat(getComputedStyle(L).fontSize)||14,w=L.clientWidth||vw,c1=bxCols(L);if(c1>=n)return{cols:n,per:n};const bx=L.querySelector('.box:not(.off)'),bh=(bx&&bx.offsetHeight?bx.offsetHeight:12*em)+.6*em,maxR=Math.max(1,Math.floor(vh*(vw>vh?.42:.5)/bh));for(let r=2;r<=maxR;r++){const c=Math.ceil(n/r);if(w/c>=11.5*em)return{cols:c,per:n};}return{cols:c1,per:c1*Math.max(1,Math.min(maxR,Math.ceil(n/c1)))};}
+function bxPage(L,adv){const n=RACES.length,Y=bxLay(L),cols=Y.cols,per=Y.per,pages=Math.ceil(n/per);if(cols*100+per!==BXC){BXC=cols*100+per;BXP=0;}if(adv){BXP=(BXP+1)%pages;BXL=Date.now();}if(BXP>=pages)BXP=0;setTimeout(()=>bxFit(L),0);L.style.setProperty('--bxc',cols);L.querySelectorAll('.box').forEach((b,i)=>b.classList.toggle('off',Math.floor(i/per)!==BXP));L.classList.toggle('paged',pages>1);const d=L.querySelector('.bxdots');if(d){let h='';for(let i=0;i<pages;i++)h+=`<i class="${i===BXP?'on':''}"></i>`;if(d.innerHTML!==h)d.innerHTML=h;}}function boxes(L){const A=ar(),t=now(),k=(A?'a':'e')+RACES.map(r=>r.id).join(',');L.dataset.h='';if(L.dataset.k!==k){L.dataset.k=k;L.innerHTML='<div class="bxs">'+RACES.map(r=>`<section class="box" style="--c:${r.c}"><h4><b>${A?kmA(r):esc(r.km)}</b> <small>${A?esc(r.ar):esc(r.name)}</small></h4><ol></ol></section>`).join('')+'</div><div class="bxdots" aria-hidden="true"></div>';BXC=0;}const ols=L.querySelectorAll('.box ol');RACES.forEach((r,j)=>{let xs=[];try{xs=ranked(r.id,t).filter(x=>x.pos).slice(0,3);}catch(e){}let h='';for(let i=0;i<3;i++){const x=xs[i];h+=x?`<li><b class="p">${x.pos}</b><span class="bib">${esc(x.rn.bib)}</span><span class="tm" dir="ltr">${esc(lastText(x)[0])}</span><span class="nm" dir="auto">${esc(x.rn.name)}</span><span class="pt">${esc(tvPt(x))}</span></li>`:(i===0?`<li class="none">${A?'لم يُسجَّل أحد بعد':'No one timed yet'}</li>`:'<li class="gap" aria-hidden="true"></li>');}const o=ols[j];if(o&&o.innerHTML!==h)o.innerHTML=h;});bxPage(L,false);bxFit(L);}
+function bxFit(L){for(const b of L.querySelectorAll('.box')){if(b.classList.contains('off'))continue;b.classList.remove('pt2');const tight=[...b.querySelectorAll('.pt')].some(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1);b.classList.toggle('pt2',tight);}}setInterval(()=>{const L=$t('tvlead');if(L&&S.tv&&S.view!=='race'&&L.classList.contains('paged')&&!document.hidden&&Date.now()-BXL>=7000)bxPage(L,true);},1000);addEventListener('resize',()=>{const L=$t('tvlead');if(L&&L.classList.contains('bx')){bxPage(L,false);bxFit(L);}});setTimeout(()=>{const L=$t('tvlead');if(L)L.addEventListener('click',()=>{if(L.classList.contains('bx')&&L.classList.contains('paged'))bxPage(L,true);});},0);
+ function leaders(){const L=$t('tvlead');if(!L)return;L.hidden=!S.tv;const bx=!!S.tv&&S.view!=='race';B.classList.toggle('tvbx',bx);L.classList.toggle('bx',bx);if(!bx){L.classList.remove('paged');L.dataset.k='';}if(!S.tv)return;if(bx){boxes(L);return;}let h='';try{const row=(r,lead,x)=>`<li style="--c:${r.c}"><b class="p">${lead}</b><span class="bib">${esc(x.rn.bib)}</span><span class="tm" dir="ltr">${esc(lastText(x)[0])}</span><span class="nm" dir="auto">${esc(x.rn.name)}</span><span class="pt">${esc(tvPt(x))}</span></li>`;
   if(S.view==='race'){const r=RB[S.race];h=ranked(r.id,now()).filter(x=>x.pos).slice(0,6).map(x=>row(r,x.pos,x)).join('');}
   else h=RACES.map(r=>{const x=ranked(r.id,now()).find(y=>y.pos===1);return x?row(r,ar()?kmA(r):esc(r.km),x):'';}).join('');}catch(e){}
   const t=`<h3>${S.view==='race'?(ar()?'المتصدرون':'Leaders'):(ar()?'الأول في كل سباق':'Leader of each race')}</h3>`+(h?`<ol>${h}</ol>`:`<p>${ar()?'يظهر المتصدرون بعد أول نقطة تحكيم.':'Leaders show after the first timing point.'}</p>`);if(L.dataset.h!==t){L.dataset.h=t;L.innerHTML=t;}}
@@ -1427,15 +1507,15 @@ $('cst').addEventListener('change',()=>{dirHide();ST={id:$('cst').value,d0:ST.d0
 $('ckm').addEventListener('change',()=>{const v=KM($('ckm').value),mx=Math.max(LEN,RB['42'].turn)/1000;if(!(v>=0&&v<=mx+0.005)){cmsg(`اكتب مسافة بين 0 و ${mx.toFixed(2)} كم.`);return;}dirHide();ST={id:'pt',d0:Math.round(v*1000)};saveST();showPt();renderMe();qkRender(true);cmsg('نقطتك الآن: '+stLabel()+'.');});
 $('cpick').addEventListener('click',()=>pickOnMap('المس مكانك على المسار في الخريطة.',p=>{endPick();const n=nearest(p.x,p.y);dirHide();ST={id:'pt',d0:Math.round(n.d)};saveST();showPt();renderMe();qkRender(true);cmsg('نقطتك الآن: '+stLabel()+(n.off>150?`. لمست مكاناً يبعد ${Math.round(n.off/10)*10} م عن المسار، فاعتمدت أقرب نقطة عليه.`:'.'));$('cbib').focus();}));
 function bibInfo(id){const i=$(id),o=$(id+'info');if(!i||!o)return;const b=AD0(i.value);if(!b){o.textContent='';o.className='bibinfo';return;}const rn=findRunner(b);
- if(!rn){if(S.runners.some(x=>x.bib.startsWith(b))){o.className='bibinfo';o.textContent='';return;}o.className='bibinfo no';o.textContent=`الرقم ${b} غير موجود في قائمة المتسابقين.`;return;}const r=RB[rn.race];o.className='bibinfo';o.innerHTML=`${esc(rn.bib)} <bdi>${esc(rn.name)}</bdi> <em class="qkd" style="--rc:${r.c}">${kmA(r)}</em>${view(rn,now())?.status?' · منسحب':''}`;}
+ if(!rn){if(LDL()||S.runners.some(x=>x.bib.startsWith(b))){o.className='bibinfo';o.textContent='';return;}o.className='bibinfo no';o.textContent=`الرقم ${b} غير موجود في قائمة المتسابقين.`;return;}const r=RB[rn.race];o.className='bibinfo';o.innerHTML=`${esc(rn.bib)} <bdi>${esc(rn.name)}</bdi> <em class="qkd" style="--rc:${r.c}">${kmA(r)}</em>${view(rn,now())?.status?' · منسحب':''}`;}
 for(const id of['cbib','crbib','plbib'])$(id)&&$(id).addEventListener('input',()=>bibInfo(id));
 $('cbib').addEventListener('input',()=>{const b=AD0($('cbib').value);const inBar=[$('cqrow'),$('cdirrow')].some(r=>r&&!r.hidden&&r.parentNode&&r.parentNode.id==='qkbar');if(QQ.bib&&b!==QQ.bib)qHide();if(DIRQ.bib&&b!==DIRQ.bib)dirHide();if(inBar&&[$('cqrow'),$('cdirrow')].every(r=>!r||r.hidden)){const m=$('qkmsg');m.textContent='';m.className='msg';}});
 $('crec').addEventListener('click',()=>{recPass($('cbib').value,cmsg).then(r=>{if(r==='ok'||r==='slow'||r==='dup'){$('cbib').value='';}bibInfo('cbib');$('cbib').focus();});});
 
 function doneEl(out){const e=elOf(out);return e&&e.id==='cmsg'?$('cdone'):e&&e.id==='qkmsg'?$('qkdone'):null;}
 function hideDone(out){const d=doneEl(out);if(d)d.hidden=true;}
-function showDone(out,b,k){const d=doneEl(out);if(!d||!b)return;d.hidden=false;d.className='cdone '+k;d.innerHTML=`<b>${k==='ok'?'✓':'⏳'} ${esc(b.bib)}</b><small>${esc(b.sub)}</small>`;}
-function undoLbl(){const l=S.last[S.last.length-1],b=$('cundo');if(!b)return;b.hidden=!l;b.textContent=l?'تراجع عن '+l.bib:'تراجع';}
+function showDone(out,b,k){const d=doneEl(out);if(!d||!b)return;for(const id of['cdone','qkdone']){const o=$(id);if(o&&o!==d)o.hidden=true;}d.dataset.bib=String(b.bib);d.hidden=false;d.className='cdone '+k;d.innerHTML=`<b>${k==='ok'?'✓':'⏳'} ${esc(b.bib)}</b><small>${esc(b.sub)}</small>`;}
+function undoLbl(){const l=S.last[S.last.length-1],b=$('cundo');if(!b)return;b.hidden=!l;b.textContent=l?'تراجع عن '+l.bib:'تراجع';for(const id of['cdone','qkdone']){const d=$(id);if(d&&!d.hidden&&(!l||d.dataset.bib!==String(l.bib)))d.hidden=true;}}
 
 /* my point: one big line once chosen; once a day the page asks whether the judge is still there */
 const dayKey=()=>new Date(Date.now()+4*3600e3).toISOString().slice(0,10);let STOPEN=false;
@@ -1464,7 +1544,7 @@ $('cmed').addEventListener('click',()=>{dirHide();const b=AD0($('cbib').value);i
  $('crgo').addEventListener('click',async()=>{if(!need('full',out))return;
   const sid=sel.value;if(!sid)return out('اختر نقطة الحكم أولاً.');
   let P={id:sid,d0:null};if(sid==='pt'){const v=KM(km.value);if(!(v>=0&&v<=LEN/1000))return out('اكتب مسافة نقطة الحكم بالكيلومتر.');P.d0=Math.round(v*1000);}
-  const bib=AD0($('crbib').value);if(!bib)return out('اكتب رقم الصدر.');const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين.`);
+  const bib=AD0($('crbib').value);if(!bib)return out('اكتب رقم الصدر.');const rn=findRunner(bib);if(!rn)return out(LDL()||`الرقم ${bib} غير موجود في قائمة المتسابقين.`);
   const tv=AD0($('crtime').value);const m=/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(tv);if(!m)return out('اكتب وقت المرور كما قرأه الحكم: الساعة والدقيقة والثانية.');
   const T=now(),t=dayStart(T)+(+m[1])*3600e3+(+m[2])*60e3+(+(m[3]||0))*1e3,r=RB[rn.race],g=gun(r);
   if(t>T+60e3)return out(`الوقت ${tv} لم يأتِ بعد. تأكد من الوقت.`);
@@ -1489,7 +1569,7 @@ $('cmed').addEventListener('click',()=>{dirHide();const b=AD0($('cbib').value);i
  $('pldir').addEventListener('click',e=>{const b=e.target.closest('[data-dir]');if(!b)return;DIR=b.dataset.dir;for(const x of $('pldir').children)x.setAttribute('aria-pressed',String(x===b));});
  $('plmap').addEventListener('click',()=>{if(!need('partial',out))return;pickOnMap('المس مكان المتسابق على الخريطة.',p=>{endPick();const n=nearest(p.x,p.y);SPOT={d:Math.round(n.d),off:Math.round(n.off)};sel.value='map';
   setTimeout(()=>$('cplace').scrollIntoView({block:'start'}),350);out(`اخترت مكاناً على بعد ${(n.d/1000).toFixed(2)} كم من خط الانطلاق`+(n.off>150?`، ويبعد نحو ${Math.round(n.off/10)*10} م عن المسار. تُحفظ أقرب نقطة على المسار، ويُكتب معها هذا البعد. إن كان المتسابق تائهاً أو خارج المسار، فبلّغ عنه حالة طارئة أيضاً.`:'.')+' اختر «ذاهب» أو «عائد» ثم «حفظ الموقع».');});});
- $('plgo').addEventListener('click',async()=>{if(!need('partial',out))return;const bib=AD0($('plbib').value);if(!bib)return out('اكتب رقم الصدر.');const rn=findRunner(bib);if(!rn)return out(`الرقم ${bib} غير موجود في قائمة المتسابقين.`);
+ $('plgo').addEventListener('click',async()=>{if(!need('partial',out))return;const bib=AD0($('plbib').value);if(!bib)return out('اكتب رقم الصدر.');const rn=findRunner(bib);if(!rn)return out(LDL()||`الرقم ${bib} غير موجود في قائمة المتسابقين.`);
   const v=sel.value;if(!v)return out('اختر نقطة التحكيم، أو المس مكانه على الخريطة.');if(v==='map'&&!SPOT)return out('المس مكانه على الخريطة أولاً.');
   const t=now(),x=view(rn,t),r=RB[rn.race];if(x.status){backOffer(rn,out,`رقم ${bib} ${rn.name} مسجّل منسحباً.`,$('plmsg'));return;}if(x.fin)return out(`رقم ${bib} أنهى السباق مسبقاً.`);if(t<x.g)return out(`سباق ${kmA(r)} لم يبدأ بعد.`);
   const p0=v==='map'?SPOT.d:SD()[v];if(p0>r.turn+40)return out(`رقم ${bib} في سباق ${kmA(r)}، وهذا السباق لا يصل إلى هذا المكان.`);
@@ -1650,7 +1730,7 @@ $('cregsave').addEventListener('click',()=>{const name=$('cregname').value.trim(
  guard(async()=>{await S.db.doc('staff/'+S.me.uid).set({name,committee:$('cregcomm').value,access:S.me.owner?'full':'loc',pos:null});$('cregmsg').textContent=S.me.owner?'تم. أنت مالك الصفحة وصلاحيتك كاملة.':'تم تسجيلك. صلاحيتك الآن «الموقع فقط» إلى أن يمنحك مالك الصفحة صلاحية أوسع.';},t=>{$('cregmsg').textContent=t;});});
 
 /* sign-in with username and password */
-function renderGate(){const u=unlocked();$('ctrl').classList.toggle('locked',!u);$('clogin').hidden=u;$('cout').hidden=!(sesStaff()||(window.ODM_GH&&S.me.uid));$('cldemo').textContent=S.db?'':'للتجربة: اسم المستخدم salem أو maryam أو huda، والرقم السري 1234.';}
+function renderGate(){const u=unlocked(),wt=WAITP(),wc=$('cwaitc');if(wc){wc.hidden=!wt;const h=wc.querySelector('h2');if(h)h.textContent=S.dbFail?'لا يوجد اتصال':'جارٍ الاتصال…';const pp=wc.querySelector('p');if(pp)pp.textContent=S.dbFail?'لم تصل الصفحة إلى قاعدة النتائج. سجّل في ورقة التسجيل، وأعد تحميل الصفحة حين تعود الشبكة.':'انتظر لحظة. تظهر لوحتك باسمك ونقطتك حين تتصل الصفحة. لا يُسجَّل شيء قبل ذلك.';}$('ctrl').classList.toggle('locked',!u);$('clogin').hidden=u||wt;$('cout').hidden=!(sesStaff()||(window.ODM_GH&&S.me.uid));$('cldemo').textContent=S.db||LIVEP?'':'للتجربة: اسم المستخدم salem أو maryam أو huda، والرقم السري 1234.';}
 const lmsg=t=>{$('clmsg').textContent=t;};
 /* trial copy only: one tap signs in as a sample account, no password */
 if(window.ODM_TRIAL){const f=$('cloginf'),d=document.createElement('div');d.className='row';d.id='ctry';d.style.marginTop='10px';
@@ -1757,15 +1837,16 @@ async function initDb(){
  const timer=setTimeout(()=>cstate(S.noList||S.mode==='live'?'تعذّر الوصول إلى قاعدة النتائج حتى الآن. تتصل الصفحة وحدها حين يعود الاتصال.':'تعذّر الوصول إلى قاعدة النتائج حتى الآن، فتظهر البيانات التجريبية.'),10000);
  let db=null;try{db=await window.claude?.use?.('db');}catch(e){}
  clearTimeout(timer);
- if(!db){cstate(window.ODM_TRIAL?'نسخة للتجربة فقط: متسابقون غير حقيقيين، ولا يُحفظ شيء ولا يصل إلى صفحة السباق الحقيقية.':'هذه نسخة تجريبية ببيانات غير حقيقية. لم يُربط Firebase بعد، فاتبع خطوات الإعداد في ملف firebase-config.js.');afterData();return;}
+ if(!db){if(LIVEP){S.dbFail=true;cstate('لا يوجد اتصال بقاعدة النتائج. تحقق من الشبكة، ثم أعد تحميل الصفحة.');afterData();return;}cstate(window.ODM_TRIAL?'نسخة للتجربة فقط: متسابقون غير حقيقيين، ولا يُحفظ شيء ولا يصل إلى صفحة السباق الحقيقية.':'هذه نسخة تجريبية ببيانات غير حقيقية. لم يُربط Firebase بعد، فاتبع خطوات الإعداد في ملف firebase-config.js.');afterData();return;}
  S.db=db;cstate('متصل. كل ما تسجله هنا يظهر فوراً لكل من يفتح الصفحة.');
  let u=null;try{u=await window.claude.use('user');}catch(e){}
  S.me.user=u;if(u){try{S.me.uid=await u.id();}catch(e){}try{S.me.owner=!!(await u.isOwner());}catch(e){}try{const c=await u.canEdit();S.me.edit=c==null?null:!!c;}catch(e){S.me.edit=null;}}
+ S.ready=true;afterData();
  if(S.me.edit===false)cstate('يمكنك مشاهدة لوحة التحكم فقط. لتسجيل الأوقات ادخل بحسابك من الأعلى.');
  if(window.ODM_GH&&!S.me.uid&&window.ODM_pubStart&&await window.ODM_pubStart())return;
  db.collection('races').onSnapshot(s=>{S.guns={};for(const d of s.docs){const v=d.data()?.gun;if(typeof v==='number')S.guns[d.id]=v;}afterData();},()=>{});
  (window.ODM_runCol?window.ODM_runCol(db):db.collection('runners')).onSnapshot(s=>{if(!s.metadata.fromCache)gotData();if(s.empty){if(!s.metadata.fromCache){noList();cstate('متصل. لم تُحمَّل قائمة المتسابقين بعد، فلا يظهر أي متسابق، ويرى الزوار «النتائج يوم السباق» مع مواعيد السباقات. حمّل القائمة من قسم «المتسابقون» لتبدأ النتائج الحية.');afterData();}return;}if(S.noList)cstate('متصل. كل ما تسجله هنا يظهر فوراً لكل من يفتح الصفحة.');S.mode='live';S.noList=false;S.runners=s.docs.map(d=>clean(d.data(),d.id)).filter(x=>RB[x.race]);afterDataSoon();},()=>cstate('توقفت قاعدة النتائج عن الرد. أعد تحميل الصفحة للاتصال من جديد.'));
- {const f=s=>{S.staff=s.docs.map(d=>cleanStaff(d.data(),d.id));afterData();};if(window.ODM_staffSub)ODM_staffSub(db,f);else db.collection('staff').onSnapshot(f,()=>{});}
+ {const f=s=>{S.staff=s.docs.map(d=>cleanStaff(d.data(),d.id));S.staffOk=true;afterData();};if(window.ODM_staffSub)ODM_staffSub(db,f);else db.collection('staff').onSnapshot(f,()=>{});}
  (window.ODM_logCol?ODM_logCol(db):db.collection('log')).onSnapshot(s=>{S.log=s.docs.map(d=>{const o=d.data()||{};return{t:+o.t||0,who:String(o.who??'').slice(0,60),sid:String(o.sid??'').slice(0,80),act:String(o.act??'').slice(0,300)};});renderLog();},()=>{});
  db.collection('alerts').onSnapshot(s=>{S.alerts=s.docs.map(d=>cleanAlert(d.data(),d.id));afterData();},()=>{});
 }
@@ -1780,7 +1861,7 @@ initDb();
  box('cguides').addEventListener('click',()=>{showSec('staff');const k=box('ckit');if(k&&!k.hidden)k.scrollIntoView({block:'start'});});
  setInterval(()=>{const k=box('ckit'),g=box('cguides'),pw=box('cpw');if(g)g.hidden=!k||k.hidden;if(pw)pw.classList.toggle('must',/temporary password|رقماً سرياً مؤقتاً|رقم سري مؤقت/.test(pw.textContent));},1000);
  let SEC='rec';try{const v=localStorage.getItem('odm-sec');if(parts[v])SEC=v;}catch(e){}
- box('cnav').innerHTML=SECS.map(([k,t])=>`<button type="button" data-sec="${k}">${t}${k==='alerts'?'<span class="bd" id="navbd" hidden></span>':k==='messages'?'<span class="bd" id="navmsg" hidden></span>':''}</button>`).join('');
+ box('cnav').innerHTML=SECS.map(([k,t])=>`<button type="button" data-sec="${k}"${k==='runners'?' hidden':''}>${t}${k==='alerts'?'<span class="bd" id="navbd" hidden></span>':k==='messages'?'<span class="bd" id="navmsg" hidden></span>':''}</button>`).join('');
  function showSec(k){SEC=k;window.ODM_SEC=k;if(k==='messages'&&window.odmSeenChat)window.odmSeenChat();try{localStorage.setItem('odm-sec',k)}catch(e){}for(const[s,els]of Object.entries(parts))for(const el of els)el&&el.classList.toggle('secoff',s!==k);
   for(const b of box('cnav').children)b.setAttribute('aria-pressed',b.dataset.sec===k);if(k==='map'){try{draw();}catch(e){}}}
  box('cnav').addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(b){showSec(b.dataset.sec);window.scrollTo(0,box('cnav').offsetTop-4);}});
@@ -1959,6 +2040,7 @@ initDb();
   'تنبيهات الطوارئ والانسحاب':'Emergencies and withdrawals','لا توجد حالات طارئة أو انسحابات حتى الآن.':'No emergencies or withdrawals so far.','أظهره على الخريطة':'Show on map','عاد إلى السباق':'Back in the race','انسحب':'Withdrew','تمت المتابعة':'Handled','أعده إلى السباق':'Put back in the race',
   'موقعي':'My location','حدّد موقعي على الخريطة':'Set my location on the map','إخفاء موقعي':'Hide my location','لم تحدد موقعك بعد.':'You have not set your location yet.','إلغاء':'Cancel','المس مكانك الآن على الخريطة.':'Tap where you are on the map.','المس مكانك على المسار في الخريطة.':'Tap your point on the course map.',
   'لا تستطيع الصفحة قراءة موقع الهاتف تلقائياً، فحدّث موقعك بلمسة كلما انتقلت. يرى الطاقم موقعك بلون لجنتك، ولا يراه الجمهور.':'The page can\'t read your phone\'s location, so tap to update it when you move. Staff see you in your committee colour; the public doesn\'t.',
+  'جارٍ الاتصال…':'Connecting…','لا يوجد اتصال':'No connection','انتظر لحظة. تظهر لوحتك باسمك ونقطتك حين تتصل الصفحة. لا يُسجَّل شيء قبل ذلك.':'Wait a moment. Your panel shows with your name and point once the page connects. Nothing is recorded before that.','لم تصل الصفحة إلى قاعدة النتائج. سجّل في ورقة التسجيل، وأعد تحميل الصفحة حين تعود الشبكة.':'The page has not reached the results database. Write on the recording sheet, and reload the page when the signal is back.','لا يوجد اتصال بقاعدة النتائج.':'No connection to the results database.','لا يوجد اتصال بقاعدة النتائج. تحقق من الشبكة، ثم أعد تحميل الصفحة.':'No connection to the results database. Check the signal, then reload the page.','الصفحة ما زالت تتصل، فلم يُسجَّل شيء. انتظر حتى يظهر اسمك ونقطتك، ثم سجّل.':'The page is still connecting, so nothing was recorded. Wait until your name and point show, then record.','لا يوجد اتصال بقاعدة النتائج، فلم يُسجَّل شيء. اكتب الرقم والوقت في ورقة التسجيل، وأعد تحميل الصفحة حين تعود الشبكة.':'No connection to the results database, so nothing was recorded. Write the number and time on the recording sheet, and reload the page when the signal is back.','لا تملك صلاحية بعد. اطلب من مالك الصفحة منحك صلاحية من قسم الطاقم.':'You have no access yet. Ask the page owner to give you access in the Staff section.','قائمة المتسابقين ما زالت تُحمَّل، فلم يُسجَّل شيء. انتظر لحظة، ثم سجّل الرقم مرة ثانية.':'The runner list is still loading, so nothing was recorded. Wait a moment, then record the number again.',
   'المتابعة اللحظية للمتسابقين':'Live runner tracking','ابحث برقم الصدر أو الاسم':'Search by BIB or name','كل السباقات':'All races','الجميع':'Everyone','رجال':'Men','سيدات':'Women','الجنس':'Gender','السباق':'Race','الحالة':'Status',
   'الكل':'All','قيد السباق':'Running','وصل':'Finished','منسحب':'Withdrawn','طارئ':'Emergency','لم يبدأ':'Not started',
   'المتسابق':'Runner','الفئة':'Race','آخر نقطة':'Last point','الوقت المسجل':'Recorded time','متوسط السرعة':'Average speed','إجراءات سريعة':'Quick actions','مرور':'Pass','وصول':'Finish','كم/س':'km/h',
@@ -2337,13 +2419,13 @@ Offline buffering: تشغيل
  const LIVE=['map','alerts','staff'];
  window.ODM_staffSub=(db,cb)=>{const fs=FS(),uid=S.me&&S.me.uid;
   if(!fs||!uid)return db.collection('staff').onSnapshot(cb,()=>{});
-  const M=new Map();let un=null,unMe=null,got=false;
+  const M=new Map();let un=null,unMe=null,got=false,gone=false;
   const emit=()=>{const docs=[...M.entries()].map(([id,v])=>({id,data:()=>v}));cb({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]});};
-  const fill=s=>{M.clear();for(const d of s.docs)M.set(d.id,d.data());if(M.has(uid))window.ODM_MYRAW=M.get(uid);got=true;emit();};
+  const fill=s=>{if(gone)return;if(s.empty&&s.metadata&&s.metadata.fromCache){got=true;return;}M.clear();for(const d of s.docs)M.set(d.id,d.data());if(M.has(uid))window.ODM_MYRAW=M.get(uid);got=true;emit();};
   const want=()=>document.visibilityState!=='hidden'&&S.view==='ctrl'&&LIVE.includes(window.ODM_SEC);
   const sync=()=>{if(want()){if(!un)un=fs.collection('staff').onSnapshot(fill,()=>{});}
    else if(un){un();un=null;}};
-  unMe=fs.doc('staff/'+uid).onSnapshot(d=>{if(d.exists){M.set(uid,d.data());window.ODM_MYRAW=d.data();}else M.delete(uid);if(got||!d.exists)emit();},()=>{});
+  unMe=fs.doc('staff/'+uid).onSnapshot(d=>{if(d.exists){M.set(uid,d.data());window.ODM_MYRAW=d.data();}else M.delete(uid);if(d.exists||got||!d.metadata.fromCache)emit();},e=>{if(e&&e.code==='permission-denied'){gone=true;M.clear();window.ODM_MYRAW=null;}emit();});
   if(!want())fs.collection('staff').get().then(fill).catch(()=>{});
   sync();setInterval(sync,1500);document.addEventListener('visibilitychange',sync);addEventListener('hashchange',()=>setTimeout(sync,50));};
  /* the change log: the latest 300 entries, which is what the table shows */

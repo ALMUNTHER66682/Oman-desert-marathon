@@ -499,6 +499,9 @@ body.tv.tvbxs .tvlead.bx{align-self:start}
  body.tv .tvlead .box.pt2 .pt{justify-self:end;max-width:7.5em;overflow:visible;text-overflow:clip}
  body.tv .tvlead .box.pt2 .nm{font-size:1em}
 }
+
+/* h15: «ملء الشاشة» keeps the card's side margin, like the rest of the card */
+body:not(.tv) #mapcard .tvbar{padding-inline:16px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -1089,8 +1092,8 @@ new ResizeObserver(()=>draw()).observe(svg);
 /* ---------- live data store ---------- */
 function useSample(){S.mode='sample';S.noList=false;S.runners=SAMPLE;}
 function noList(){S.mode='live';S.noList=true;S.loading=false;S.loadFail=false;S.runners=[];S.sel=null;}
-const gotData=()=>{S.loading=false;S.loadFail=false;S.lastOk=Date.now();S.netFail=0;};
-useSample();S.simT=DAY(7,32);if(window.ODM_FIREBASE&&!window.ODM_TRIAL){noList();S.loading=true;setTimeout(()=>{if(S.loading){S.loadFail=true;renderMode();}},12000);}
+const gotData=()=>{S.loading=false;S.loadFail=false;S.lastOk=Date.now();S.netFail=0;if(S.offline&&typeof netState==='function')netState();};
+useSample();S.simT=DAY(7,32);if(window.ODM_FIREBASE&&!window.ODM_TRIAL){noList();S.loading=true;setTimeout(()=>{if(S.loading){S.loadFail=true;S.netFail=Math.max(S.netFail||0,2);netState();renderMode();}},12000);}
 function clean(d,id){const o=d||{};return{bib:String(o.bib??id).slice(0,8),name:String(o.name??'').slice(0,80),race:String(o.race??''),gender:o.gender==='F'?'F':'M',country:String(o.country??'').slice(0,3).toUpperCase(),status:o.status==='DNF'||o.status==='DNS'||o.status==='DSQ'?o.status:'',splits:typeof o.splits==='object'&&o.splits?Object.fromEntries(Object.entries(o.splits).filter(([k,v])=>typeof v==='number')):{},seen:typeof o.seen==='object'&&o.seen?Object.fromEntries(Object.entries(o.seen).filter(([k,v])=>v&&typeof v.t==='number'&&typeof v.d==='number').map(([k,v])=>[k,typeof v.off==='number'?{t:v.t,d:v.d,off:v.off}:{t:v.t,d:v.d}])):{},by:typeof o.by==='object'&&o.by?Object.fromEntries(Object.entries(o.by).filter(([k,v])=>typeof v==='string')):{},dnfBy:String(o.dnfBy??''),rad:typeof o.rad==='object'&&o.rad?Object.fromEntries(Object.entries(o.rad).filter(([k,v])=>typeof v==='string').map(([k,v])=>[k,v.slice(0,120)])):{}};}
 /* ---------- race control page (Arabic, #control) ---------- */
 const RH=id=>'race-'+id.replace('.','-');
@@ -1833,6 +1836,7 @@ $('cnrace').addEventListener('change',renderNames);$('cnphone').addEventListener
 $('cnbtns').addEventListener('click',e=>{if(e.target.id==='cncopy')copyText($('cntext').value,t=>{$('cnmsg').textContent=t;},$('cntext'));});
 
 /* live store */
+let RN0=false;
 async function initDb(){
  const timer=setTimeout(()=>cstate(S.noList||S.mode==='live'?'تعذّر الوصول إلى قاعدة النتائج حتى الآن. تتصل الصفحة وحدها حين يعود الاتصال.':'تعذّر الوصول إلى قاعدة النتائج حتى الآن، فتظهر البيانات التجريبية.'),10000);
  let db=null;try{db=await window.claude?.use?.('db');}catch(e){}
@@ -1845,7 +1849,7 @@ async function initDb(){
  if(S.me.edit===false)cstate('يمكنك مشاهدة لوحة التحكم فقط. لتسجيل الأوقات ادخل بحسابك من الأعلى.');
  if(window.ODM_GH&&!S.me.uid&&window.ODM_pubStart&&await window.ODM_pubStart())return;
  db.collection('races').onSnapshot(s=>{S.guns={};for(const d of s.docs){const v=d.data()?.gun;if(typeof v==='number')S.guns[d.id]=v;}afterData();},()=>{});
- (window.ODM_runCol?window.ODM_runCol(db):db.collection('runners')).onSnapshot(s=>{if(!s.metadata.fromCache)gotData();if(s.empty){if(!s.metadata.fromCache){noList();cstate('متصل. لم تُحمَّل قائمة المتسابقين بعد، فلا يظهر أي متسابق، ويرى الزوار «النتائج يوم السباق» مع مواعيد السباقات. حمّل القائمة من قسم «المتسابقون» لتبدأ النتائج الحية.');afterData();}return;}if(S.noList)cstate('متصل. كل ما تسجله هنا يظهر فوراً لكل من يفتح الصفحة.');S.mode='live';S.noList=false;S.runners=s.docs.map(d=>clean(d.data(),d.id)).filter(x=>RB[x.race]);afterDataSoon();},()=>cstate('توقفت قاعدة النتائج عن الرد. أعد تحميل الصفحة للاتصال من جديد.'));
+ {const RQ=window.ODM_runCol?window.ODM_runCol(db):db.collection('runners'),RH=(s=>{const only=RN0&&s.docChanges&&s.docChanges().length===0;if(!s.metadata.fromCache){const was=S.loading;gotData();netState();if(only&&!s.empty){if(was)afterDataSoon();return;}}if(only&&!s.empty)return;RN0=true;if(s.empty){if(!s.metadata.fromCache){noList();cstate('متصل. لم تُحمَّل قائمة المتسابقين بعد، فلا يظهر أي متسابق، ويرى الزوار «النتائج يوم السباق» مع مواعيد السباقات. حمّل القائمة من قسم «المتسابقون» لتبدأ النتائج الحية.');afterData();}return;}if(S.noList)cstate('متصل. كل ما تسجله هنا يظهر فوراً لكل من يفتح الصفحة.');S.mode='live';S.noList=false;S.runners=s.docs.map(d=>clean(d.data(),d.id)).filter(x=>RB[x.race]);afterDataSoon();}),RE=()=>cstate('توقفت قاعدة النتائج عن الرد. أعد تحميل الصفحة للاتصال من جديد.');if(RQ&&RQ.where)RQ.onSnapshot({includeMetadataChanges:true},RH,RE);else RQ.onSnapshot(RH,RE);}
  {const f=s=>{S.staff=s.docs.map(d=>cleanStaff(d.data(),d.id));S.staffOk=true;afterData();};if(window.ODM_staffSub)ODM_staffSub(db,f);else db.collection('staff').onSnapshot(f,()=>{});}
  (window.ODM_logCol?ODM_logCol(db):db.collection('log')).onSnapshot(s=>{S.log=s.docs.map(d=>{const o=d.data()||{};return{t:+o.t||0,who:String(o.who??'').slice(0,60),sid:String(o.sid??'').slice(0,80),act:String(o.act??'').slice(0,300)};});renderLog();},()=>{});
  db.collection('alerts').onSnapshot(s=>{S.alerts=s.docs.map(d=>cleanAlert(d.data(),d.id));afterData();},()=>{});
@@ -2370,14 +2374,21 @@ Offline buffering: تشغيل
  async function pull(){if(busy)return;busy=true;lastGet=Date.now();
   try{const s=await FS().doc(SUM).get();if(s.metadata&&s.metadata.fromCache)throw new Error('offline');S.lastOk=Date.now();S.netFail=0;netState();if(s.exists){const x=s.data(),k=canon(x);if(k!==sig){sig=k;apply(x);}}
    if(fails>=3)cstate('متصل. النتائج تتحدث كل دقيقة.');fails=0;}
-  catch(e){S.netFail=(S.netFail||0)+1;netState();if(++fails===3)cstate('توقفت قاعدة النتائج عن الرد مؤقتاً. تتحدث الصفحة وحدها عند عودتها.');}
+  catch(e){S.netFail=(S.netFail||0)+1;netState();if(++fails===3)cstate('توقفت قاعدة النتائج عن الرد مؤقتاً. تتحدث الصفحة وحدها عند عودتها.');busy=false;retry();return;}
   busy=false;schedule();}
- window.ODM_pubStart=async()=>{const fs=FS();if(!fs)return false;let s=null;try{s=await fs.doc(SUM).get();}catch(e){}
-  if(!s||!s.exists){MODE='live';for(const f of CHF.splice(0))window.ODM_pubCheers.add(f);return false;}
-  MODE='sum';lastGet=Date.now();const x=s.data();sig=canon(x);apply(x);
+ function retry(){clearTimeout(tm);if(document.visibilityState==='hidden')return;const b=Math.min(FAST,4000*Math.pow(2,Math.max(0,fails-1)));tm=setTimeout(pull,Math.round(b*(0.6+Math.random()*0.8)));}
+ window.ODM_pubStart=async()=>{const fs=FS();if(!fs)return false;
+  const get1=async()=>{try{const r=await fs.doc(SUM).get();return r.metadata&&r.metadata.fromCache?null:r;}catch(e){return null;}};
+  const pause=n=>new Promise(res=>{let t=0;const done=()=>{clearTimeout(t);removeEventListener('online',done);document.removeEventListener('visibilitychange',vis);res();};
+   const vis=()=>{if(document.visibilityState==='visible')done();else clearTimeout(t);};
+   addEventListener('online',done);document.addEventListener('visibilitychange',vis);
+   if(document.visibilityState!=='hidden')t=setTimeout(done,Math.round(Math.min(FAST,4000*Math.pow(2,n-1))*(0.6+Math.random()*0.8)));});
+  let s=await get1();for(let n=1;!s;n++){S.netFail=(S.netFail||0)+1;netState();await pause(n);s=await get1();}
+  if(!s.exists){MODE='live';for(const f of CHF.splice(0))window.ODM_pubCheers.add(f);return false;}
+  MODE='sum';lastGet=Date.now();{const x=s.data();sig=canon(x);apply(x);}
   const act=()=>{const now=Date.now();if(now-lastAct<5000)return;const idle=now-lastAct>IDLE;lastAct=now;if(idle&&now-lastGet>FAST)pull();else schedule();};
   ['pointerdown','keydown','scroll','touchstart','wheel'].forEach(ev=>addEventListener(ev,act,{passive:true,capture:true}));
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastGet>FAST)pull();else schedule();});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(fails||Date.now()-lastGet>FAST))pull();else schedule();});
   addEventListener('online',()=>pull());schedule();return true;};
 
  /* writing: whoever records a change also puts it in the summary */
@@ -2425,7 +2436,7 @@ Offline buffering: تشغيل
   const want=()=>document.visibilityState!=='hidden'&&S.view==='ctrl'&&LIVE.includes(window.ODM_SEC);
   const sync=()=>{if(want()){if(!un)un=fs.collection('staff').onSnapshot(fill,()=>{});}
    else if(un){un();un=null;}};
-  unMe=fs.doc('staff/'+uid).onSnapshot(d=>{if(d.exists){M.set(uid,d.data());window.ODM_MYRAW=d.data();}else M.delete(uid);if(d.exists||got||!d.metadata.fromCache)emit();},e=>{if(e&&e.code==='permission-denied'){gone=true;M.clear();window.ODM_MYRAW=null;}emit();});
+  unMe=fs.doc('staff/'+uid).onSnapshot({includeMetadataChanges:true},d=>{if(d.exists){M.set(uid,d.data());window.ODM_MYRAW=d.data();}else M.delete(uid);if(d.exists||got||!d.metadata.fromCache)emit();},e=>{if(e&&e.code==='permission-denied'){gone=true;M.clear();window.ODM_MYRAW=null;}emit();});
   if(!want())fs.collection('staff').get().then(fill).catch(()=>{});
   sync();setInterval(sync,1500);document.addEventListener('visibilitychange',sync);addEventListener('hashchange',()=>setTimeout(sync,50));};
  /* the change log: the latest 300 entries, which is what the table shows */
